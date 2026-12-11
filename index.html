@@ -91,6 +91,7 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .code,.cd,.pl b,.vt,.ans b{color:var(--ac)}
 .cd.hot{color:#ff5d73}
 .win{outline-color:var(--ac)}
+.qr{display:block;width:240px;height:240px;margin:16px auto;background:#fff;border-radius:16px;padding:8px}
 .av{display:inline-block;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:6px 8px;margin:3px;cursor:pointer;border:3px solid transparent}
 .av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.15)}
 </style>
@@ -307,7 +308,8 @@ function host(v){
   if(v.screen==='lobby'){
     const g=GAMES.find(x=>x.id===v.game);
     return h('div',{class:'c'},h('h2',g.e+' '+g.n),
-      h('p','On your phone go to ',h('b',location.host),' and enter the code:'),
+      h('p','Scan to join, or go to ',h('b',location.host),' and enter the code:'),
+      h('img',{class:'qr',src:'/qr.png?code='+encodeURIComponent(v.code),alt:'QR code to join room '+v.code}),
       h('div',{class:'code'},v.code),strip(v),h('p',v.players.length+' joined'),
       h('button',{class:'btn',disabled:v.players.length<g.min,onclick:()=>send({t:'start'})},v.players.length<g.min?`Need ${g.min} players`:'Start game!'),
       h('button',{class:'btn alt',onclick:()=>send({t:'menu'})},'Change game'));
