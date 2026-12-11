@@ -2,7 +2,7 @@ const express = require('express'), http = require('http'), path = require('path
 const { WebSocketServer } = require('ws');
 
 const app = express();
-app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (_, r) => r.sendFile(path.join(__dirname, 'index.html')));
 app.get('/health', (_, r) => r.send('ok'));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, maxPayload: 1e6 });
