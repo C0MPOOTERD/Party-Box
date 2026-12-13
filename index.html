@@ -28,6 +28,7 @@ h1{font-size:2.6rem;margin:.3em 0}h2{margin:.4em 0}
 .strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
 .pl{background:#ffffff1f;border-radius:999px;padding:8px 16px;font-weight:600}
 .pl b{margin-left:8px;color:#ffd166}.pl.off{opacity:.4}.pl.done{background:#2a9d8f}
+.pl.kick{cursor:pointer}.pl.kick:hover{background:#ff5d7344}
 .cd{font-size:3rem;font-weight:800;color:#ffd166;min-height:3.4rem}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
 .shirt{width:260px;min-height:280px;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px #0006}
@@ -260,6 +261,7 @@ setInterval(()=>{const e=$('#cd');if(e&&S.view&&S.view.deadline){const t=Math.ma
 function onMsg(m){
   if(m.t==='hosted'){save({role:'host',code:m.code});S.role='host';musicStart()}
   else if(m.t==='joined'){save({role:'player',code:m.code,name:m.name,id:m.id});S.role='player';S.err=''}
+  else if(m.t==='kicked'||m.t==='left'){save(null);S.role=null;S.view=null;S.err=m.t==='kicked'?'You were removed from the game':''}
   else if(m.t==='err'){S.err=m.msg;if(m.fatal){save(null);S.role=null;S.view=null}else if(S.role==='host')alert(m.msg);else S.sent=false}
   else if(m.t==='safety'){
     const input=$('#answer-'+m.i),button=$('#safety-'+m.i);
@@ -276,7 +278,11 @@ function item(x){
     x.img?h('img',{src:x.img}):h('div',{class:'em'},'⭐'),h('div',{class:'slo'},x.text));
   return h('div',{class:'quip'},x.text);
 }
-const strip=v=>h('div',{class:'strip'},v.players.map(p=>h('div',{class:'pl'+(p.on?'':' off')+(p.done?' done':'')},(p.av||'😀')+' '+p.name,h('b',p.score),p.done?' ✓':'')));
+const strip=(v,kick=false)=>h('div',{class:'strip'},v.players.map(p=>h('div',{
+  class:'pl'+(p.on?'':' off')+(p.done?' done':'')+(kick?' kick':''),
+  title:kick?'Click to kick '+p.name:'',
+  onclick:kick?()=>{if(confirm(`Kick ${p.name} from the game?`))send({t:'kick',id:p.id})}:null
+},(p.av||'😀')+' '+p.name,h('b',p.score),p.done?' ✓':'')));
 
 function render(){
   setTheme(S.role&&S.view&&S.view.game||'menu');
@@ -318,7 +324,7 @@ function host(v){
     return h('div',{class:'c'},h('h2',g.e+' '+g.n),
       h('p','Scan to join, or go to ',h('b',location.host),' and enter the code:'),
       h('img',{class:'qr',src:'/qr.png?code='+encodeURIComponent(v.code),alt:'QR code to join room '+v.code}),
-      h('div',{class:'code'},v.code),strip(v),h('p',v.players.length+' joined'),
+      h('div',{class:'code'},v.code),strip(v,true),h('p',v.players.length+' joined'),
       h('button',{class:'btn',disabled:v.players.length<g.min,onclick:()=>send({t:'start'})},v.players.length<g.min?`Need ${g.min} players`:'Start game!'),
       h('button',{class:'btn alt',onclick:()=>send({t:'menu'})},'Change game'));
   }
@@ -341,7 +347,8 @@ function host(v){
 // ---------- player phone ----------
 function player(v){
   if(!v)return h('div',{class:'c p'},h('h2','Connecting…'));
-  const top=h('div',{class:'top'},h('b',(v.me.av||'')+' '+v.me.name),h('span','⭐ '+v.me.score));
+  const leave=()=>{if(confirm('Leave this game?')){send({t:'leave'});save(null);S.role=null;S.view=null;render()}};
+  const top=h('div',{class:'top'},h('b',(v.me.av||'')+' '+v.me.name),h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
   const wrap=(...c)=>h('div',{class:'c p'},top,...c);
   const submit=d=>{send({t:'submit',data:d});S.sent=true;sfx('send');render()};
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});

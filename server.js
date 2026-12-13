@@ -63,6 +63,17 @@ function mark(room, p) {
   room.done.add(p.id); push(room, false);
   if ([...room.need].every(id => room.done.has(id))) fire(room);
 }
+function removePlayer(room, p) {
+  const i = room.players.indexOf(p);
+  if (i < 0) return;
+  room.players.splice(i, 1);
+  room.need.delete(p.id);
+  room.done.delete(p.id);
+  if (p.ws) p.ws.room = null;
+  push(room, true);
+  if (room.accept && room.need.size === 0) fire(room);
+  else if (room.accept && [...room.need].every(id => room.done.has(id))) fire(room);
+}
 function menu(room) {
   room.game = null;
   setPhase(room, { hv: { screen: 'menu' }, pv: waitPv('The host is picking a game…') });
@@ -483,6 +494,10 @@ wss.on('connection', ws => {
     if (ws.isHost) {
       if (m.t === 'pick' && G[m.game] && room.hv.screen === 'menu') pick(room, m.game);
       else if (m.t === 'menu') menu(room);
+      else if (m.t === 'kick' && room.hv.screen === 'lobby') {
+        const p = room.players.find(x => x.id === m.id);
+        if (p) { send(p.ws, { t: 'kicked' }); removePlayer(room, p); if (p.ws) p.ws.close(); }
+      }
       else if (m.t === 'start' && room.hv.screen === 'lobby') {
         if (room.players.length < G[room.game].min) return send(ws, { t: 'err', msg: `Need at least ${G[room.game].min} players` });
         G[room.game].start(room);
@@ -490,6 +505,12 @@ wss.on('connection', ws => {
       return;
     }
     const p = room.players.find(x => x.id === ws.pid); if (!p) return;
+    if (m.t === 'leave') {
+      send(ws, { t: 'left' });
+      removePlayer(room, p);
+      ws.close();
+      return;
+    }
     if (m.t === 'safety' && room.game === 'quip' && room.accept === 'submit' && room.need.has(p.id) && !room.done.has(p.id)) {
       const task = Number.isInteger(m.i) ? room.tasks[p.id]?.[m.i] : undefined;
       if (task !== undefined) send(ws, { t: 'safety', i: m.i, answer: quipSafetyAnswer(room.qs[task], p.id) });
