@@ -260,17 +260,6 @@ const WITSQ = [
   { q: "How many provinces and territories does Canada have in total?", answer: 13 },
   { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
 ];
-const TELE_WORDS = [
-  'A penguin riding a bicycle', 'A wizard making breakfast', 'A cat running a restaurant', 'A robot walking a dog',
-  'A dragon stuck in traffic', 'A shark at the dentist', 'An astronaut planting a garden', 'A ghost playing tennis',
-  'A pirate discovering a sandwich', 'A dinosaur taking a selfie', 'A frog wearing a crown', 'A bear on a skateboard',
-  'A spaceship shaped like a banana', 'A snowman at the beach', 'A chicken playing the drums', 'A unicorn doing laundry',
-  'A squirrel guarding treasure', 'A cow on a roller coaster', 'A monster learning ballet', 'A turtle delivering pizza',
-  'A llama in a marching band', 'A mouse building a rocket', 'A giraffe at a tiny cafe', 'A superhero afraid of bees',
-  'A mermaid riding a unicycle', 'A duck giving a weather report', 'A spider knitting a scarf', 'A volcano baking a cake',
-  'A king walking a tiny dog', 'A moose in a hot-air balloon'
-];
-
 // ---------- games ----------
 const G = {};
 
@@ -501,11 +490,11 @@ G.wits = {
     room.players.forEach(p => {
       if (!Number.isFinite(room.wits.guesses[p.id])) room.wits.guesses[p.id] = 0;
     });
-    const guesses = room.players.map(p => ({ id: p.id, name: p.name, guess: room.wits.guesses[p.id] }));
+    const guesses = room.players.map(p => ({ id: p.id, name: p.name, guess: room.wits.guesses[p.id] }))
+      .sort((a, b) => a.guess - b.guess);
     setPhase(room, {
       accept: 'submit', secs: 35,
-      hv: { screen: 'answers', title: 'Bet on the closest guess!', subtitle: room.wits.question.q,
-        list: guesses.map(x => ({ name: x.name, val: x.guess })) },
+      hv: { screen: 'wager', question: room.wits.question.q, guesses, wagers: [] },
       pv: () => ({ kind: 'bet', choices: guesses, maxStake: 3 }),
       cb: () => this.reveal(room)
     });
@@ -521,7 +510,13 @@ G.wits = {
     const stake = Math.max(1, Math.min(3, Math.round(Number(data?.stake)) || 1));
     if (!choice) return 'Choose one of the guesses on screen.';
     room.wits.bets[p.id] = { choice: choice.id, stake };
+    room.hv.wagers = this.wagerList(room);
     return true;
+  },
+  wagerList(room) {
+    return Object.entries(room.wits.bets).map(([id, bet]) => ({
+      bettor: nm(room, id), targetId: bet.choice, stake: bet.stake
+    }));
   },
   reveal(room) {
     const { answer } = room.wits.question;
@@ -531,68 +526,15 @@ G.wits = {
     Object.entries(room.wits.bets).forEach(([id, bet]) => {
       if (winners.has(bet.choice)) score(room, id, bet.stake * 200);
     });
-    const winningGuesses = room.players.filter(p => winners.has(p.id)).map(p => room.wits.guesses[p.id]).join(', ');
+    const guesses = room.players.map(p => ({ id: p.id, name: p.name, guess: room.wits.guesses[p.id] }))
+      .sort((a, b) => a.guess - b.guess);
     setPhase(room, {
       secs: 7,
-      hv: { screen: 'wait', title: `The answer was ${answer}!`, sub: `Closest guess${winners.size > 1 ? 'es' : ''}: ${winningGuesses}` },
+      hv: { screen: 'witsReveal', question: room.wits.question.q, answer, guesses,
+        winners: [...winners], wagers: this.wagerList(room) },
+      pv: waitPv('The answer is on the big screen!'),
       cb: () => board(room, false, () => this.round(room))
     });
-  }
-};
-
-// Telestrations: each notebook passes to a new player after every draw or guess
-G.tele = {
-  min: 3,
-  start(room) {
-    room.tele = {
-      step: 0,
-      books: take(room, 'tele', TELE_WORDS, room.players.length).map((word, i) => ({
-        owner: room.players[i].id,
-        steps: [{ type: 'word', value: word }]
-      }))
-    };
-    this.turn(room);
-  },
-  turn(room) {
-    const { books, step } = room.tele, count = room.players.length;
-    if (step >= count) {
-      return setPhase(room, {
-        secs: 24,
-        hv: { screen: 'gallery', chains: books.map(book => ({
-          owner: nm(room, book.owner),
-          steps: book.steps.map(x => ({ type: x.type, value: x.value }))
-        })) },
-        cb: () => board(room, true)
-      });
-    }
-    room.tele.assignments = {};
-    room.players.forEach((p, i) => { room.tele.assignments[p.id] = (i - step + count) % count; });
-    const drawing = step === 0 || step % 2 === 0;
-    setPhase(room, {
-      accept: 'submit', secs: drawing ? 100 : 55,
-      hv: { screen: 'wait', title: `Telestrations · Turn ${step + 1} of ${count}`,
-        sub: drawing ? 'Draw what you see on your phone.' : 'Write what you think the drawing shows.' },
-      pv: p => {
-        const book = books[room.tele.assignments[p.id]], last = book.steps[book.steps.length - 1];
-        return drawing
-          ? { kind: 'draw', heading: 'Draw this!', prompt: last.value,
-            promptImg: last.type === 'drawing' ? last.value : null, min: 1, maxDrawings: 1, maxDrawBytes: TKO_MAX_DRAW_BYTES }
-          : { kind: 'caption', promptImg: last.value, prompt: 'What do you think this drawing is?' };
-      },
-      cb: () => { room.tele.step++; this.turn(room); }
-    });
-  },
-  submit(room, p, data) {
-    const book = room.tele.books[room.tele.assignments[p.id]];
-    if (!book) return 'This notebook is no longer available.';
-    if (room.tele.step === 0 || room.tele.step % 2 === 0) {
-      const img = Array.isArray(data) ? data[0] : null;
-      const valid = typeof img === 'string' && img.startsWith('data:image/png;base64,') && img.length < 300000;
-      book.steps.push({ type: 'drawing', value: valid ? img : null });
-    } else {
-      book.steps.push({ type: 'guess', value: clip(data, 100) || '(no guess)' });
-    }
-    return true;
   }
 };
 

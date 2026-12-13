@@ -82,7 +82,6 @@ body[data-theme=tko]{--g1:#00b4a6;--g2:#1b2a6b;--g3:#6a1b9a;--ac:#ff4d6d}
 body[data-theme=job]{--g1:#1565c0;--g2:#0b2545;--g3:#13315c;--ac:#ffc83d}
 body[data-theme=fake]{--g1:#0b1d12;--g2:#06130c;--g3:#1b3a2a;--ac:#7cff6b}
 body[data-theme=wits]{--g1:#00695c;--g2:#003b46;--g3:#00796b;--ac:#ffd166}
-body[data-theme=tele]{--g1:#6a1b9a;--g2:#311b92;--g3:#ad1457;--ac:#ffca28}
 body[data-theme=mafia]{--g1:#6a1b1a;--g2:#1a1025;--g3:#4a1010;--ac:#ff6b6b}
 #app{position:relative;z-index:1}
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
@@ -101,6 +100,51 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .qr{display:block;width:240px;height:240px;margin:16px auto;background:#fff;border-radius:16px;padding:8px}
 .av{display:inline-block;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:6px 8px;margin:3px;cursor:pointer;border:3px solid transparent}
 .av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.15)}
+
+.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:radial-gradient(ellipse at 50% 0%,#52377a,#1a0b3b 70%)}
+.host-screen>*{position:relative;z-index:1}
+.host-screen::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22}
+.host-screen .grid{max-width:1000px;margin:20px auto}
+.host-screen[data-game=quip]{background:radial-gradient(ellipse at 50% 0%,#b235ba,#311064 58%,#16072b)}
+.host-screen[data-game=quip]::before{opacity:.34;background-image:radial-gradient(#ffe957 2px,transparent 2.5px),linear-gradient(135deg,transparent 48%,#ff4a7580 49%,#ff4a7580 51%,transparent 52%);background-size:22px 22px,100% 100%}
+.host-screen[data-game=tko]{background:radial-gradient(ellipse at 50% 12%,#ff5b39,#561b65 48%,#16072b 90%)}
+.host-screen[data-game=tko]::before{opacity:.42;background:repeating-conic-gradient(from 2deg at 50% 20%,#fff2 0deg 7deg,transparent 7deg 20deg)}
+.host-screen[data-game=wits]{background:radial-gradient(ellipse at 50% 0%,#18764f,#06432e 52%,#06271e 100%)}
+.host-screen[data-game=wits]::before{opacity:.2;background-image:repeating-linear-gradient(45deg,#d9bd6633 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,#d9bd6633 0 1px,transparent 1px 9px)}
+.host-screen[data-game=mafia]{background:radial-gradient(ellipse at 50% 0%,#4c1b2b,#170d20 65%,#08070d)}
+.host-screen[data-game=mafia]::before{opacity:.26;background:radial-gradient(ellipse at 50% 100%,transparent 20%,#000 100%),linear-gradient(90deg,transparent,#a3263544,transparent)}
+.duel-screen .match-prompt{text-shadow:0 4px 18px #000b}
+.duel-arena{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,34px);margin:22px auto}
+.duel-card{animation:slide .55s both}
+.duel-versus{font-size:clamp(2rem,6vw,4.5rem);font-weight:1000;color:#ffe36e;text-shadow:0 0 18px #ff5b39,0 5px 0 #39104f;transform:rotate(-8deg);animation:pulse .55s ease-in-out infinite alternate}
+.host-screen[data-game=quip] .duel-versus{padding:10px 20px;background:#ffdd4a;color:#641070;border:4px solid #fff;border-radius:50%;box-shadow:0 0 28px #ffeb3b}
+.host-screen[data-game=quip] .duel-card .quip{min-height:240px;border:5px solid #fff;box-shadow:0 12px 0 #3f1679,0 18px 34px #0008;transform:rotate(-1.5deg)}
+.host-screen[data-game=quip] .duel-card:nth-child(3) .quip{transform:rotate(1.5deg)}
+.tko-versus{color:#fff;font-size:clamp(3rem,9vw,7rem);text-shadow:0 0 20px #fff,0 0 50px #ff304f,0 8px 0 #831a5b}
+.host-screen.wits-screen{max-width:1100px}
+.wits-question{font-size:clamp(1.25rem,3vw,2rem);font-weight:800;margin:8px 0 22px}
+.wits-board{position:relative;overflow:hidden;padding:clamp(14px,3vw,30px);border:4px solid #e0bd67;border-radius:28px;background:linear-gradient(145deg,#176a48,#0a4934 55%,#063b2d);box-shadow:inset 0 0 0 5px #f8e3a322,inset 0 0 50px #001c16,0 20px 60px #0008}
+.wits-board::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,#ffffff18 0 1px,transparent 1px 12px)}
+.wits-slots{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;align-items:stretch}
+.wits-spot{min-width:0;padding:12px 8px;border:2px solid #d8c17a;border-radius:18px;background:linear-gradient(#fff7df,#ecd8a5);color:#18362a;box-shadow:0 8px 0 #49351a88;animation:pop .4s both}
+.wits-estimate{font-size:clamp(1.7rem,4vw,3rem);font-weight:1000;color:#173c2c}
+.wits-player{font-weight:800;overflow-wrap:anywhere}
+.wits-chip-stack{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:12px;min-height:54px}
+.table-chip{width:50px;height:50px;border-radius:50%;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;border:4px dashed #fff8;box-shadow:0 4px 8px #0007;color:#fff;font-size:1.15rem;font-weight:1000;animation:chipDrop .65s cubic-bezier(.2,.8,.2,1.3) both}
+.table-chip small{max-width:58px;font-size:.55rem;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-1{background:#2368d1}.chip-2{background:#d73d48}.chip-3{background:#d89419}
+.wits-spot.winner{outline:5px solid #ffe46d;box-shadow:0 0 28px #ffe46d,0 8px 0 #49351a88}
+.wits-range{display:flex;justify-content:space-between;margin:15px 4px 0;color:#f6dfa0;font-weight:900;letter-spacing:.12em}
+.wits-answer{display:inline-block;margin:18px auto 0;padding:12px 25px;border:3px solid #ffe46d;border-radius:999px;background:#ffe46d;color:#193e2d;font-size:clamp(1.4rem,4vw,2.4rem);font-weight:1000;box-shadow:0 0 35px #ffe46d;animation:answerReveal .9s cubic-bezier(.2,.9,.3,1.4) both}
+.wager-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.wager-choice{min-height:82px;background:linear-gradient(#fff,#e7ebf3);color:#162033;border:3px solid transparent;border-radius:16px;padding:10px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #0003}
+.wager-choice.selected{border-color:#ffd166;background:#fff3be;transform:translateY(-3px)}
+.wager-chip-row{display:flex;justify-content:center;gap:16px;margin:15px 0}
+.wager-chip{width:72px;height:72px;border:5px dashed #ffffffbb;border-radius:50%;color:#fff;font-size:1.8rem;font-weight:1000;cursor:pointer;box-shadow:0 5px 10px #0006;transition:transform .15s,filter .15s}
+.wager-chip:hover{transform:translateY(-4px) rotate(-5deg);filter:brightness(1.15)}
+.wager-chip.selected{outline:4px solid #ffe46d;outline-offset:3px;transform:scale(1.12)}
+@keyframes chipDrop{from{transform:translateY(-65px) rotate(-25deg) scale(1.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes answerReveal{0%{transform:translateY(-180px) scale(.3) rotate(-16deg);opacity:0}75%{transform:translateY(12px) scale(1.1) rotate(4deg)}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -112,7 +156,6 @@ const GAMES=[
  {id:'job',e:'💼',n:'Job Jam',d:"Ace job interviews using only other players' words.",min:3},
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
- {id:'tele',e:'🖍️',n:'Telestrations',d:'Draw, guess, and pass the notebook around to see how it changes.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
 const S={role:null,view:null,sent:false,err:'',jc:'',jn:''};
@@ -161,7 +204,6 @@ function sfx(n){
     job:()=>{tone(mid(96),t,.4,'sine',.08);tone(mid(84),t+.02,.4,'sine',.04)},
     fake:()=>tone(mid(55),t,.5,'sine',.1,mid(61)),
     wits:()=>[60,67,72].forEach((x,i)=>tone(mid(x),t+i*.08,.14,'triangle',.06)),
-    tele:()=>{noise(t,.08,.07,2500);tone(mid(72),t,.18,'triangle',.05)},
     mafia:()=>tone(mid(48),t,.5,'sine',.09,mid(43))
   }[S.theme]||(()=>tone(200,t,.35,'sawtooth',.06,900));
   const f={
@@ -192,7 +234,6 @@ const THEMES={
   job:{ms:150,roots:[50,43,48,43],scale:[0,4,7,11,9,7,4,2],bass:'sine',lead:'triangle',drums:'swing'},
   fake:{ms:190,roots:[45,45,44,43],scale:[0,1,7,0,3,6,3,1],bass:'sawtooth',lead:'sine',drums:'sparse'},
   wits:{ms:145,roots:[43,48,50,45],scale:[0,7,9,12,7,4,9,7],bass:'triangle',lead:'sine',drums:'swing'},
-  tele:{ms:125,roots:[52,48,55,50],scale:[0,3,7,10,12,10,7,5],bass:'triangle',lead:'square',drums:'bounce'},
   mafia:{ms:205,roots:[40,40,43,38],scale:[0,3,7,1,5,3,8,7],bass:'sawtooth',lead:'sine',drums:'sparse'}
 };
 const DR={
@@ -222,7 +263,7 @@ function musicStart(){
   loop();
 }
 // ---------- themed backgrounds ----------
-const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],tele:['🖍️','✏️','🎨','🖼️','💭'],mafia:['🕵️','🌙','🔎','🗝️','🤫']};
+const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],mafia:['🕵️','🌙','🔎','🗝️','🤫']};
 function setTheme(t){
   if(!FX[t])t='menu';
   if(S.theme===t&&document.body.dataset.theme===t)return;
@@ -313,7 +354,12 @@ function render(){
   document.querySelectorAll('.mute').forEach(x=>x.remove());
   document.body.append(h('button',{class:'mute',title:'Sound on/off',onclick:()=>{muted=!muted;localStorage.setItem('pbmute',muted?'1':'0');unlock();render()}},muted?'🔇':'🔊'));
   if(!S.role)return a.append(landing());
-  a.append(S.role==='host'?host(S.view):player(S.view));
+  if(S.role==='host'){
+    const screen=host(S.view);
+    screen.classList.add('host-screen');
+    screen.dataset.game=S.view?.game||'menu';
+    a.append(screen);
+  }else a.append(player(S.view));
 }
 
 function avRow(){
@@ -334,6 +380,26 @@ function landing(){
 }
 
 // ---------- host screen ----------
+function witsBoard(v,reveal=false){
+  const guesses=[...v.guesses].sort((a,b)=>a.guess-b.guess);
+  return h('div',{class:'c wits-screen'},
+    h('h1',reveal?'🎯 The reveal!':'🎲 Place your wagers'),
+    h('div',{class:'wits-question'},v.question),
+    h('div',{class:'wits-board'},
+      h('div',{class:'wits-slots'},guesses.map(g=>{
+        const won=reveal&&v.winners.includes(g.id);
+        const chips=v.wagers.filter(w=>w.targetId===g.id);
+        return h('div',{class:'wits-spot'+(won?' winner':'')},
+          h('div',{class:'wits-estimate'},g.guess),
+          h('div',{class:'wits-player'},g.name),
+          h('div',{class:'wits-chip-stack'},chips.map(w=>h('span',{class:`table-chip chip-${w.stake}`},w.stake,h('small',w.bettor)))));
+      })),
+      h('div',{class:'wits-range'},h('span','LOW GUESSES'),h('span','HIGH GUESSES'))),
+    reveal&&h('div',{class:'wits-answer'},`Actual answer: ${v.answer}`),
+    !reveal&&h('p',`${v.wagers.length} wager${v.wagers.length===1?'':'s'} placed`),
+    h('div',{class:'cd',id:'cd'}),
+    strip(v));
+}
 function host(v){
   if(!v||v.screen==='menu'){
     return h('div',{class:'c'},h('h1','Choose a game'),
@@ -352,22 +418,22 @@ function host(v){
       h('button',{class:'btn alt',onclick:()=>send({t:'menu'})},'Change game'));
   }
   if(v.screen==='wait')return h('div',{class:'c'},h('h1',v.title),h('h2',v.sub),h('div',{class:'cd',id:'cd'}),strip(v));
-  if(v.screen==='duel')return h('div',{class:'c'},h('p',`Matchup ${v.n} of ${v.of}`),h('h2',v.prompt),
-    h('div',{class:'row'},v.items.map(x=>h('div',{},h('div',{class:v.reveal&&x.win?'win':''},item(x)),
-      v.reveal&&h('div',{},h('div',{class:'vt'},x.votes+' vote'+(x.votes===1?'':'s')),h('div',{class:'by'},x.by))))),
-    !v.reveal&&h('div',{class:'cd',id:'cd'}),!v.reveal&&h('p','Vote on your phone!'),strip(v));
+  if(v.screen==='duel'){
+    const cards=[];
+    v.items.forEach((x,i)=>{
+      cards.push(h('div',{class:'duel-card'},h('div',{class:v.reveal&&x.win?'win':''},item(x)),
+        v.reveal&&h('div',{},h('div',{class:'vt'},x.votes+' vote'+(x.votes===1?'':'s')),h('div',{class:'by'},x.by))));
+      if(i<v.items.length-1)cards.push(h('div',{class:'duel-versus'+(v.game==='tko'?' tko-versus':'')},v.game==='tko'?'⚡':'VS'));
+    });
+    return h('div',{class:'c duel-screen'},h('p',`Matchup ${v.n} of ${v.of}`),h('h2',{class:'match-prompt'},v.prompt),
+      h('div',{class:'duel-arena'},cards),
+      !v.reveal&&h('div',{class:'cd',id:'cd'}),!v.reveal&&h('p','Vote on your phone!'),strip(v));
+  }
+  if(v.screen==='wager')return witsBoard(v);
+  if(v.screen==='witsReveal')return witsBoard(v,true);
   if(v.screen==='answers')return h('div',{class:'c'},h('h1',v.title),
     v.subtitle&&h('h2',v.subtitle),
     h('div',{class:'row'},v.list.map(a=>h('div',{class:'ans'},a.name,h('b',a.val)))),h('div',{class:'cd',id:'cd'}));
-  if(v.screen==='gallery')return h('div',{class:'c'},h('h1','📖 The notebooks!'),
-    h('div',{class:'grid'},v.chains.map(chain=>h('div',{class:'card'},
-      h('h2',chain.owner+"'s notebook"),
-      chain.steps.map((step,i)=>h('div',{class:'card'},h('b',i===0?'Secret word':step.type==='drawing'?'Drawing':'Guess'),
-        step.type==='drawing'
-          ? step.value?h('img',{src:step.value,alt:'Player drawing',style:'width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px'})
-            :h('p','(No drawing)')
-          :h('p',step.value)))))),
-    h('div',{class:'cd',id:'cd'}));
   if(v.screen==='board'){
     const ps=[...v.players].sort((a,b)=>b.score-a.score);
     return h('div',{class:'c'},h('h1',v.winner|| (v.final?'🏆 Final scores':'Scores')),
@@ -414,22 +480,25 @@ function player(v){
     }
     case 'bet':{
       let choice=null;
-      const stake=h('select',{class:'in',style:'max-width:180px;margin:12px auto'});
-      [1,2,3].forEach(n=>stake.append(h('option',{value:n},n+' point'+(n===1?'':'s'))));
+      let stake=null;
       const options=h('div',{class:'row'});
-      const done=h('button',{class:'btn',disabled:true,onclick:()=>submit({choice,stake:stake.value})},'Place bet');
-      options.replaceChildren(...v.choices.map(x=>h('button',{class:'opt',onclick:e=>{
+      const chips=h('div',{class:'wager-chip-row'});
+      const done=h('button',{class:'btn',disabled:true,onclick:()=>submit({choice,stake})},'Place bet');
+      const update=()=>{done.disabled=!choice||!stake};
+      options.className='wager-choices';
+      options.replaceChildren(...v.choices.map(x=>h('button',{class:'wager-choice',onclick:e=>{
         choice=x.id;done.disabled=false;
-        [...options.children].forEach(b=>b.classList.remove('win'));
-        e.currentTarget.classList.add('win');
+        [...options.children].forEach(b=>b.classList.remove('selected'));
+        e.currentTarget.classList.add('selected');
+        update();
       }},x.name+' · '+x.guess)));
-      return wrap(h('h3','Who guessed closest?'),options,h('p','Choose your wager:'),stake,cd,done);
-    }
-    case 'caption':{
-      const input=h('input',{class:'in',maxLength:100,placeholder:'What do you think it is?'});
-      S.autoSubmit=()=>submit(input.value);
-      return wrap(h('h3',v.prompt),v.promptImg&&h('img',{src:v.promptImg,alt:'Drawing to guess',style:'width:240px;height:240px;object-fit:contain;background:#fff;border-radius:14px'}),
-        input,cd,h('button',{class:'btn',onclick:()=>submit(input.value)},'Submit guess'));
+      [1,2,3].forEach(n=>chips.append(h('button',{class:`wager-chip chip-${n}`,title:`Bet ${n} chip${n===1?'':'s'}`,onclick:e=>{
+        stake=n;
+        [...chips.children].forEach(b=>b.classList.remove('selected'));
+        e.currentTarget.classList.add('selected');
+        update();
+      }},n)));
+      return wrap(h('h3','Who guessed closest?'),options,h('p','Pick your guess, then choose your chips.'),chips,cd,done);
     }
     case 'target':return wrap(h('h3',v.title),v.choices.map(x=>
       h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>submit({target:x.id})},x.name)));
@@ -504,10 +573,7 @@ function drawUI(v,submit,wrap,cd){
   const clear=()=>{x.clearRect(0,0,300,300);dirty=false;error.textContent=''};
   save=h('button',{class:'btn alt',onclick:saveDrawing},'Save drawing');
   update();
-  const prompt=v.promptImg
-    ? h('img',{src:v.promptImg,alt:'Drawing to copy or interpret',style:'width:220px;height:220px;object-fit:contain;background:#fff;border-radius:14px'})
-    : h('p',v.prompt?`Draw: ${v.prompt}`:`Create at least ${v.min} drawings, up to ${v.maxDrawings}.`);
-  return wrap(h('h3',v.heading||'Draw anything you like!'),prompt,status,c,
+  return wrap(h('h3','Draw anything you like!'),h('p',`Create at least ${v.min} drawings, up to ${v.maxDrawings}.`),status,c,
     h('div',{class:'row',style:'margin:8px'},cols.map(k=>h('button',{class:'sw',style:'background:'+k,onclick:()=>col=k}))),
     saved,error,
     h('button',{class:'btn alt',onclick:clear},'Clear'),
