@@ -14,6 +14,9 @@ h1{font-size:2.6rem;margin:.3em 0}h2{margin:.4em 0}
 .btn.alt{background:#ffffff22;color:#fff}.btn:disabled{opacity:.4}
 .btn.num{width:56px;padding:14px 0;font-size:1.5rem}
 .in{width:100%;padding:14px;border-radius:12px;border:0;font-size:1.2rem;margin:6px 0;text-align:center}
+.answer-input{display:flex;gap:8px;align-items:center}
+.answer-input .in{flex:1;min-width:0;width:auto}
+.safety{flex:none;padding:10px 12px;margin:6px 0;font-size:1rem}
 .in.big{text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem}
 .card{background:#ffffff14;border-radius:16px;padding:14px;margin:10px 0}
 .err{color:#ff8fa3;margin:6px}
@@ -257,8 +260,13 @@ setInterval(()=>{const e=$('#cd');if(e&&S.view&&S.view.deadline){const t=Math.ma
 function onMsg(m){
   if(m.t==='hosted'){save({role:'host',code:m.code});S.role='host';musicStart()}
   else if(m.t==='joined'){save({role:'player',code:m.code,name:m.name,id:m.id});S.role='player';S.err=''}
-  else if(m.t==='err'){S.err=m.msg;if(m.fatal){save(null);S.role=null;S.view=null}else if(S.role==='host')alert(m.msg)}
-  else if(m.t==='view'){cue(S.view,m);S.view=m;S.sent=false}
+  else if(m.t==='err'){S.err=m.msg;if(m.fatal){save(null);S.role=null;S.view=null}else if(S.role==='host')alert(m.msg);else S.sent=false}
+  else if(m.t==='safety'){
+    const input=$('#answer-'+m.i),button=$('#safety-'+m.i);
+    if(input&&button){input.value=m.answer;input.dataset.safety='true';button.textContent='✓ Safety added';button.disabled=true}
+    return;
+  }
+  else if(m.t==='view'){cue(S.view,m);S.view=m;S.sent=false;S.err=''}
   render();
 }
 
@@ -340,12 +348,22 @@ function player(v){
   if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),h('p','Waiting on the others…'));
   switch(v.kind){
     case 'wait':return wrap(h('h2',v.msg));
+    case 'slogans':return sloganUI(v,submit,wrap,cd);
     case 'texts':{
-      const ins=v.tasks.map(()=>h('input',{class:'in',maxLength:v.max,placeholder:'Type here…'}));
-      return wrap(v.tasks.map((t,i)=>h('div',{class:'card'},h('p',t.prompt),ins[i])),cd,
-        h('button',{class:'btn',onclick:()=>submit(ins.map(i=>i.value))},'Submit'));
+      const safetyEnabled=v.game==='quip';
+      const ins=v.tasks.map((t,i)=>{
+        const input=h('input',{id:'answer-'+i,class:'in',maxLength:v.max,placeholder:'Type here…',oninput:e=>{
+          e.target.dataset.safety='false';
+          const button=$('#safety-'+i);
+          if(button){button.textContent='🛟 Safety';button.disabled=false}
+        }});
+        const safety=safetyEnabled&&h('button',{id:'safety-'+i,class:'btn alt safety',title:'Add a funny answer for this question',onclick:()=>send({t:'safety',i})},'🛟 Safety');
+        return {input,card:h('div',{class:'card'},h('p',t.prompt),safety?h('div',{class:'answer-input'},input,safety):input)};
+      });
+      return wrap(ins.map(x=>x.card),cd,
+        h('button',{class:'btn',onclick:()=>submit(ins.map(({input})=>safetyEnabled?{text:input.value,safety:input.dataset.safety==='true'}:input.value))},'Submit'));
     }
-    case 'draw':return wrap(h('h3','Draw: '+v.hint),drawUI(),cd,null);
+    case 'draw':return drawUI(v,submit,wrap,cd);
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
     case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{send({t:'vote',i});S.sent=true;sfx('vote');render()}},item(x))),h('p','Tap your favorite'));
@@ -359,23 +377,66 @@ function player(v){
   return wrap(h('h2','…'));
 }
 
-function drawUI(){
-  let sub=null;
+function sloganUI(v,submit,wrap,cd){
+  const fields=[],list=h('div',{}),status=h('p',{}),error=S.err&&h('p',{class:'err'},S.err);
+  const add=h('button',{class:'btn alt',onclick:()=>addField()},'＋ Add another slogan');
+  const done=h('button',{class:'btn',disabled:true,onclick:()=>submit(fields.map(x=>x.value))},'Submit slogans');
+  const update=()=>{
+    const count=fields.filter(x=>x.value.trim()).length;
+    status.textContent=`${count}/${v.maxSlogans} slogans written · at least ${v.min} required`;
+    add.disabled=fields.length>=v.maxSlogans;
+    done.disabled=count<v.min;
+  };
+  const addField=()=>{
+    const input=h('input',{class:'in',maxLength:v.max,placeholder:`Slogan ${fields.length+1}`,oninput:update});
+    fields.push(input);list.append(h('div',{class:'card'},input));update();
+  };
+  for(let i=0;i<v.min;i++)addField();
+  return wrap(h('h3','Write your own slogans'),h('p',`Write at least ${v.min} original slogans, up to ${v.maxSlogans}.`),
+    list,add,error,status,cd,done);
+}
+
+function drawUI(v,submit,wrap,cd){
   const c=h('canvas',{width:300,height:300});
   const x=c.getContext('2d');x.lineWidth=6;x.lineCap='round';x.lineJoin='round';
-  let col='#111',down=false;
+  let col='#111',down=false,dirty=false;
+  const drawings=[],saved=h('div',{class:'row',style:'margin:8px 0'}),status=h('p',{}),error=h('p',{class:'err'});
   const pos=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*300/r.width,(t.clientY-r.top)*300/r.height]};
-  const st=e=>{e.preventDefault();down=true;const[a,b]=pos(e);x.strokeStyle=col;x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b);x.stroke()};
+  const st=e=>{e.preventDefault();down=true;dirty=true;const[a,b]=pos(e);x.strokeStyle=col;x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b);x.stroke()};
   let lastS=0;
   const mv=e=>{if(!down)return;e.preventDefault();if(Date.now()-lastS>80){lastS=Date.now();sfx('scribble')}const[a,b]=pos(e);x.strokeStyle=col;x.lineTo(a,b);x.stroke()};
   ['mousedown','touchstart'].forEach(n=>c.addEventListener(n,st,{passive:false}));
   ['mousemove','touchmove'].forEach(n=>c.addEventListener(n,mv,{passive:false}));
   ['mouseup','mouseleave','touchend'].forEach(n=>c.addEventListener(n,()=>down=false));
   const cols=['#111','#e63946','#2a9d8f','#f4a261','#457b9d','#9b5de5','#ffffff'];
-  return h('div',{},c,
+  const done=h('button',{class:'btn',disabled:true,onclick:()=>submit(drawings)},'Submit drawings');
+  let save;
+  const update=()=>{
+    status.textContent=`${drawings.length}/${v.maxDrawings} drawings saved · at least ${v.min} required`;
+    done.disabled=drawings.length<v.min;
+    save.disabled=drawings.length>=v.maxDrawings;
+    saved.replaceChildren(...drawings.map((image,i)=>h('button',{class:'opt',title:'Remove drawing',onclick:()=>{drawings.splice(i,1);error.textContent='';update()}},
+      h('img',{src:image,alt:`Drawing ${i+1}`,style:'width:60px;height:60px;object-fit:contain;background:#fff;border-radius:8px'}))));
+  };
+  const saveDrawing=()=>{
+    if(!dirty){error.textContent='Draw something before saving it.';return}
+    const image=c.toDataURL('image/png');
+    if(drawings.length>=v.maxDrawings||drawings.reduce((n,x)=>n+x.length,0)+image.length>v.maxDrawBytes){
+      error.textContent='That drawing would exceed the upload limit. Clear the canvas and try a simpler drawing.';
+      return;
+    }
+    error.textContent='';drawings.push(image);
+    x.clearRect(0,0,300,300);dirty=false;update();
+  };
+  const clear=()=>{x.clearRect(0,0,300,300);dirty=false;error.textContent=''};
+  save=h('button',{class:'btn alt',onclick:saveDrawing},'Save drawing');
+  update();
+  return wrap(h('h3','Draw anything you like!'),h('p',`Create at least ${v.min} drawings, up to ${v.maxDrawings}.`),status,c,
     h('div',{class:'row',style:'margin:8px'},cols.map(k=>h('button',{class:'sw',style:'background:'+k,onclick:()=>col=k}))),
-    h('button',{class:'btn alt',onclick:()=>x.clearRect(0,0,300,300)},'Clear'),
-    h('button',{class:'btn',onclick:()=>{send({t:'submit',data:c.toDataURL('image/png')});S.sent=true;render()}},'Submit drawing'));
+    saved,error,
+    h('button',{class:'btn alt',onclick:clear},'Clear'),
+    save,
+    cd,done);
 }
 
 function designUI(v,submit,wrap,cd){

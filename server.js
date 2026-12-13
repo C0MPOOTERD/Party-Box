@@ -138,43 +138,38 @@ const QUIP = [
   "A bad slogan for an airport", "The worst thing to say at a talent show", "A terrible use for a trampoline",
   "A secret hobby of a bored king", "A bad title for a documentary about socks", "The worst welcome message at a haunted hotel"
 ];
-const TKO = [
-  "Something a grandma would print on her shirt", "A slogan for a nervous superhero", "Your motto if you were a pigeon",
-  "A shirt for people who love Mondays (liars)", "The tagline on a haunted gym's merch", "Words to wear on a first date",
-  "A slogan for a very lazy ninja", "What a robot would print on its hoodie", "A shirt for a cheese festival",
-  "A band name for dads", "The shirt you wear to an awkward family reunion", "A protest slogan from your houseplants",
-  "A shirt for people who have seen too much", "A slogan for a suspicious bakery", "What a tired wizard wears to work",
-  "A shirt for a very dramatic penguin", "A slogan for a karaoke champion", "The motto of a tiny villain",
-  "A shirt for someone who hates small talk", "A slogan for a sleepy astronaut", "What a raccoon wears to a gala",
-  "A shirt for a professional napper", "A slogan for a very polite pirate", "The motto of a confused detective",
-  "A shirt for people who trust vending machines", "A slogan for a haunted laundromat", "What a cactus wears to a party",
-  "A shirt for an awkward superhero", "A slogan for a terrible magician", "The motto of a snack-stealing ghost",
-  "A shirt for someone with too many hobbies", "A slogan for a nervous time traveler", "What a dragon wears to brunch",
-  "A shirt for a competitive gardener", "A slogan for a very loud librarian", "The motto of an indecisive knight",
-  "A shirt for people who fear group photos", "A slogan for a questionable spa", "What a potato wears to a job interview",
-  "A shirt for a legendary procrastinator", "A slogan for a secret society of dads", "The motto of a dramatic toaster",
-  "A shirt for someone who talks to plants", "A slogan for a very fancy garage sale", "What a vampire wears to the beach",
-  "A shirt for a professional rule-breaker", "A slogan for a suspiciously calm emergency", "The motto of a reluctant hero",
-  "A shirt for people who know too much about cheese", "A slogan for a beginner dungeon master", "What a skeleton wears to a wedding",
-  "A shirt for a terrible life coach", "A slogan for a neighborhood watch of cats", "The motto of a confused astronaut",
-  "A shirt for someone who wins at everything except directions", "A slogan for a very organized chaos agent",
-  "What a goblin wears to a fancy dinner", "A shirt for a champion of awkward silence", "A slogan for a midnight snack club",
-  "The motto of a pirate with a day job", "A shirt for someone who collects strange hats", "A slogan for a non-threatening monster",
-  "What a robot wears when it wants to blend in", "A shirt for a very confident beginner", "A slogan for a houseplant uprising"
+
+const QUIP_SAFETY = [
+  { match: /name|title/i, answers: ['Sir Bubbles McTaxAudit', 'The Unreasonably Handsome Disaster', 'Gregory and the Many Regrets'] },
+  { match: /slogan/i, answers: ['We tried our best. Results may vary.', 'Open late, close emotionally.', 'Probably better than doing it yourself.'] },
+  { match: /excuse|reason/i, answers: ['A very convincing raccoon stole my calendar.', 'I got trapped in a conversation with a mirror.', 'My emergency backup plan needed a backup plan.'] },
+  { match: /flavor|ingredient|meat|cereal|soup|toothpaste/i, answers: ['Suspiciously confident cinnamon.', 'Three kinds of cheese and one mystery.', 'Mostly sprinkles, technically.'] },
+  { match: /theme/i, answers: ['Formal pajamas and a strict no-small-talk policy.', 'A very serious celebration of snacks.', 'Everyone dresses as their own awkward pause.'] },
+  { match: /time/i, answers: ['During the quiet part of a library announcement.', 'Exactly when everyone says “cheese.”', 'At the most dramatic possible moment.'] },
+  { match: /say|yell|hear|whisper|complain|thinking|message|quote|phrase|announce|ask|rule|welcome|advice/i, answers: ['“I have prepared absolutely no remarks.”', '“The tiny committee has reached a decision.”', '“Please remain calm; the snacks are in charge.”'] },
+  { match: /superpower/i, answers: ['The power to make every meeting last exactly one minute longer.', 'Invisibility, but only when nobody is looking.', 'The ability to summon one mildly damp napkin.'] },
+  { match: /magic trick/i, answers: ['Making a coin disappear, then forgetting where it went.', 'Pulling a smaller, more confused rabbit from a hat.', 'Turning applause into a very polite cough.'] },
+  { match: /job for|nervous surgeon/i, answers: ['Professional tightrope tester during an earthquake.', 'Air-traffic controller for a flock of geese.', 'A tattoo artist who only draws straight lines.'] },
+  { match: /secret life|hobby/i, answers: ['Practicing dramatic exits in an empty elevator.', 'Collecting tiny hats for garden gnomes.', 'Running an underground club for overly polite pigeons.'] },
+  { match: /cat/i, answers: ['Hosting a tiny, highly judgmental staff meeting.', 'Rearranging the furniture by exactly one inch.', 'Practicing a dramatic entrance for when you return.'] },
+  { match: /use|invention|thing|first|item|buy|find|secret|ingredient/i, answers: ['A tiny emergency hat for a very large problem.', 'A suspiciously confident garden gnome.', 'One mildly haunted traffic cone.'] },
+  { match: /worst|terrible|bad|least|weird|strange|suspicious|unexpected/i, answers: ['A tiny committee of raccoons with clipboards.', 'An overly confident potato in a tiny hat.', 'A goose who clearly knows too much.'] }
 ];
-const HINTS = [
-  "a sneaky raccoon", "a sad sandwich", "a dancing skeleton", "a fancy potato", "a confused alien", "a flying taco",
-  "a grumpy cloud", "a wizard cat", "a robot chef", "a sleepy volcano", "a nervous dragon", "a polite goblin",
-  "a dramatic toaster", "a tiny knight", "a suspicious banana", "a disco penguin", "a sleepy astronaut",
-  "an angry garden gnome", "a fashionable vampire", "a confused lighthouse", "a karate llama", "a musical cactus",
-  "a worried wizard", "a breakdancing fridge", "a shy werewolf", "a fancy pigeon", "a pirate duck",
-  "a haunted smoothie", "a competitive snail", "a sleepy shark", "a heroic sock", "a mysterious muffin",
-  "a ballroom-dancing octopus", "an impatient turtle", "a glamorous blob", "a terrified balloon", "a cosmic donut",
-  "a detective duck", "a ninja hamster", "a royal broccoli", "a time-traveling toaster", "a whispering pancake",
-  "a very serious pigeon", "a mountain-climbing worm", "a singing mushroom", "a wealthy potato", "a lost superhero",
-  "a moonwalking lobster", "a bored genie", "a secret-agent avocado"
-];
+
+function quipSafetyAnswer(q, id) {
+  if (q.safeAnswers[id]) return q.safeAnswers[id];
+  const prompt = q.prompt;
+  const group = QUIP_SAFETY.find(x => x.match.test(prompt));
+  const candidates = (group || QUIP_SAFETY[QUIP_SAFETY.length - 1]).answers;
+  const used = new Set([...Object.values(q.safeAnswers), ...Object.values(q.ans)]);
+  const available = candidates.filter(answer => !used.has(answer));
+  const answer = rnd(available.length ? available : candidates);
+  const unique = used.has(answer) ? `${answer} (${Object.keys(q.safeAnswers).length + 1})` : answer;
+  q.safeAnswers[id] = unique;
+  return unique;
+}
 const COLORS = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#9b5de5', '#333333'];
+const TKO_MIN_ITEMS = 3, TKO_MAX_SLOGANS = 20, TKO_MAX_DRAWINGS = 20, TKO_MAX_DRAW_BYTES = 800000;
 const JQ = [
   "A weird skill you have", "Something you'd find in a haunted attic", "A very specific fear", "What you say when you stub your toe",
   "Your signature dance move", "A cheese-based superhero name", "An unusual hobby", "Something you'd never lend a friend",
@@ -243,17 +238,32 @@ G.quip = {
     if (++room.round > 2) return board(room, true);
     const ids = shuffle(room.players.map(p => p.id)), n = ids.length, ps = take(room, 'quip', QUIP, n);
     const tasks = {}; ids.forEach(i => tasks[i] = []);
-    const qs = ids.map((_, k) => ({ prompt: ps[k % ps.length], a: [ids[k], ids[(k + 1) % n]], ans: {} }));
+    const qs = ids.map((_, k) => ({ prompt: ps[k % ps.length], a: [ids[k], ids[(k + 1) % n]], ans: {}, safeAnswers: {} }));
     qs.forEach((q, k) => q.a.forEach(id => tasks[id].push(k)));
     room.qs = qs; room.tasks = tasks;
     setPhase(room, {
       accept: 'submit', secs: 75,
       hv: { screen: 'wait', title: `Round ${room.round}: write your funniest answers!`, sub: 'Check your phone' },
       pv: p => ({ kind: 'texts', max: 60, tasks: tasks[p.id].map(k => ({ prompt: qs[k].prompt })) }),
-      cb: () => this.vote(room)
+      cb: () => {
+        room.qs.forEach(q => q.a.forEach(id => {
+          if (!q.ans[id]) q.ans[id] = q.safeAnswers[id] || quipSafetyAnswer(q, id);
+        }));
+        this.vote(room);
+      }
     });
   },
-  submit(room, p, d) { (room.tasks[p.id] || []).forEach((k, j) => room.qs[k].ans[p.id] = clip((d || [])[j], 60) || '...'); return true; },
+  submit(room, p, d) {
+    (room.tasks[p.id] || []).forEach((k, j) => {
+      const q = room.qs[k], entry = (d || [])[j];
+      if (entry && typeof entry === 'object' && entry.safety) q.ans[p.id] = q.safeAnswers[p.id] || quipSafetyAnswer(q, p.id);
+      else {
+        delete q.safeAnswers[p.id];
+        q.ans[p.id] = clip(entry && typeof entry === 'object' ? entry.text : entry, 60) || quipSafetyAnswer(q, p.id);
+      }
+    });
+    return true;
+  },
   vote(room) {
     const matches = room.qs.map(q => ({ prompt: q.prompt, items: q.a.map(id => ({ text: q.ans[id] || '(no answer)', authors: [id] })) }));
     duels(room, matches, room.round, () => board(room, false, () => this.round(room)));
@@ -264,30 +274,39 @@ G.quip = {
 G.tko = {
   min: 3,
   start(room) {
-    room.stage = 'slogan'; room.slogans = []; room.draws = [];
-    const ps = take(room, 'tko', TKO, room.players.length * 2), t = {};
-    room.players.forEach((p, i) => t[p.id] = [ps[2 * i], ps[2 * i + 1]]);
+    room.slogans = []; room.draws = [];
+    this.slogans(room);
+  },
+  slogans(room, ids = room.players.map(p => p.id)) {
+    room.stage = 'slogan';
+    const pending = new Set(ids);
     setPhase(room, {
-      accept: 'submit', secs: 70,
-      hv: { screen: 'wait', title: 'Write killer T-shirt slogans!', sub: 'Two prompts each, on your phone' },
-      pv: p => ({ kind: 'texts', max: 40, tasks: t[p.id].map(prompt => ({ prompt })) }),
-      cb: () => this.draw(room)
+      accept: 'submit', secs: 90, need: pending,
+      hv: { screen: 'wait', title: 'Write your own shirt slogans!', sub: 'Create at least three slogans on your phone' },
+      pv: p => pending.has(p.id) ? { kind: 'slogans', max: 40, min: TKO_MIN_ITEMS, maxSlogans: TKO_MAX_SLOGANS } : waitPv('Your slogans are saved. Waiting for the others…')(),
+      cb: () => {
+        const missing = room.players.filter(p => room.slogans.filter(x => x.by === p.id).length < TKO_MIN_ITEMS).map(p => p.id);
+        if (missing.length) this.slogans(room, missing);
+        else this.draw(room);
+      }
     });
   },
-  draw(room) {
-    room.stage = 'draw'; const hs = take(room, 'hints', HINTS, room.players.length);
+  draw(room, ids = room.players.map(p => p.id)) {
+    room.stage = 'draw';
+    const pending = new Set(ids);
     setPhase(room, {
-      accept: 'submit', secs: 75,
-      hv: { screen: 'wait', title: 'Draw something awesome!', sub: 'Quick sketch time' },
-      pv: p => ({ kind: 'draw', hint: hs[room.players.indexOf(p) % hs.length] }),
-      cb: () => this.design(room)
+      accept: 'submit', secs: 120, need: pending,
+      hv: { screen: 'wait', title: 'Draw your own shirt art!', sub: 'Create at least three drawings on your phone' },
+      pv: p => pending.has(p.id) ? { kind: 'draw', min: TKO_MIN_ITEMS, maxDrawings: TKO_MAX_DRAWINGS, maxDrawBytes: TKO_MAX_DRAW_BYTES } : waitPv('Your drawings are saved. Waiting for the others…')(),
+      cb: () => {
+        const missing = room.players.filter(p => room.draws.filter(x => x.by === p.id).length < TKO_MIN_ITEMS).map(p => p.id);
+        if (missing.length) this.draw(room, missing);
+        else this.design(room);
+      }
     });
   },
   design(room) {
     room.stage = 'design';
-    const fb = ['I ♥ NOTHING', 'TRUST ME', 'NAP CHAMPION', 'NO REFUNDS'];
-    while (room.slogans.length < room.players.length * 2) room.slogans.push({ text: rnd(fb), by: null });
-    while (room.draws.length < 4) room.draws.push({ img: null, by: null });
     room.opts = {}; room.shirts = {};
     room.players.forEach(p => room.opts[p.id] = {
       s: shuffle(room.slogans.filter(x => x.by !== p.id)).slice(0, 2),
@@ -301,9 +320,20 @@ G.tko = {
     });
   },
   submit(room, p, d) {
-    if (room.stage === 'slogan') { (d || []).slice(0, 2).forEach(t => { t = clip(t, 40); if (t) room.slogans.push({ text: t, by: p.id }); }); return true; }
+    if (room.stage === 'slogan') {
+      if (!Array.isArray(d) || d.length > TKO_MAX_SLOGANS) return `Submit between ${TKO_MIN_ITEMS} and ${TKO_MAX_SLOGANS} slogans.`;
+      const slogans = d.map(t => clip(t, 40)).filter(Boolean);
+      if (slogans.length < TKO_MIN_ITEMS) return `Write at least ${TKO_MIN_ITEMS} slogans before submitting.`;
+      room.slogans.push(...slogans.map(text => ({ text, by: p.id })));
+      return true;
+    }
     if (room.stage === 'draw') {
-      if (typeof d === 'string' && d.startsWith('data:image/png;base64,') && d.length < 300000) room.draws.push({ img: d, by: p.id });
+      if (!Array.isArray(d) || d.length < TKO_MIN_ITEMS || d.length > TKO_MAX_DRAWINGS ||
+        d.some(img => typeof img !== 'string' || !img.startsWith('data:image/png;base64,') || img.length >= 300000) ||
+        d.reduce((total, img) => total + img.length, 0) > TKO_MAX_DRAW_BYTES) {
+        return `Submit at least ${TKO_MIN_ITEMS} drawings (up to ${TKO_MAX_DRAWINGS}, within the upload size limit).`;
+      }
+      room.draws.push(...d.map(img => ({ img, by: p.id })));
       return true;
     }
     const o = room.opts[p.id]; d = d || {};
@@ -460,8 +490,17 @@ wss.on('connection', ws => {
       return;
     }
     const p = room.players.find(x => x.id === ws.pid); if (!p) return;
+    if (m.t === 'safety' && room.game === 'quip' && room.accept === 'submit' && room.need.has(p.id) && !room.done.has(p.id)) {
+      const task = Number.isInteger(m.i) ? room.tasks[p.id]?.[m.i] : undefined;
+      if (task !== undefined) send(ws, { t: 'safety', i: m.i, answer: quipSafetyAnswer(room.qs[task], p.id) });
+      return;
+    }
     if (!room.need.has(p.id) || room.done.has(p.id)) return;
-    if (m.t === 'submit' && room.accept === 'submit') { if (G[room.game].submit(room, p, m.data)) mark(room, p); }
+    if (m.t === 'submit' && room.accept === 'submit') {
+      const result = G[room.game].submit(room, p, m.data);
+      if (result === true) mark(room, p);
+      else if (typeof result === 'string') send(ws, { t: 'err', msg: result });
+    }
     else if (m.t === 'vote' && room.accept === 'vote' && (m.i === 0 || m.i === 1)) { room.votes[p.id] = m.i; mark(room, p); }
     else if (m.t === 'accuse' && room.accept === 'accuse' && m.id !== p.id && room.players.some(x => x.id === m.id)) { room.acc[p.id] = m.id; mark(room, p); }
   });
