@@ -1,6 +1,7 @@
 # PartyBox
 
-Jackbox-style party games: Quip Clash, Shirt Showdown, Job Jam, Fake Out.
+Jackbox-style party games: Quip Clash, Shirt Showdown, Job Jam, Fake Out,
+Wits & Wagers, Telestrations, and Mafia.
 One server hosts both the big-screen host page and the phone player page.
 
 ## Run locally

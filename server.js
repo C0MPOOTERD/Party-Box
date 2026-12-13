@@ -67,6 +67,7 @@ function removePlayer(room, p) {
   const i = room.players.indexOf(p);
   if (i < 0) return;
   room.players.splice(i, 1);
+  room.mafia?.alive.delete(p.id);
   room.need.delete(p.id);
   room.done.delete(p.id);
   if (p.ws) p.ws.room = null;
@@ -236,6 +237,38 @@ const FAKEQ = [
   { q: "How good are you at parallel parking?", lo: "Impossible", hi: "Effortless" }, { q: "How likely are you to start a food fight?", lo: "Never", hi: "Already planning it" },
   { q: "How comfortable are you on a roller coaster?", lo: "Terrified", hi: "Ride again" }, { q: "How much do you enjoy doing chores?", lo: "Nope", hi: "My favorite" },
   { q: "How good are you at telling stories?", lo: "Confusing", hi: "Mesmerizing" }, { q: "How likely are you to challenge a stranger to a duel?", lo: "Never", hi: "Right now" }
+];
+const WITSQ = [
+  { q: "How many hearts does an octopus have?", answer: 3 },
+  { q: "How many sides does a hexagon have?", answer: 6 },
+  { q: "How many keys are on a standard piano?", answer: 88 },
+  { q: "How many minutes are in one day?", answer: 1440 },
+  { q: "How many players are on the field for one soccer team?", answer: 11 },
+  { q: "How many bones are in an adult human body?", answer: 206 },
+  { q: "How many stripes are on the flag of the United States?", answer: 13 },
+  { q: "How many squares are on a chessboard?", answer: 64 },
+  { q: "How many letters are in the English alphabet?", answer: 26 },
+  { q: "How many legs does a lobster have?", answer: 10 },
+  { q: "How many times does a hummingbird's heart beat per minute at rest, approximately?", answer: 500 },
+  { q: "How many floors does the Empire State Building have?", answer: 102 },
+  { q: "How many teeth does a typical adult human have, including wisdom teeth?", answer: 32 },
+  { q: "How many days does it take Earth to orbit the Sun, approximately?", answer: 365 },
+  { q: "How many pieces does each player start with in a chess game?", answer: 16 },
+  { q: "How many strings does a standard guitar have?", answer: 6 },
+  { q: "How many cards are in a standard deck, without jokers?", answer: 52 },
+  { q: "How many people have walked on the Moon?", answer: 12 },
+  { q: "How many provinces and territories does Canada have in total?", answer: 13 },
+  { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
+];
+const TELE_WORDS = [
+  'A penguin riding a bicycle', 'A wizard making breakfast', 'A cat running a restaurant', 'A robot walking a dog',
+  'A dragon stuck in traffic', 'A shark at the dentist', 'An astronaut planting a garden', 'A ghost playing tennis',
+  'A pirate discovering a sandwich', 'A dinosaur taking a selfie', 'A frog wearing a crown', 'A bear on a skateboard',
+  'A spaceship shaped like a banana', 'A snowman at the beach', 'A chicken playing the drums', 'A unicorn doing laundry',
+  'A squirrel guarding treasure', 'A cow on a roller coaster', 'A monster learning ballet', 'A turtle delivering pizza',
+  'A llama in a marching band', 'A mouse building a rocket', 'A giraffe at a tiny cafe', 'A superhero afraid of bees',
+  'A mermaid riding a unicycle', 'A duck giving a weather report', 'A spider knitting a scarf', 'A volcano baking a cake',
+  'A king walking a tiny dog', 'A moose in a hot-air balloon'
 ];
 
 // ---------- games ----------
@@ -445,6 +478,267 @@ G.fake = {
       secs: 8,
       hv: { screen: 'wait', title: `${nm(room, room.faker)} was the faker!`, sub: `${caught ? 'Caught! ' : 'They got away! '}The question was: ${room.q.q}` },
       cb: () => board(room, false, () => this.round(room))
+    });
+  }
+};
+
+// Wits & Wagers: estimate the answer, then wager on the closest guess
+G.wits = {
+  min: 3,
+  start(room) { room.wr = 0; this.round(room); },
+  round(room) {
+    if (++room.wr > 3) return board(room, true);
+    room.wits = { question: take(room, 'wits', WITSQ, 1)[0], guesses: {}, bets: {}, betting: false };
+    setPhase(room, {
+      accept: 'submit', secs: 45,
+      hv: { screen: 'wait', title: `Round ${room.wr}: make your best guess!`, sub: room.wits.question.q },
+      pv: () => ({ kind: 'number', prompt: room.wits.question.q, max: 100000 }),
+      cb: () => this.bets(room)
+    });
+  },
+  bets(room) {
+    room.wits.betting = true;
+    room.players.forEach(p => {
+      if (!Number.isFinite(room.wits.guesses[p.id])) room.wits.guesses[p.id] = 0;
+    });
+    const guesses = room.players.map(p => ({ id: p.id, name: p.name, guess: room.wits.guesses[p.id] }));
+    setPhase(room, {
+      accept: 'submit', secs: 35,
+      hv: { screen: 'answers', title: 'Bet on the closest guess!', subtitle: room.wits.question.q,
+        list: guesses.map(x => ({ name: x.name, val: x.guess })) },
+      pv: () => ({ kind: 'bet', choices: guesses, maxStake: 3 }),
+      cb: () => this.reveal(room)
+    });
+  },
+  submit(room, p, data) {
+    if (room.accept !== 'submit') return 'This round is not accepting an answer.';
+    if (!room.wits.betting) {
+      const guess = Number(data);
+      room.wits.guesses[p.id] = Number.isFinite(guess) ? Math.max(0, Math.min(100000, Math.round(guess))) : 0;
+      return true;
+    }
+    const choice = room.players.find(x => x.id === data?.choice);
+    const stake = Math.max(1, Math.min(3, Math.round(Number(data?.stake)) || 1));
+    if (!choice) return 'Choose one of the guesses on screen.';
+    room.wits.bets[p.id] = { choice: choice.id, stake };
+    return true;
+  },
+  reveal(room) {
+    const { answer } = room.wits.question;
+    const closest = Math.min(...room.players.map(p => Math.abs(room.wits.guesses[p.id] - answer)));
+    const winners = new Set(room.players.filter(p => Math.abs(room.wits.guesses[p.id] - answer) === closest).map(p => p.id));
+    winners.forEach(id => score(room, id, 100));
+    Object.entries(room.wits.bets).forEach(([id, bet]) => {
+      if (winners.has(bet.choice)) score(room, id, bet.stake * 200);
+    });
+    const winningGuesses = room.players.filter(p => winners.has(p.id)).map(p => room.wits.guesses[p.id]).join(', ');
+    setPhase(room, {
+      secs: 7,
+      hv: { screen: 'wait', title: `The answer was ${answer}!`, sub: `Closest guess${winners.size > 1 ? 'es' : ''}: ${winningGuesses}` },
+      cb: () => board(room, false, () => this.round(room))
+    });
+  }
+};
+
+// Telestrations: each notebook passes to a new player after every draw or guess
+G.tele = {
+  min: 3,
+  start(room) {
+    room.tele = {
+      step: 0,
+      books: take(room, 'tele', TELE_WORDS, room.players.length).map((word, i) => ({
+        owner: room.players[i].id,
+        steps: [{ type: 'word', value: word }]
+      }))
+    };
+    this.turn(room);
+  },
+  turn(room) {
+    const { books, step } = room.tele, count = room.players.length;
+    if (step >= count) {
+      return setPhase(room, {
+        secs: 24,
+        hv: { screen: 'gallery', chains: books.map(book => ({
+          owner: nm(room, book.owner),
+          steps: book.steps.map(x => ({ type: x.type, value: x.value }))
+        })) },
+        cb: () => board(room, true)
+      });
+    }
+    room.tele.assignments = {};
+    room.players.forEach((p, i) => { room.tele.assignments[p.id] = (i - step + count) % count; });
+    const drawing = step === 0 || step % 2 === 0;
+    setPhase(room, {
+      accept: 'submit', secs: drawing ? 100 : 55,
+      hv: { screen: 'wait', title: `Telestrations · Turn ${step + 1} of ${count}`,
+        sub: drawing ? 'Draw what you see on your phone.' : 'Write what you think the drawing shows.' },
+      pv: p => {
+        const book = books[room.tele.assignments[p.id]], last = book.steps[book.steps.length - 1];
+        return drawing
+          ? { kind: 'draw', heading: 'Draw this!', prompt: last.value,
+            promptImg: last.type === 'drawing' ? last.value : null, min: 1, maxDrawings: 1, maxDrawBytes: TKO_MAX_DRAW_BYTES }
+          : { kind: 'caption', promptImg: last.value, prompt: 'What do you think this drawing is?' };
+      },
+      cb: () => { room.tele.step++; this.turn(room); }
+    });
+  },
+  submit(room, p, data) {
+    const book = room.tele.books[room.tele.assignments[p.id]];
+    if (!book) return 'This notebook is no longer available.';
+    if (room.tele.step === 0 || room.tele.step % 2 === 0) {
+      const img = Array.isArray(data) ? data[0] : null;
+      const valid = typeof img === 'string' && img.startsWith('data:image/png;base64,') && img.length < 300000;
+      book.steps.push({ type: 'drawing', value: valid ? img : null });
+    } else {
+      book.steps.push({ type: 'guess', value: clip(data, 100) || '(no guess)' });
+    }
+    return true;
+  }
+};
+
+// Mafia: secret roles, night actions, discussion, and town votes
+G.mafia = {
+  min: 5,
+  start(room) {
+    const ids = shuffle(room.players.map(p => p.id));
+    const mafiaCount = ids.length >= 7 ? 2 : 1;
+    const roles = {};
+    ids.forEach((id, i) => { roles[id] = i < mafiaCount ? 'mafia' : i === mafiaCount ? 'detective' : i === mafiaCount + 1 ? 'doctor' : 'villager'; });
+    room.mafia = { roles, alive: new Set(ids), day: 0, actions: {}, acc: {} };
+    const descriptions = {
+      mafia: 'Work with the other Mafia. Each night, choose a player to eliminate.',
+      detective: 'Each night, investigate one player to learn whether they are Mafia.',
+      doctor: 'Each night, choose one player to protect from elimination.',
+      villager: 'You have no night action. Listen closely and help the town find the Mafia.'
+    };
+    setPhase(room, {
+      secs: 12,
+      hv: { screen: 'wait', title: 'Secret roles dealt!', sub: 'Check your phone and keep your role secret.' },
+      pv: p => ({
+        kind: 'role',
+        role: room.mafia.roles[p.id],
+        description: descriptions[room.mafia.roles[p.id]],
+        teammates: room.mafia.roles[p.id] === 'mafia'
+          ? room.players.filter(x => x.id !== p.id && room.mafia.roles[x.id] === 'mafia').map(x => x.name)
+          : []
+      }),
+      cb: () => this.night(room)
+    });
+  },
+  checkEnd(room) {
+    const alive = [...room.mafia.alive];
+    const mafia = alive.filter(id => room.mafia.roles[id] === 'mafia').length;
+    const town = alive.length - mafia;
+    if (mafia === 0) { this.finish(room, 'Town'); return true; }
+    if (mafia >= town) { this.finish(room, 'Mafia'); return true; }
+    return false;
+  },
+  finish(room, winner) {
+    room.players.forEach(p => { if ((room.mafia.roles[p.id] === 'mafia') === (winner === 'Mafia')) score(room, p.id, 500); });
+    setPhase(room, {
+      hv: {
+        screen: 'board', final: true, winner: `${winner} wins!`,
+        roles: room.players.map(p => ({ name: p.name, role: room.mafia.roles[p.id] }))
+      },
+      pv: waitPv(`${winner} wins!`)
+    });
+  },
+  night(room) {
+    if (this.checkEnd(room)) return;
+    room.mafia.day++;
+    room.mafia.actions = {};
+    const alive = room.players.filter(p => room.mafia.alive.has(p.id));
+    const actionable = new Set(alive.filter(p => ['mafia', 'detective', 'doctor'].includes(room.mafia.roles[p.id])).map(p => p.id));
+    setPhase(room, {
+      accept: 'submit', secs: 35, need: actionable,
+      hv: { screen: 'wait', title: `Night ${room.mafia.day}`, sub: 'The town is asleep…' },
+      pv: p => {
+        if (!room.mafia.alive.has(p.id)) return waitPv('You are out of the game. Watch the big screen.')();
+        const role = room.mafia.roles[p.id];
+        if (!actionable.has(p.id)) return waitPv('Keep your eyes closed. The night will pass soon.')();
+        const choices = alive.filter(x => role === 'mafia'
+          ? room.mafia.roles[x.id] !== 'mafia'
+          : role === 'doctor' || x.id !== p.id);
+        const titles = { mafia: 'Choose someone to eliminate', detective: 'Choose someone to investigate', doctor: 'Choose someone to protect' };
+        return { kind: 'target', title: titles[role], role, choices: choices.map(x => ({ id: x.id, name: x.name })) };
+      },
+      cb: () => this.morning(room)
+    });
+  },
+  submit(room, p, data) {
+    if (room.game !== 'mafia' || !room.mafia.alive.has(p.id)) return 'You are not active in this night.';
+    const role = room.mafia.roles[p.id], target = room.players.find(x => x.id === data?.target);
+    if (!['mafia', 'detective', 'doctor'].includes(role) || !target || !room.mafia.alive.has(target.id)) return 'Choose a living player.';
+    if (role === 'mafia' && room.mafia.roles[target.id] === 'mafia') return 'Mafia cannot target another Mafia player.';
+    if (role === 'detective' && target.id === p.id) return 'Choose another player to investigate.';
+    room.mafia.actions[p.id] = target.id;
+    return true;
+  },
+  morning(room) {
+    if (this.checkEnd(room)) return;
+    const { roles, alive, actions } = room.mafia;
+    const mafiaVotes = Object.entries(actions).filter(([id]) => roles[id] === 'mafia').map(([, target]) => target);
+    const doctor = Object.entries(actions).find(([id]) => roles[id] === 'doctor');
+    const detective = Object.entries(actions).find(([id]) => roles[id] === 'detective');
+    let eliminated = null;
+    if (mafiaVotes.length) {
+      const counts = {};
+      mafiaVotes.forEach(id => counts[id] = (counts[id] || 0) + 1);
+      const max = Math.max(...Object.values(counts));
+      const targets = Object.keys(counts).filter(id => counts[id] === max);
+      eliminated = rnd(targets);
+      if (doctor?.[1] === eliminated) eliminated = null;
+      else alive.delete(eliminated);
+    }
+    const investigation = detective && alive.has(detective[0])
+      ? { id: detective[0], target: detective[1], role: roles[detective[1]] }
+      : null;
+    const morning = eliminated
+      ? `${nm(room, eliminated)} was eliminated overnight (${roles[eliminated]}).`
+      : 'No one was eliminated overnight.';
+    setPhase(room, {
+      secs: 8,
+      hv: { screen: 'wait', title: `Day ${room.mafia.day}`, sub: morning },
+      pv: p => investigation?.id === p.id
+        ? { kind: 'notice', title: 'Investigation result', text: `${nm(room, investigation.target)} is ${investigation.role === 'mafia' ? 'Mafia' : 'not Mafia'}.` }
+        : waitPv('Morning is here. Look at the big screen.')(),
+      cb: () => { if (!this.checkEnd(room)) this.day(room); }
+    });
+  },
+  day(room) {
+    setPhase(room, {
+      secs: 25,
+      hv: { screen: 'wait', title: `Day ${room.mafia.day}: discuss`, sub: 'Who do you think is Mafia? Talk it out!' },
+      cb: () => this.vote(room)
+    });
+  },
+  vote(room) {
+    room.mafia.acc = {};
+    const alive = room.players.filter(p => room.mafia.alive.has(p.id));
+    const voters = new Set(alive.map(p => p.id));
+    setPhase(room, {
+      accept: 'accuse', secs: 30, need: voters,
+      hv: { screen: 'wait', title: 'Vote to eliminate someone', sub: 'Choose one living player on your phone.' },
+      pv: p => room.mafia.alive.has(p.id)
+        ? { kind: 'accuse', players: room.players.filter(x => room.mafia.alive.has(x.id) && x.id !== p.id).map(x => ({ id: x.id, name: x.name })) }
+        : waitPv('You are out of the game. Watch the big screen.')(),
+      cb: () => this.revealVote(room)
+    });
+  },
+  revealVote(room) {
+    const counts = {};
+    Object.values(room.mafia.acc).forEach(id => counts[id] = (counts[id] || 0) + 1);
+    const max = Math.max(0, ...Object.values(counts));
+    const targets = Object.keys(counts).filter(id => counts[id] === max);
+    const eliminated = targets.length === 1 ? targets[0] : null;
+    if (eliminated) room.mafia.alive.delete(eliminated);
+    const result = eliminated
+      ? `${nm(room, eliminated)} was voted out (${room.mafia.roles[eliminated]}).`
+      : 'The vote was tied. No one was eliminated.';
+    setPhase(room, {
+      secs: 7,
+      hv: { screen: 'wait', title: `Day ${room.mafia.day}`, sub: result },
+      cb: () => { if (!this.checkEnd(room)) this.night(room); }
     });
   }
 };
