@@ -258,6 +258,15 @@ function connect(){
 setInterval(()=>send({t:'ping'}),20000);
 setInterval(()=>{const e=$('#cd');if(e&&S.view&&S.view.deadline){const t=Math.max(0,Math.ceil((S.view.deadline-Date.now())/1000));e.textContent=t;if(t<=5&&t>0){e.classList.add('hot');if(e.dataset.l!=t){e.dataset.l=t;if(S.role==='host')sfx('tick')}}}},400);
 
+function scheduleAutoSubmit(){
+  clearTimeout(S.autoTimer);
+  if(S.role==='player'&&S.view?.game!=='tko'&&S.view?.deadline){
+    S.autoTimer=setTimeout(()=>{
+      if(S.autoSubmit&&!S.sent){const submit=S.autoSubmit;S.autoSubmit=null;submit()}
+    },Math.max(0,S.view.deadline-Date.now()-150));
+  }
+}
+
 function onMsg(m){
   if(m.t==='hosted'){save({role:'host',code:m.code});S.role='host';musicStart()}
   else if(m.t==='joined'){save({role:'player',code:m.code,name:m.name,id:m.id});S.role='player';S.err=''}
@@ -270,6 +279,7 @@ function onMsg(m){
   }
   else if(m.t==='view'){cue(S.view,m);S.view=m;S.sent=false;S.err=''}
   render();
+  scheduleAutoSubmit();
 }
 
 // ---------- shared pieces ----------
@@ -285,6 +295,7 @@ const strip=(v,kick=false)=>h('div',{class:'strip'},v.players.map(p=>h('div',{
 },(p.av||'😀')+' '+p.name,h('b',p.score),p.done?' ✓':'')));
 
 function render(){
+  S.autoSubmit=null;
   setTheme(S.role&&S.view&&S.view.game||'menu');
   const a=$('#app');a.replaceChildren();
   document.querySelectorAll('.mute').forEach(x=>x.remove());
@@ -350,7 +361,7 @@ function player(v){
   const leave=()=>{if(confirm('Leave this game?')){send({t:'leave'});save(null);S.role=null;S.view=null;render()}};
   const top=h('div',{class:'top'},h('b',(v.me.av||'')+' '+v.me.name),h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
   const wrap=(...c)=>h('div',{class:'c p'},top,...c);
-  const submit=d=>{send({t:'submit',data:d});S.sent=true;sfx('send');render()};
+  const submit=d=>{if(S.sent)return;send({t:'submit',data:d});S.sent=true;S.autoSubmit=null;sfx('send');render()};
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
   if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),h('p','Waiting on the others…'));
   switch(v.kind){
@@ -367,6 +378,7 @@ function player(v){
         const safety=safetyEnabled&&h('button',{id:'safety-'+i,class:'btn alt safety',title:'Add a funny answer for this question',onclick:()=>send({t:'safety',i})},'🛟 Safety');
         return {input,card:h('div',{class:'card'},h('p',t.prompt),safety?h('div',{class:'answer-input'},input,safety):input)};
       });
+      S.autoSubmit=()=>submit(ins.map(({input})=>safetyEnabled?{text:input.value,safety:input.dataset.safety==='true'}:input.value));
       return wrap(ins.map(x=>x.card),cd,
         h('button',{class:'btn',onclick:()=>submit(ins.map(({input})=>safetyEnabled?{text:input.value,safety:input.dataset.safety==='true'}:input.value))},'Submit'));
     }
@@ -467,6 +479,7 @@ function composeUI(v,submit,wrap,cd){
     [...bar.children].forEach((b,i)=>b.disabled=used.includes(i))};
   v.chips.forEach((t,i)=>bar.append(h('button',{class:'chip',onclick:()=>{used.push(i);up()}},t)));
   up();
+  S.autoSubmit=()=>submit(used);
   return wrap(h('h3','Job: '+v.job),h('p',v.q),out,bar,cd,
     h('button',{class:'btn alt',onclick:()=>{used.pop();up()}},'Undo'),
     h('button',{class:'btn',onclick:()=>submit(used)},'Submit answer'));
