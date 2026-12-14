@@ -603,6 +603,7 @@ function jokeBankUI(v,submit,wrap,cd){
   const fields=[],list=h('div',{}),status=h('p',{}),error=h('p',{class:'err'},S.err);
   const draft=S.jokeDraft[v.stage]||[];
   const saveDraft=()=>S.jokeDraft[v.stage]=fields.map(input=>input.value);
+  const sendEntries=()=>submit(fields.map(input=>input.value));
   const add=h('button',{class:'btn alt',onclick:()=>addField()},'＋ Add another');
   const done=h('button',{class:'btn',onclick:sendEntries},'Submit ideas');
   const update=()=>{
@@ -619,7 +620,6 @@ function jokeBankUI(v,submit,wrap,cd){
     const input=h('input',{class:'in',maxLength:v.maxLength,placeholder:`${v.stage==='questions'?'Question':'Punchline'} ${fields.length+1}`,value,oninput:update});
     fields.push(input);list.append(h('div',{class:'card'},input));update();
   };
-  const sendEntries=()=>submit(fields.map(input=>input.value));
   for(let i=0;i<Math.max(v.min,draft.length);i++)addField(draft[i]||'');
   return wrap(h('h3',v.stage==='questions'?'Write your joke questions':'Write your punchlines'),
     h('p',`Write at least ${v.min} original ${v.stage==='questions'?'questions':'punchlines'}, up to ${v.max}.`),
@@ -631,6 +631,11 @@ function jokeComposeUI(v,submit,wrap,cd){
   while(picks.length<5)picks.push({question:null,punchline:null});
   const questionSelects=[];
   const error=h('p',{class:'err'},S.err);
+  function incomplete(){return picks.some(x=>x.question==null||x.punchline==null)}
+  const sendJokes=()=>submit(picks.map(x=>({
+    question:x.question==null?0:x.question,
+    punchline:x.punchline==null?0:x.punchline
+  })));
   const done=h('button',{class:'btn',disabled:incomplete(),onclick:sendJokes},'Submit five jokes');
   const update=()=>{
     questionSelects.forEach((select,i)=>{
@@ -661,11 +666,6 @@ function jokeComposeUI(v,submit,wrap,cd){
     return h('div',{class:'card'},h('b','Joke '+(i+1)),question,punchline);
   });
   update();
-  function incomplete(){return picks.some(x=>x.question==null||x.punchline==null)}
-  const sendJokes=()=>submit(picks.map(x=>({
-    question:x.question==null?0:x.question,
-    punchline:x.punchline==null?0:x.punchline
-  })));
   S.autoSubmit=()=>submit(Array.from({length:5},(_,question)=>({question,punchline:0})));
   return wrap(h('h3','Build five original jokes'),
     h('p','Choose a different question and a punchline from your banks for each joke. No pair can be used twice.'),
