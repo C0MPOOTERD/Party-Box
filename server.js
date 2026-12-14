@@ -424,6 +424,103 @@ G.job = {
   }
 };
 
+// Joke-tastic: build a bank, combine five jokes, then vote head-to-head
+G.joke = {
+  min: 3,
+  start(room) {
+    room.jokeQuestions = [];
+    room.jokePunchlines = [];
+    room.jokeEntries = {};
+    room.jokePairs = new Set();
+    this.bank(room, 'questions');
+  },
+  bank(room, stage, ids = room.players.map(p => p.id)) {
+    room.stage = stage;
+    const pending = new Set(ids);
+    const questions = stage === 'questions';
+    setPhase(room, {
+      accept: 'submit', secs: 120, need: pending,
+      hv: { screen: 'wait', title: questions ? 'Write joke questions!' : 'Write funny punchlines!', sub: 'Create at least four on your phone' },
+      pv: p => pending.has(p.id)
+        ? { kind: 'jokeBank', stage, min: 4, max: 20, maxLength: 120 }
+        : waitPv('Your ideas are saved. Waiting for the others…')(),
+      cb: () => {
+        const entries = questions ? room.jokeQuestions : room.jokePunchlines;
+        const missing = room.players.filter(p => entries.filter(x => x.by === p.id).length < 4).map(p => p.id);
+        if (missing.length) this.bank(room, stage, missing);
+        else if (questions) this.bank(room, 'punchlines');
+        else this.compose(room);
+      }
+    });
+  },
+  compose(room, ids = room.players.map(p => p.id)) {
+    room.stage = 'compose';
+    const pending = new Set(ids);
+    room.jokeQuestionsFor ||= {};
+    room.jokePunchlinesFor ||= {};
+    room.players.forEach(p => {
+      if (room.jokeQuestionsFor[p.id]) return;
+      room.jokeQuestionsFor[p.id] = shuffle(room.jokeQuestions.filter(x => x.by !== p.id).map(x => x.text));
+      room.jokePunchlinesFor[p.id] = [...new Set(shuffle(room.jokePunchlines.filter(x => x.by !== p.id).map(x => x.text)))];
+    });
+    setPhase(room, {
+      accept: 'submit', secs: 100, need: pending,
+      hv: { screen: 'wait', title: 'Build five jokes!', sub: 'Pair each question with a punchline on your phone' },
+      pv: p => pending.has(p.id)
+        ? { kind: 'jokeCompose', questions: room.jokeQuestionsFor[p.id], punchlines: room.jokePunchlinesFor[p.id] }
+        : waitPv('Your jokes are saved. Waiting for the others…')(),
+      cb: () => {
+        const missing = room.players.filter(p => !room.jokeEntries[p.id]).map(p => p.id);
+        if (missing.length) this.compose(room, missing);
+        else this.vote(room);
+      }
+    });
+  },
+  submit(room, p, data) {
+    if (room.stage === 'questions' || room.stage === 'punchlines') {
+      const questions = room.stage === 'questions';
+      if (!Array.isArray(data) || data.length > 20) return 'Submit between 4 and 20 entries.';
+      const entries = data.map(text => clip(text, 120)).filter(Boolean);
+      if (entries.length < 4) return 'Write at least four entries before submitting.';
+      if (questions) {
+        const keys = entries.map(text => text.toLowerCase());
+        if (new Set(keys).size !== keys.length) return 'Each joke question must be unique.';
+        const existing = new Set(room.jokeQuestions.map(x => x.text.toLowerCase()));
+        if (keys.some(key => existing.has(key))) return 'Joke questions must be different from everyone else’s.';
+        room.jokeQuestions.push(...entries.map(text => ({ text, by: p.id })));
+      } else {
+        room.jokePunchlines.push(...entries.map(text => ({ text, by: p.id })));
+      }
+      return true;
+    }
+
+    const questions = room.jokeQuestionsFor[p.id] || [];
+    const punchlines = room.jokePunchlinesFor[p.id] || [];
+    if (!Array.isArray(data) || data.length !== 5 || questions.length < 5 || !punchlines.length ||
+      data.some(x => !x || !Number.isInteger(x.question) || !questions[x.question] ||
+        !Number.isInteger(x.punchline) || !punchlines[x.punchline])) {
+      return 'Choose a question and punchline for each of your five jokes.';
+    }
+    const questionIndexes = data.map(x => x.question);
+    if (new Set(questionIndexes).size !== questionIndexes.length) return 'Use a different question for each joke.';
+    const jokes = data.map(x => ({ question: questions[x.question], punchline: punchlines[x.punchline] }));
+    const keys = jokes.map(x => JSON.stringify([x.question.toLowerCase(), x.punchline.toLowerCase()]));
+    if (new Set(keys).size !== keys.length || keys.some(key => room.jokePairs.has(key))) {
+      return 'That question and punchline are already paired. Choose a different pairing.';
+    }
+    keys.forEach(key => room.jokePairs.add(key));
+    room.jokeEntries[p.id] = jokes.map(x => ({
+      text: `Q: ${x.question}\n\n${x.punchline}`,
+      authors: [p.id]
+    }));
+    return true;
+  },
+  vote(room) {
+    const jokes = shuffle(room.players.flatMap(p => room.jokeEntries[p.id] || []));
+    duels(room, pairUp(jokes, 'Which joke is funnier?'), 1, () => board(room, true));
+  }
+};
+
 // Fake Out: one player doesn't know the question
 G.fake = {
   min: 3,
@@ -593,11 +690,11 @@ G.mafia = {
     const actionable = new Set(alive.filter(p => ['mafia', 'detective', 'doctor'].includes(room.mafia.roles[p.id])).map(p => p.id));
     setPhase(room, {
       accept: 'submit', secs: 35, need: actionable,
-      hv: { screen: 'wait', title: `Night ${room.mafia.day}`, sub: 'The town is asleep…' },
+      hv: { screen: 'wait', title: `Night ${room.mafia.day}`, sub: 'Everyone, close your eyes. Townspeople stay asleep while night roles use their phones quietly.' },
       pv: p => {
         if (!room.mafia.alive.has(p.id)) return waitPv('You are out of the game. Watch the big screen.')();
         const role = room.mafia.roles[p.id];
-        if (!actionable.has(p.id)) return waitPv('Keep your eyes closed. The night will pass soon.')();
+        if (!actionable.has(p.id)) return waitPv('You are a townsperson with no night action. Keep your eyes closed; the night will pass soon.')();
         const choices = alive.filter(x => role === 'mafia'
           ? room.mafia.roles[x.id] !== 'mafia'
           : role === 'doctor' || x.id !== p.id);
@@ -609,6 +706,10 @@ G.mafia = {
   },
   submit(room, p, data) {
     if (room.game !== 'mafia' || !room.mafia.alive.has(p.id)) return 'You are not active in this night.';
+    if (data?.skip === true) {
+      delete room.mafia.actions[p.id];
+      return true;
+    }
     const role = room.mafia.roles[p.id], target = room.players.find(x => x.id === data?.target);
     if (!['mafia', 'detective', 'doctor'].includes(role) || !target || !room.mafia.alive.has(target.id)) return 'Choose a living player.';
     if (role === 'mafia' && room.mafia.roles[target.id] === 'mafia') return 'Mafia cannot target another Mafia player.';

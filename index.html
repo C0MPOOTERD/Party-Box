@@ -83,6 +83,7 @@ body[data-theme=job]{--g1:#1565c0;--g2:#0b2545;--g3:#13315c;--ac:#ffc83d}
 body[data-theme=fake]{--g1:#0b1d12;--g2:#06130c;--g3:#1b3a2a;--ac:#7cff6b}
 body[data-theme=wits]{--g1:#00695c;--g2:#003b46;--g3:#00796b;--ac:#ffd166}
 body[data-theme=mafia]{--g1:#6a1b1a;--g2:#1a1025;--g3:#4a1010;--ac:#ff6b6b}
+body[data-theme=joke]{--g1:#a34300;--g2:#45200a;--g3:#773513;--ac:#ffd166}
 #app{position:relative;z-index:1}
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fl{position:absolute;bottom:-80px;opacity:.17;animation:floatUp linear infinite}
@@ -123,6 +124,9 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=mafia]{background:radial-gradient(ellipse at 50% 0%,#4c1b2b,#170d20 65%,#08070d)}
 .host-screen[data-game=mafia]::before{opacity:.26;background-image:radial-gradient(ellipse at 20% 75%,#c33b4c66,transparent 48%),radial-gradient(ellipse at 80% 65%,#423c7966,transparent 42%),radial-gradient(ellipse at 50% 100%,transparent 20%,#000 100%);background-size:180% 180%;animation:mistRoll 22s ease-in-out infinite alternate}
 .host-screen[data-game=mafia]::after{content:'';position:absolute;z-index:0;inset:-20%;opacity:.12;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 34px,#e6d9ff 35px,transparent 36px 72px);animation:nightRain 1.8s linear infinite}
+.host-screen[data-game=joke]{background:radial-gradient(ellipse at 50% 0%,#a34300,#45200a 62%,#211006)}
+.host-screen[data-game=joke]::before{opacity:.16;background-image:radial-gradient(#ffe49a 2px,transparent 2.5px),linear-gradient(135deg,transparent 48%,#ffb34755 49%,#ffb34755 51%,transparent 52%);background-size:28px 28px,100% 100%;animation:quipHalftone 16s linear infinite}
+.host-screen[data-game=joke] .quip{white-space:pre-line;border:3px solid #ffd166;box-shadow:0 10px 0 #57260e,0 16px 30px #0008}
 .duel-screen .match-prompt{text-shadow:0 4px 18px #000b}
 .duel-arena{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,34px);margin:22px auto}
 .duel-card{animation:slide .55s both}
@@ -188,9 +192,10 @@ const GAMES=[
  {id:'job',e:'💼',n:'Job Jam',d:"Ace job interviews using only other players' words.",min:3},
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
+ {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
-const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false};
+const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[]};
 let ws;
 const h=(t,a,...c)=>{
   if(a==null||typeof a!=='object'||a.nodeType||Array.isArray(a)){c.unshift(a);a={}}
@@ -295,7 +300,7 @@ function musicStart(){
   loop();
 }
 // ---------- themed backgrounds ----------
-const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],mafia:['🕵️','🌙','🔎','🗝️','🤫']};
+const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],joke:['🤣','💡','🎤','😂'],mafia:['🕵️','🌙','🔎','🗝️','🤫']};
 function setTheme(t){
   if(!FX[t])t='menu';
   if(S.theme===t&&document.body.dataset.theme===t)return;
@@ -362,7 +367,14 @@ function onMsg(m){
     if(input&&button){input.value=m.answer;input.dataset.safety='true';button.textContent='✓ Safety added';button.disabled=true}
     return;
   }
-  else if(m.t==='view'){cue(S.view,m);S.view=m;S.sent=false;S.err=''}
+  else if(m.t==='view'){
+    cue(S.view,m);
+    if(m.kind!==S.view?.kind||m.stage!==S.view?.stage){
+      if(m.kind==='jokeBank')S.jokeDraft[m.stage]=[];
+      if(m.kind==='jokeCompose')S.jokeChoices=[];
+    }
+    S.view=m;S.sent=false;S.err=''
+  }
   render();
   scheduleAutoSubmit();
 }
@@ -517,6 +529,8 @@ function player(v){
       return wrap(ins.map(x=>x.card),cd,
         h('button',{class:'btn',onclick:()=>submit(ins.map(({input})=>safetyEnabled?{text:input.value,safety:input.dataset.safety==='true'}:input.value))},'Submit'));
     }
+    case 'jokeBank':return jokeBankUI(v,submit,wrap,cd);
+    case 'jokeCompose':return jokeComposeUI(v,submit,wrap,cd);
     case 'draw':return drawUI(v,submit,wrap,cd);
     case 'number':{
       const input=h('input',{class:'in',type:'number',min:0,max:v.max,value:'',placeholder:'Your best guess',inputmode:'numeric'});
@@ -547,7 +561,8 @@ function player(v){
       return wrap(h('h3','Who guessed closest?'),options,h('p','Pick your guess, then choose your chips.'),chips,cd,done);
     }
     case 'target':return wrap(h('h3',v.title),v.choices.map(x=>
-      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>submit({target:x.id})},x.name)));
+      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>submit({target:x.id})},x.name)),
+      h('button',{class:'btn alt',style:'width:100%',onclick:()=>submit({skip:true})},'Skip this action'));
     case 'role':return wrap(h('h2','Your secret role: '+v.role.toUpperCase()),h('p',v.description),
       v.teammates.length>0&&h('div',{class:'card'},h('b','Your Mafia teammate'+(v.teammates.length===1?'':'s')+': '+v.teammates.join(', '))),
       h('p','Keep this secret!'));
@@ -582,6 +597,79 @@ function sloganUI(v,submit,wrap,cd){
   for(let i=0;i<v.min;i++)addField();
   return wrap(h('h3','Write your own slogans'),h('p',`Write at least ${v.min} original slogans, up to ${v.maxSlogans}.`),
     list,add,error,status,cd,done);
+}
+
+function jokeBankUI(v,submit,wrap,cd){
+  const fields=[],list=h('div',{}),status=h('p',{}),error=h('p',{class:'err'},S.err);
+  const draft=S.jokeDraft[v.stage]||[];
+  const saveDraft=()=>S.jokeDraft[v.stage]=fields.map(input=>input.value);
+  const add=h('button',{class:'btn alt',onclick:()=>addField()},'＋ Add another');
+  const done=h('button',{class:'btn',onclick:sendEntries},'Submit ideas');
+  const update=()=>{
+    saveDraft();
+    const values=fields.map(input=>input.value.trim()).filter(Boolean);
+    const unique=v.stage!=='questions'||new Set(values.map(x=>x.toLowerCase())).size===values.length;
+    status.textContent=`${values.length}/${v.max} written · at least ${v.min} required`;
+    add.disabled=fields.length>=v.max;
+    done.disabled=values.length<v.min||!unique;
+    if(!unique)error.textContent='Each question must be unique.';
+    else if(error.textContent==='Each question must be unique.')error.textContent='';
+  };
+  const addField=(value='')=>{
+    const input=h('input',{class:'in',maxLength:v.maxLength,placeholder:`${v.stage==='questions'?'Question':'Punchline'} ${fields.length+1}`,value,oninput:update});
+    fields.push(input);list.append(h('div',{class:'card'},input));update();
+  };
+  const sendEntries=()=>submit(fields.map(input=>input.value));
+  for(let i=0;i<Math.max(v.min,draft.length);i++)addField(draft[i]||'');
+  return wrap(h('h3',v.stage==='questions'?'Write your joke questions':'Write your punchlines'),
+    h('p',`Write at least ${v.min} original ${v.stage==='questions'?'questions':'punchlines'}, up to ${v.max}.`),
+    list,add,error,status,cd,done);
+}
+
+function jokeComposeUI(v,submit,wrap,cd){
+  const picks=S.jokeChoices.map(x=>({...x}));
+  while(picks.length<5)picks.push({question:null,punchline:null});
+  const questionSelects=[];
+  const error=h('p',{class:'err'},S.err);
+  const done=h('button',{class:'btn',disabled:incomplete(),onclick:sendJokes},'Submit five jokes');
+  const update=()=>{
+    questionSelects.forEach((select,i)=>{
+      [...select.options].forEach(option=>{
+        option.disabled=option.value!==''&&picks.some((pick,j)=>j!==i&&String(pick.question)===option.value);
+      });
+      select.value=picks[i].question==null?'':String(picks[i].question);
+    });
+    S.jokeChoices=picks.map(x=>({...x}));
+    done.disabled=incomplete();
+  };
+  const cards=picks.map((pick,i)=>{
+    const question=h('select',{class:'in',onchange:e=>{
+      picks[i].question=e.target.value===''?null:Number(e.target.value);
+      error.textContent='';
+      update();
+    }},h('option',{value:''},'Choose a question…'),
+      v.questions.map((text,index)=>h('option',{value:String(index)},text)));
+    const punchline=h('select',{class:'in',onchange:e=>{
+      picks[i].punchline=e.target.value===''?null:Number(e.target.value);
+      error.textContent='';
+      update();
+    }},h('option',{value:''},'Choose a punchline…'),
+      v.punchlines.map((text,index)=>h('option',{value:String(index)},text)));
+    questionSelects.push(question);
+    question.value=pick.question==null?'':String(pick.question);
+    punchline.value=pick.punchline==null?'':String(pick.punchline);
+    return h('div',{class:'card'},h('b','Joke '+(i+1)),question,punchline);
+  });
+  update();
+  function incomplete(){return picks.some(x=>x.question==null||x.punchline==null)}
+  const sendJokes=()=>submit(picks.map(x=>({
+    question:x.question==null?0:x.question,
+    punchline:x.punchline==null?0:x.punchline
+  })));
+  S.autoSubmit=()=>submit(Array.from({length:5},(_,question)=>({question,punchline:0})));
+  return wrap(h('h3','Build five original jokes'),
+    h('p','Choose a different question and a punchline from your banks for each joke. No pair can be used twice.'),
+    cards,error,cd,done);
 }
 
 function drawUI(v,submit,wrap,cd){
