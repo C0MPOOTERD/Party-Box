@@ -32,17 +32,28 @@ const take = (room, key, pool, count) => {
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join(''); while (rooms[c]); return c; };
 const nm = (room, id) => (room.players.find(p => p.id === id) || {}).name || '?';
 const score = (room, id, n) => { const p = room.players.find(x => x.id === id); if (p) p.score += n; };
-const AVS = ['😀','😎','🤠','🦄','🐸','🐙','🦊','🤖','👻','🐼','🔥','🍕','😃','😄','😁','😆','😅','😂','🙂','🙃','😉','😊','🥰','🤩','🥳','🤓','🥸','🧐','😇','😈','🤡','👹','👺','💀','☠️','👽','👾','🎃','🧙','🧛','🧟','🧚','🧜','🥷','🦸','🐶','🐱','🐭','🐹','🐰','🦁','🐯','🐻','🐨','🐵','🐧','🦉','🦋','🐢','🐬','🦈','🦖','🦕','🐝','🐞','🐴','🐮','🐷','🐔','🦆','🦜','🐲','🐺','🐘','🦒','🦓','🦛','🦏','🦩','🦔','🦦','🦥','🦧','🦨','🦡','🐠','🐳','🦭','🪼','🦀','🦞','🐊','🦎','🐌','🍉','🍓','🍒','🍍','🥑','🌮','🍟','🍩','🍪','🍰','🍿','🍔','🍦','🥨','🍄','🌈','⭐','🌙','⚽','🏀','🎸','🎤','🚀','🛸','💎','👑','🧸','🧠','🪄','🔮','🎲','🎯','🛹','🚂','🌻','🌵'];
+const AVS = ['😀','😎','🤠','🦄','🐸','🐙','🦊','🤖','👻','🐼','🔥','🍕','😃','😄','😁','😆','😅','😂','🙂','🙃','😉','😊','🥰','🤩','🥳','🤓','🥸','🧐','😇','😈','🤡','👹','👺','💀','☠️','👽','👾','🎃','🧙','🧛','🧟','🧚','🧜','🥷','🦸','🐶','🐱','🐭','🐹','🐰','🦁','🐯','🐻','🐨','🐵','🐧','🦉','🦋','🐢','🐬','🦈','🦖','🦕','🐝','🐞','🐴','🐮','🐷','🐔','🦆','🦜','🐲','🐺','🐘','🦒','🦓','🦛','🦏','🦩','🦔','🦦','🦥','🦧','🦨','🦡','🐠','🐳','🦭','🪼','🦀','🦞','🐊','🦎','🐌','🍉','🍓','🍒','🍍','🥑','🌮','🍟','🍩','🍪','🍰','🍿','🍔','🍦','🥨','🍄','🌈','⭐','🌙','⚽','🏀','🎸','🎤','🚀','🛸','💎','👑','🧸','🧠','🪄','🔮','🎲','🎯','🛹','🚂','🌻','🌵'].filter(a=>!["🥰","🤩","🥳","🥸","🧚","🧜","🥷","🦸","🦩","🦔","🦦","🦥","🦧","🦨","🦡","🪼","🧸","🧠","🪄","🛹"].includes(a));
 const waitPv = msg => () => ({ kind: 'wait', msg });
 
 // ---------- room core ----------
 function push(room, all = true) {
-  const pub = room.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: !!p.ws, av: p.av, done: room.need.has(p.id) && room.done.has(p.id) }));
+  const pub = room.players.map(p => ({
+    id: p.id, name: p.name, score: p.score, on: !!p.ws, av: p.av,
+    done: room.need.has(p.id) && room.done.has(p.id),
+    ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0 } : {})
+  }));
   send(room.host, { t: 'view', role: 'host', code: room.code, game: room.game, deadline: room.deadline, players: pub, ...room.hv });
   if (all) room.players.forEach(p => pushP(room, p));
 }
 function pushP(room, p) {
-  send(p.ws, { t: 'view', role: 'player', code: room.code, game: room.game, me: { id: p.id, name: p.name, score: p.score, av: p.av }, deadline: room.deadline, submitted: room.done.has(p.id), ...room.pv(p) });
+  send(p.ws, {
+    t: 'view', role: 'player', code: room.code, game: room.game,
+    me: {
+      id: p.id, name: p.name, score: p.score, av: p.av,
+      ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0 } : {})
+    },
+    deadline: room.deadline, submitted: room.done.has(p.id), ...room.pv(p)
+  });
 }
 function fire(room) { clearTimeout(room.timer); const cb = room.cb; room.cb = null; if (cb) cb(); }
 function setPhase(room, o) {
@@ -260,25 +271,61 @@ const WITSQ = [
   { q: "How many provinces and territories does Canada have in total?", answer: 13 },
   { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
 ];
-const MURDER_QS = [
-  { q: "Which planet is known for its prominent rings?", choices: ["Mars", "Saturn", "Venus", "Mercury"], answer: "Saturn" },
-  { q: "What is the chemical symbol for gold?", choices: ["Ag", "Au", "Gd", "Go"], answer: "Au" },
-  { q: "How many sides does a hexagon have?", choices: ["Five", "Six", "Seven", "Eight"], answer: "Six" },
-  { q: "Which is the largest ocean on Earth?", choices: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: "Pacific" },
-  { q: "At sea level, water boils at which temperature in Celsius?", choices: ["80°", "90°", "100°", "120°"], answer: "100°" },
-  { q: "Which animal is a mammal that can fly?", choices: ["Penguin", "Bat", "Flying fish", "Ostrich"], answer: "Bat" },
-  { q: "How many minutes are in three hours?", choices: ["120", "150", "180", "210"], answer: "180" },
-  { q: "Which part of a plant usually absorbs water from soil?", choices: ["Flower", "Leaf", "Root", "Stem"], answer: "Root" },
-  { q: "What is the name of the galaxy that contains our Solar System?", choices: ["Andromeda", "Milky Way", "Whirlpool", "Sombrero"], answer: "Milky Way" },
-  { q: "Which instrument measures temperature?", choices: ["Barometer", "Compass", "Thermometer", "Telescope"], answer: "Thermometer" },
-  { q: "How many strings does a standard violin have?", choices: ["Three", "Four", "Five", "Six"], answer: "Four" },
-  { q: "Which of these is a prime number?", choices: ["21", "27", "29", "33"], answer: "29" },
-  { q: "What is the largest hot desert on Earth?", choices: ["Gobi", "Sahara", "Kalahari", "Mojave"], answer: "Sahara" },
-  { q: "Which gas do plants absorb from the atmosphere?", choices: ["Oxygen", "Helium", "Carbon dioxide", "Hydrogen"], answer: "Carbon dioxide" },
-  { q: "What is the freezing point of water in Celsius?", choices: ["0°", "10°", "32°", "100°"], answer: "0°" },
-  { q: "Which shape has exactly three sides?", choices: ["Pentagon", "Triangle", "Trapezoid", "Hexagon"], answer: "Triangle" },
-  { q: "What is the closest star to Earth?", choices: ["Sirius", "The Sun", "Proxima Centauri", "Vega"], answer: "The Sun" },
-  { q: "How many days are there in a leap year?", choices: ["364", "365", "366", "367"], answer: "366" }
+const STORY_CHAPTERS = [
+  {
+    title: 'The Lantern Station',
+    scene: 'A tiny train stops at a station that is missing from every map. A brass needle trembles beside a hand-drawn route.',
+    question: 'At 45° north latitude, about how high above the horizon does Polaris appear?',
+    choices: ['30°', '45°', '60°', '90°'],
+    answer: '45°',
+    success: 'The needle steadies, and a silver trail appears on the map.',
+    detour: 'The map stays blank, but the station keeper remembers an old trail through the woods.'
+  },
+  {
+    title: 'The Shifting Bridge',
+    scene: 'The trail ends at a bridge whose stones shift whenever someone tells the truth about the path they took.',
+    question: 'A right-triangle support has legs 5 m and 12 m. How long is its hypotenuse?',
+    choices: ['11 m', '12 m', '13 m', '17 m'],
+    answer: '13 m',
+    success: 'Three bright stones lock into place, making a safe crossing.',
+    detour: 'The bridge rearranges itself into a gentle zigzag and carries everyone across.'
+  },
+  {
+    title: 'The River of Pages',
+    scene: 'On the far bank, a paper boat waits. A folded cloth catches the breeze and guides it toward a floating library.',
+    question: 'An angled sail generates forward force mainly by creating which aerodynamic force?',
+    choices: ['Lift', 'Buoyancy', 'Magnetism', 'Centrifugal force'],
+    answer: 'Lift',
+    success: 'The sail fills, and the boat glides straight to the library doors.',
+    detour: 'The boat drifts downstream, where a friendly ferryperson points out the library.'
+  },
+  {
+    title: 'The Floating Library',
+    scene: 'Books orbit a glass observatory. One open page describes a lens for seeing distant stars.',
+    question: 'A telescope forms its image with a concave primary mirror. Which design is it?',
+    choices: ['Refracting', 'Reflecting', 'Radio', 'Solar'],
+    answer: 'Reflecting',
+    success: 'Through the telescope, the group spots a constellation shaped like a key.',
+    detour: 'A librarian finds the same key sketched in the margin of an old atlas.'
+  },
+  {
+    title: 'The Cloud Garden',
+    scene: 'The constellation leads to a garden above the clouds, where cool air turns invisible water vapor into tiny droplets.',
+    question: 'Air cools to its dew point and water vapor forms droplets on the flowers. Which process is this?',
+    choices: ['Condensation', 'Sublimation', 'Transpiration', 'Infiltration'],
+    answer: 'Condensation',
+    success: 'The droplets gather into a path of stepping-stone clouds.',
+    detour: 'A cloud gardener lends the group a kite and guides them around the mist.'
+  },
+  {
+    title: 'The Homeward Lighthouse',
+    scene: 'At the edge of the sky, a lighthouse rotates once every 24 seconds, and its beam passes three evenly spaced glass lenses.',
+    question: 'The lighthouse rotates once every 24 seconds and flashes at three equally spaced points. How many seconds pass between flashes?',
+    choices: ['6 seconds', '8 seconds', '12 seconds', '24 seconds'],
+    answer: '8 seconds',
+    success: 'The lighthouse answers. A bridge of light opens all the way home.',
+    detour: 'A keeper welcomes the travelers in and shows them a quiet path back home.'
+  }
 ];
 // ---------- games ----------
 const G = {};
@@ -655,258 +702,198 @@ G.wits = {
   }
 };
 
-// Trivia Murder Party: answer eerie trivia, survive original trials, and escape.
-G.murder = {
+// Trivia Party: a six-chapter story that advances with the group's answers.
+G.trivia = {
   min: 3,
   start(room) {
-    room.players.forEach(p => { p.score = 0; p.murderState = 'Alive'; p.rescueTokens = 1; });
-    room.murder = {
-      round: 0, roundLimit: 6, questions: shuffle(MURDER_QS).slice(0, 9),
-      phase: null, escapeScores: {}, finalists: []
+    room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; });
+    room.triviaStory = {
+      round: 0, roundLimit: STORY_CHAPTERS.length, chapters: [...STORY_CHAPTERS],
+      clearChapters: 0, lastOutcome: '', answers: {}
     };
-    this.trivia(room);
+    this.nextChapter(room);
   },
-  roster(room, atRisk = new Set(), results = {}) {
+  roster(room, results = {}) {
     return room.players.map(p => ({
-      id: p.id, name: p.name, av: p.av, score: p.score, status: p.murderState,
-      tokens: p.rescueTokens, on: !!p.ws, done: room.done.has(p.id),
-      atRisk: atRisk.has(p.id), result: results[p.id] || ''
+      id: p.id, name: p.name, av: p.av, score: p.score,
+      clues: p.storyClues || 0, streak: p.storyStreak || 0,
+      done: room.need.has(p.id) && room.done.has(p.id), result: results[p.id] || ''
     }));
   },
-  watch(p, title, msg) {
-    return { kind: 'murderWatch', title, msg, status: p.murderState, tokens: p.rescueTokens };
-  },
-  trivia(room) {
-    const m = room.murder;
-    const alive = room.players.filter(p => p.murderState === 'Alive');
-    if (alive.length <= 1 || m.round >= m.roundLimit) return this.escape(room);
-    const q = m.questions[m.round];
-    const choices = shuffle(q.choices);
-    m.round++;
-    m.phase = 'trivia';
-    m.triviaIds = new Set(alive.map(p => p.id));
-    m.triviaAnswers = {};
-    m.triviaQuestion = q.q;
-    m.triviaChoices = choices;
-    m.triviaCorrect = choices.indexOf(q.answer);
+  nextChapter(room) {
+    const story = room.triviaStory;
+    if (story.round >= story.roundLimit) return this.finish(room);
+    const chapter = story.chapters[story.round];
+    const choices = shuffle(chapter.choices);
+    story.round++;
+    story.phase = 'question';
+    story.current = chapter;
+    story.choices = choices;
+    story.correct = choices.indexOf(chapter.answer);
+    story.answers = {};
+    const scene = [story.lastOutcome, chapter.scene].filter(Boolean).join('\n\n');
     setPhase(room, {
-      accept: 'submit', secs: 25, need: new Set(alive.map(p => p.id)),
+      accept: 'submit', secs: 35,
       hv: {
-        screen: 'murder-trivia', kicker: `Round ${m.round} of ${m.roundLimit}`,
-        title: 'Answer to stay alive', question: m.triviaQuestion, choices,
-        players: this.roster(room)
+        screen: 'story-question', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        title: chapter.title, scene, question: chapter.question, choices,
+        playersRequired: room.players.length
       },
-      pv: p => p.murderState === 'Alive'
-        ? { kind: 'murderTrivia', kicker: `Round ${m.round} · ${m.roundLimit} rounds`, title: 'Choose your answer', question: m.triviaQuestion, choices, status: p.murderState, tokens: p.rescueTokens }
-        : this.watch(p, 'You are a ghost', 'Watch the living players and wait for the final escape.'),
-      cb: () => this.resolveTrivia(room)
+      pv: p => ({
+        kind: 'storyQuestion', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        title: chapter.title, scene, question: chapter.question, choices,
+        clues: p.storyClues, streak: p.storyStreak
+      }),
+      cb: () => this.resolveChapter(room)
     });
   },
-  resolveTrivia(room) {
-    const m = room.murder;
+  resolveChapter(room) {
+    const story = room.triviaStory;
     const results = {};
-    for (const id of m.triviaIds) {
-      const p = room.players.find(x => x.id === id);
-      if (!p) continue;
-      if (m.triviaAnswers[id] === m.triviaCorrect) {
-        p.score += 100;
-        results[id] = 'Correct · +100';
-      } else results[id] = 'Incorrect';
-    }
-    const alive = room.players.filter(p => p.murderState === 'Alive');
-    if (alive.length <= 1) {
-      setPhase(room, {
-        secs: 4,
-        hv: {
-          screen: 'murder-reveal', kicker: `Round ${m.round} of ${m.roundLimit}`,
-          title: 'The answer is revealed', question: m.triviaQuestion,
-          choices: m.triviaChoices, correct: m.triviaCorrect,
-          sub: 'Only one living player remains. The final escape begins next.',
-          players: this.roster(room, new Set(), results)
-        },
-        cb: () => this.escape(room)
-      });
-      return;
-    }
-    const atRisk = new Set(shuffle(alive).sort((a, b) => a.score - b.score).slice(0, Math.ceil(alive.length / 2)).map(p => p.id));
-    m.condemned = atRisk;
+    let correctCount = 0;
+    room.players.forEach(p => {
+      if (story.answers[p.id] === story.correct) {
+        p.storyStreak++;
+        p.storyClues++;
+        const points = 100 + Math.min(4, p.storyStreak - 1) * 25;
+        p.score += points;
+        correctCount++;
+        results[p.id] = 'Correct · +' + points + ' · clue found';
+      } else {
+        p.storyStreak = 0;
+        results[p.id] = 'Missed this clue';
+      }
+    });
+    const clearRoute = correctCount >= Math.ceil(room.players.length / 2);
+    if (clearRoute) story.clearChapters++;
+    story.lastOutcome = clearRoute ? story.current.success : story.current.detour;
+    const missed = room.players.filter(p => story.answers[p.id] !== story.correct).map(p => p.id);
+    story.challengeIds = missed.length ? missed : room.players.map(p => p.id);
+    story.challengeBonus = missed.length === 0;
     setPhase(room, {
       secs: 5,
       hv: {
-        screen: 'murder-reveal', kicker: `Round ${m.round} of ${m.roundLimit}`,
-        title: 'The answer is revealed', question: m.triviaQuestion,
-        choices: m.triviaChoices, correct: m.triviaCorrect,
-        sub: 'The lowest-scoring living players face the Killing Floor.',
-        players: this.roster(room, atRisk, results)
+        screen: 'story-reveal', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        title: clearRoute ? 'The path opens' : 'The story takes a detour',
+        scene: story.current.scene,
+        question: story.current.question, choices: story.choices, correct: story.correct,
+        story: story.lastOutcome,
+        sub: correctCount + ' of ' + room.players.length + ' players found the clue. ' +
+          (story.challengeBonus ? 'Bonus mini-game for everyone next.' : 'Players who missed it face a mini-game next.'),
+        players: this.roster(room, results)
       },
-      pv: p => this.watch(p, 'Answer revealed', atRisk.has(p.id) ? 'You are heading to the Killing Floor.' : 'The lowest-scoring players will face the Killing Floor.'),
-      cb: () => this.killingFloor(room)
+      pv: p => ({
+        kind: 'storyWait', title: clearRoute ? 'The path opens' : 'The story takes a detour',
+        story: story.lastOutcome,
+        msg: results[p.id] || 'The chapter is complete. A mini-game is next.',
+        clues: p.storyClues, streak: p.storyStreak
+      }),
+      cb: () => this.startChallenge(room)
     });
   },
-  killingFloor(room) {
-    const m = room.murder;
-    const condemned = [...m.condemned].filter(id => room.players.some(p => p.id === id && p.murderState === 'Alive'));
-    if (!condemned.length) return this.afterFloor(room);
-    let title, question, choices, correct;
-    if (condemned.length === 1) {
-      title = 'The Last Door';
-      question = 'Only one door is safe. Choose before it locks.';
-      choices = ['Door 1', 'Door 2', 'Door 3', 'Door 4'];
-      correct = Math.floor(Math.random() * choices.length);
+  startChallenge(room) {
+    const story = room.triviaStory;
+    const count = story.challengeIds.length;
+    let title, question, choices, answer;
+    if (count === 1) {
+      title = 'Number Lock';
+      question = 'The lock reads 18 + 7 × 4. Multiply first: what number opens it?';
+      choices = ['46', '100', '52', '28'];
+      answer = '46';
+    } else if (count <= 3) {
+      title = 'Cartographer’s Route';
+      question = 'Start at (2, 4). Walk east 5, south 3, then west 2. Where do you finish?';
+      choices = ['(5, 1)', '(9, 1)', '(5, 7)', '(1, 1)'];
+      answer = '(5, 1)';
     } else {
-      const symbols = ['🕯️', '🗝️', '🕷️', '🪞'];
-      const repeated = rnd(symbols);
-      const others = shuffle(symbols.filter(x => x !== repeated)).slice(0, 2);
-      if (condemned.length <= 3) {
-        title = 'The Echo Chamber';
-        const sequence = shuffle([repeated, repeated, ...others]);
-        question = `Which mark repeats in the echo? ${sequence.join('  ')}`;
-        choices = shuffle([repeated, ...others]);
-      } else {
-        title = 'The Marked Crowd';
-        const sequence = shuffle([repeated, repeated, repeated, ...others]);
-        question = `Which mark appears three times? ${sequence.join('  ')}`;
-        choices = shuffle([repeated, ...others]);
-      }
-      correct = choices.indexOf(repeated);
+      title = 'Cipher Gate';
+      question = 'Each letter was shifted 5 places forward. Decode “YMJ” by shifting each letter back 5.';
+      choices = ['THE', 'MAP', 'SUN', 'KEY'];
+      answer = 'THE';
     }
-    m.phase = 'floor';
-    m.floorTitle = title;
-    m.floorQuestion = question;
-    m.floorChoices = choices;
-    m.floorCorrect = correct;
-    m.floorAnswers = {};
-    m.condemned = new Set(condemned);
+    story.phase = 'challenge';
+    story.challenge = { title, question, choices, correct: choices.indexOf(answer) };
+    story.challengeAnswers = {};
+    const challengeIds = new Set(story.challengeIds);
     setPhase(room, {
-      accept: 'submit', secs: 25, need: new Set(condemned),
+      accept: 'submit', secs: 30, need: challengeIds,
       hv: {
-        screen: 'murder-floor', kicker: `Killing Floor · ${condemned.length} condemned`,
-        title, question, choices, players: this.roster(room, m.condemned)
+        screen: 'story-challenge', kicker: 'Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
+        title, scene: story.lastOutcome, question, choices, playersRequired: count
       },
-      pv: p => m.condemned.has(p.id)
-        ? { kind: 'murderFloor', kicker: `Killing Floor · 🛟 ${p.rescueTokens} rescue token${p.rescueTokens === 1 ? '' : 's'}`, title, question, choices, status: p.murderState, tokens: p.rescueTokens }
-        : this.watch(p, 'The Killing Floor', p.murderState === 'Ghost' ? 'Watch from the shadows.' : 'You are safe this round. Watch the condemned players.'),
-      cb: () => this.resolveFloor(room)
+      pv: p => challengeIds.has(p.id)
+        ? {
+          kind: 'storyChallenge', kicker: 'Mini-game · ' + title, title,
+          scene: story.lastOutcome, question, choices,
+          clues: p.storyClues, streak: p.storyStreak
+        }
+        : {
+          kind: 'storyWait', title: 'The mini-game is underway',
+          story: story.lastOutcome, msg: 'Your teammates are solving a bonus puzzle.',
+          clues: p.storyClues, streak: p.storyStreak
+        },
+      cb: () => this.resolveChallenge(room)
     });
   },
-  resolveFloor(room) {
-    const m = room.murder;
+  resolveChallenge(room) {
+    const story = room.triviaStory;
     const results = {};
-    for (const id of m.condemned) {
+    let solved = 0;
+    story.challengeIds.forEach(id => {
       const p = room.players.find(x => x.id === id);
-      if (!p) continue;
-      if (m.floorAnswers[id] === m.floorCorrect) results[id] = 'Survived';
-      else if (p.rescueTokens > 0) {
-        p.rescueTokens--;
-        results[id] = 'Rescue token spent · survived';
-      } else {
-        p.murderState = 'Ghost';
-        results[id] = 'Became a ghost';
-      }
-    }
-    setPhase(room, {
-      secs: 5,
-      hv: {
-        screen: 'murder-floor-reveal', kicker: `Killing Floor · ${m.floorTitle}`,
-        title: 'The floor claims its result', question: m.floorQuestion,
-        choices: m.floorChoices, correct: m.floorCorrect,
-        sub: 'A rescue token automatically saves its owner from one failed trial.',
-        players: this.roster(room, new Set(), results)
-      },
-      cb: () => this.afterFloor(room)
+      if (!p) return;
+      if (story.challengeAnswers[id] === story.challenge.correct) {
+        p.score += 75;
+        p.storyClues++;
+        solved++;
+        results[id] = 'Puzzle solved · +75 · clue found';
+      } else results[id] = 'Puzzle not solved';
     });
-  },
-  afterFloor(room) {
-    const alive = room.players.filter(p => p.murderState === 'Alive');
-    if (alive.length <= 1 || room.murder.round >= room.murder.roundLimit) return this.escape(room);
-    this.trivia(room);
-  },
-  escape(room) {
-    const m = room.murder;
-    m.finalists = room.players.filter(p => p.murderState === 'Alive').map(p => p.id);
-    if (!m.finalists.length) return this.finish(room);
-    m.escapeScores = Object.fromEntries(m.finalists.map(id => [id, 0]));
-    m.escapeRound = 0;
-    this.escapeQuestion(room);
-  },
-  escapeQuestion(room) {
-    const m = room.murder;
-    if (m.escapeRound >= 3) return this.finish(room);
-    const finalists = new Set(m.finalists.filter(id => room.players.some(p => p.id === id)));
-    if (!finalists.size) return this.finish(room);
-    const q = m.questions[6 + m.escapeRound];
-    const choices = shuffle(q.choices);
-    m.escapeRound++;
-    m.phase = 'escape';
-    m.escapeAnswers = {};
-    m.escapeQuestionText = q.q;
-    m.escapeChoices = choices;
-    m.escapeCorrect = choices.indexOf(q.answer);
+    const storyText = solved
+      ? 'The puzzle releases a new clue for the journey.'
+      : 'The group studies the puzzle and continues along the trail.';
     setPhase(room, {
-      accept: 'submit', secs: 20, need: finalists,
+      secs: 4,
       hv: {
-        screen: 'murder-escape', kicker: `Final Escape · Door ${m.escapeRound} of 3`,
-        title: 'Find the way out', question: q.q, choices,
-        players: this.roster(room)
+        screen: 'story-challenge-reveal', kicker: 'Mini-game · ' + story.challenge.title,
+        title: solved ? 'A clue is uncovered' : 'The adventure continues',
+        scene: story.lastOutcome, question: story.challenge.question,
+        choices: story.challenge.choices, correct: story.challenge.correct,
+        story: storyText, sub: solved + ' player' + (solved === 1 ? '' : 's') + ' solved the puzzle.',
+        players: this.roster(room, results)
       },
-      pv: p => finalists.has(p.id)
-        ? { kind: 'murderEscape', kicker: `Final Escape · Door ${m.escapeRound} of 3`, title: 'Choose the right answer', question: q.q, choices, status: p.murderState, tokens: p.rescueTokens }
-        : this.watch(p, 'Final Escape', 'Only living players can try to leave.'),
-      cb: () => this.resolveEscapeQuestion(room)
-    });
-  },
-  resolveEscapeQuestion(room) {
-    const m = room.murder;
-    const results = {};
-    for (const id of m.finalists) {
-      const p = room.players.find(x => x.id === id);
-      if (!p) continue;
-      if (m.escapeAnswers[id] === m.escapeCorrect) {
-        m.escapeScores[id]++;
-        results[id] = 'Found the way · +1';
-      } else results[id] = 'The path stays hidden';
-    }
-    setPhase(room, {
-      secs: 3,
-      hv: {
-        screen: 'murder-escape-reveal', kicker: `Final Escape · Door ${m.escapeRound} of 3`,
-        title: 'The route is revealed', question: m.escapeQuestionText,
-        choices: m.escapeChoices, correct: m.escapeCorrect,
-        sub: 'The most correct escape answers win; trivia points break ties.',
-        players: this.roster(room, new Set(), results)
-      },
-      cb: () => this.escapeQuestion(room)
+      pv: p => ({
+        kind: 'storyWait', title: solved ? 'A clue is uncovered' : 'The adventure continues',
+        story: storyText, msg: results[p.id] || 'The mini-game is complete.',
+        clues: p.storyClues, streak: p.storyStreak
+      }),
+      cb: () => this.nextChapter(room)
     });
   },
   finish(room) {
-    const m = room.murder;
-    const candidates = m.finalists.map(id => room.players.find(p => p.id === id)).filter(Boolean)
-      .filter(p => m.escapeScores[p.id] > 0)
-      .sort((a, b) => m.escapeScores[b.id] - m.escapeScores[a.id] || b.score - a.score);
-    let winner = null;
-    if (candidates.length) {
-      const best = candidates[0];
-      const tied = candidates.filter(p => m.escapeScores[p.id] === m.escapeScores[best.id] && p.score === best.score);
-      winner = rnd(tied);
-    }
+    const story = room.triviaStory;
+    const high = Math.max(0, ...room.players.map(p => p.score));
+    const winners = room.players.filter(p => p.score === high);
+    const winnerNames = winners.map(p => p.name).join(' & ') || 'No players';
+    const brightEnding = story.clearChapters >= 4;
     setPhase(room, {
       hv: {
-        screen: 'board', final: true,
-        winner: winner ? `${winner.name} escaped!` : 'The house wins — no one escaped!',
-        players: room.players.map(p => ({ id: p.id, name: p.name, score: p.score, status: p.murderState, tokens: p.rescueTokens }))
+        screen: 'story-ending', title: brightEnding ? 'The map leads everyone home' : 'A surprising new beginning',
+        story: brightEnding
+          ? 'The group follows the bright route through the chapters, opens the Homeward Lighthouse, and returns with a map full of new places to explore.'
+          : 'The detours lead to a hidden valley where the travelers decide to build a new home base for their next adventure.',
+        winner: winners.length > 1 ? 'Story stars: ' + winnerNames : winnerNames + ' is the Story Star!',
+        players: this.roster(room)
       },
-      pv: waitPv(winner ? `${winner.name} escaped!` : 'The house won. No one escaped.')
+      pv: waitPv(winners.length > 1 ? 'The adventure is complete. Story stars: ' + winnerNames : winnerNames + ' is the Story Star!')
     });
   },
   submit(room, p, data) {
-    const m = room.murder;
-    if (!m || room.accept !== 'submit' || !Number.isInteger(data)) return 'Choose one of the answers shown.';
-    let choices, answers;
-    if (m.phase === 'trivia') { choices = m.triviaChoices; answers = m.triviaAnswers; }
-    else if (m.phase === 'floor') { choices = m.floorChoices; answers = m.floorAnswers; }
-    else if (m.phase === 'escape') { choices = m.escapeChoices; answers = m.escapeAnswers; }
-    else return 'This round is not accepting an answer.';
-    if (data < 0 || data >= choices.length) return 'Choose one of the answers shown.';
+    const story = room.triviaStory;
+    if (!story || room.accept !== 'submit' || !Number.isInteger(data)) return 'Tap one of the answer buttons to submit your choice.';
+    const choices = story.phase === 'question' ? story.choices : story.phase === 'challenge' ? story.challenge.choices : null;
+    const answers = story.phase === 'question' ? story.answers : story.phase === 'challenge' ? story.challengeAnswers : null;
+    if (!choices || !answers || data < 0 || data >= choices.length) return 'That answer is not available. Choose one shown on screen.';
     answers[p.id] = data;
     return true;
   }
