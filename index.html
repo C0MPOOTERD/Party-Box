@@ -102,39 +102,79 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .av{display:inline-block;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:6px 8px;margin:3px;cursor:pointer;border:3px solid transparent}
 .av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.15)}
 
-.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:radial-gradient(ellipse at 50% 0%,#52377a,#1a0b3b 70%);background-size:180% 180%;animation:hostBackdrop 20s ease-in-out infinite alternate}
-.host-screen>*{position:relative;z-index:1}
-.host-screen::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22}
-.host-screen::after{position:absolute;z-index:0;pointer-events:none}
+.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:#151525}
+.host-screen>*:not(.scene-art){position:relative;z-index:1}
+.host-screen::before,.host-screen::after{content:none}
+.host-screen[data-game=menu]{background:radial-gradient(ellipse at 50% 0%,#52377a,#1a0b3b 70%)}
+.host-screen[data-game=quip]{background:#183c46}
+.host-screen[data-game=tko]{background:#403040}
+.host-screen[data-game=job]{background:#b08b58}
+.host-screen[data-game=fake]{background:#92bdc8}
+.host-screen[data-game=wits]{background:#075238}
+.host-screen[data-game=mafia]{background:#111522}
+.host-screen[data-game=joke]{background:#24151b}
+.host-screen>.scene-art{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.scene-art .scene{display:none}
+.host-screen[data-game=quip] .scene-quip,.host-screen[data-game=tko] .scene-tko,
+.host-screen[data-game=job] .scene-job,.host-screen[data-game=fake] .scene-fake,
+.host-screen[data-game=mafia] .scene-mafia,.host-screen[data-game=wits] .scene-wits,
+.host-screen[data-game=joke] .scene-joke{display:inline}
 .host-screen .grid{max-width:1000px;margin:20px auto}
-.host-screen[data-game=quip]{background:radial-gradient(ellipse at 50% 44%,#29232b 0 24%,transparent 57%),radial-gradient(ellipse at 8% 0%,#ffe16a 0,transparent 43%),radial-gradient(ellipse at 92% 0%,#ff4c89 0,transparent 43%),linear-gradient(180deg,#176368 0 66%,#70293f 66% 70%,#20191e 70%);animation:none}
-.host-screen[data-game=quip]::before{opacity:.48;background-image:radial-gradient(#ffdf66 2px,transparent 2.8px),linear-gradient(0deg,transparent 0 39px,#161a20 40px 43px,transparent 44px),linear-gradient(90deg,transparent 0 73px,#161a20 74px 77px,transparent 78px),linear-gradient(90deg,transparent 0 36px,#161a20 37px 40px,transparent 41px);background-size:22px 22px,100% 84px,150px 84px,150px 84px;background-position:0 0,0 0,0 0,75px 42px;mask-image:linear-gradient(180deg,#000 0 65%,transparent 84%)}
-.host-screen[data-game=quip]::after{content:'';inset:0;background:repeating-conic-gradient(from 2deg at 50% 40%,#ffdf6626 0deg 4deg,transparent 4deg 15deg);mask-image:radial-gradient(ellipse at 50% 43%,transparent 0 24%,#000 72%);opacity:.9}
-.host-screen[data-game=tko]{background:radial-gradient(ellipse at 50% 48%,#1d1b32 0 27%,transparent 62%),linear-gradient(180deg,#17172a 0 67%,#9f2438 67% 71%,#11121b 71%),linear-gradient(120deg,#17233e,#5a2033 54%,#121521);animation:none}
-.host-screen[data-game=tko]::before{opacity:.56;background-image:repeating-linear-gradient(90deg,transparent 0 7%,#090d1a 7.2% 7.8%,transparent 8% 15%),linear-gradient(180deg,transparent 0 13%,#090d1a 13% 16%,transparent 16% 22%,#090d1a 22% 25%,transparent 25%),linear-gradient(180deg,#f1e4c9 0 78%,transparent 79%),linear-gradient(180deg,#eadcc2 0 78%,transparent 79%),linear-gradient(180deg,#f1e4c9 0 78%,transparent 79%);background-size:100% 100%,100% 100%,14% 27%,14% 27%,14% 27%;background-position:0 0,0 0,14% 15%,50% 15%,86% 15%;background-repeat:no-repeat}
-.host-screen[data-game=tko]::after{content:'';inset:auto -10% -16%;height:43%;background:repeating-radial-gradient(ellipse at 50% 100%,#bd2938 0 6%,#18172a 6.3% 12%,#df3a42 12.3% 17%,transparent 17.3% 23%);opacity:.62;mask-image:linear-gradient(0deg,#000 30%,transparent 100%)}
-.host-screen[data-game=job]{background:radial-gradient(ellipse at 50% 45%,#f3e4b7 0 26%,#d4bb86 51%,transparent 70%),radial-gradient(ellipse at 100% 0%,#fff5b4 0,transparent 38%),linear-gradient(135deg,#98734b,#d8bd8b 48%,#568f88);animation:none}
-.host-screen[data-game=job]::before{opacity:.56;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#416c8c75 28px 29px,transparent 30px 34px),linear-gradient(90deg,transparent 0 9%,#fff3 9.2% 9.8%,transparent 10%),linear-gradient(0deg,#c59d62 0 80%,transparent 80%),linear-gradient(0deg,#d9bc82 0 80%,transparent 80%);background-size:26% 38%,100% 100%,24% 31%,29% 27%;background-position:4% 65%,0 0,0 2%,100% 73%;background-repeat:no-repeat;mask-image:linear-gradient(135deg,#000 0 22%,transparent 47% 54%,#000 80%)}
-.host-screen[data-game=job]::after{content:'';inset:0;background:radial-gradient(ellipse at 92% 4%,#fff3b866,transparent 35%),radial-gradient(ellipse at 50% 48%,transparent 0 25%,#47352238 80%);opacity:.9}
-.host-screen[data-game=fake]{background:radial-gradient(ellipse at 50% 46%,#f7f5e9 0 23%,transparent 57%),repeating-linear-gradient(90deg,#f7f5e9 0 8%,#dce4e0 8.2% 8.6%,#f7f5e9 8.8% 16%),linear-gradient(180deg,#8ec8dc,#e8e4d7 55%,#33323b 56% 100%);animation:none}
-.host-screen[data-game=fake]::before{opacity:.52;background-image:repeating-linear-gradient(135deg,transparent 0 54px,#161820 55px 58px,transparent 59px 112px),linear-gradient(90deg,transparent 0 11%,#14151b 11.2% 12%,transparent 12.2% 88%,#14151b 88.2% 89%,transparent 89.2%),repeating-linear-gradient(0deg,transparent 0 22px,#554a5b20 23px 24px);background-size:100% 100%,100% 100%,100% 100%;mask-image:linear-gradient(180deg,transparent 0 15%,#000 22% 76%,transparent 92%)}
-.host-screen[data-game=fake]::after{content:'';inset:0;background:linear-gradient(112deg,transparent 0 37%,#10111642 37.2% 42%,transparent 42.2%),linear-gradient(68deg,transparent 0 58%,#10111642 58.2% 63%,transparent 63.2%),radial-gradient(#17171714 .7px,transparent 1px);background-size:100% 100%,100% 100%,5px 5px;opacity:.8}
-.host-screen[data-game=wits]{background:radial-gradient(ellipse at 50% 8%,#fff1c977 0,transparent 36%),radial-gradient(ellipse at 50% 46%,#08714d,#064632 59%,#062d26 100%);animation:none}
-.host-screen[data-game=wits]::before{opacity:.28;background-image:repeating-linear-gradient(45deg,#d8be6933 0 1px,transparent 1px 8px),repeating-linear-gradient(-45deg,#d8be6933 0 1px,transparent 1px 8px),radial-gradient(ellipse at 50% 128%,transparent 0 66%,#d4ae5366 66.3% 67%,transparent 67.3% 76%,#d4ae5366 76.3% 77%,transparent 77.3%);background-size:100% 100%,100% 100%,100% 100%}
-.host-screen[data-game=wits]::after{content:'';inset:0;background:radial-gradient(ellipse at 50% -10%,#fff6dc55,transparent 46%),linear-gradient(180deg,transparent 0 86%,#a77b3744);opacity:.85}
-.host-screen[data-game=mafia]{background:radial-gradient(ellipse at 19% 23%,#ffd17a99 0 2%,#dba95b44 3% 9%,transparent 34%),linear-gradient(75deg,transparent 0 9%,#e0ad5b10 10% 27%,transparent 46%),radial-gradient(ellipse at 50% 52%,#4d5158 0,#252832 50%,#11131b 100%);animation:none}
-.host-screen[data-game=mafia]::before{opacity:.62;background-image:repeating-linear-gradient(0deg,transparent 0 23px,#080a10 24px 27px,transparent 28px),repeating-linear-gradient(90deg,transparent 0 47px,#080a10 48px 51px,transparent 52px),repeating-linear-gradient(105deg,transparent 0 38px,#dbe0e51c 39px 40px,transparent 41px 78px),linear-gradient(90deg,transparent 18%,#151720 18.5% 19.3%,transparent 19.8%);background-size:100% 100%,100% 100%,100% 100%,100% 100%;mask-image:linear-gradient(180deg,transparent 0 28%,#000 43% 100%)}
-.host-screen[data-game=mafia]::after{content:'';inset:0;background:radial-gradient(ellipse at 50% 74%,#b7c1cc40,transparent 39%),radial-gradient(ellipse at 0% 50%,#10121a 0 16%,transparent 40%),radial-gradient(ellipse at 100% 44%,#10121a 0 17%,transparent 41%);opacity:.82}
-.host-screen[data-game=joke]{background:radial-gradient(ellipse at 50% 0%,#a34300,#45200a 62%,#211006)}
-.host-screen[data-game=joke]::before{opacity:.16;background-image:radial-gradient(#ffe49a 2px,transparent 2.5px),linear-gradient(135deg,transparent 48%,#ffb34755 49%,#ffb34755 51%,transparent 52%);background-size:28px 28px,100% 100%;animation:quipHalftone 16s linear infinite}
-.host-screen[data-game=joke] .quip{white-space:pre-line;border:3px solid #ffd166;box-shadow:0 10px 0 #57260e,0 16px 30px #0008}
-.duel-screen .match-prompt{text-shadow:0 4px 18px #000b}
+.scene-art .quip-beam{animation:beamSway 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .quip-burst{animation:comicPulse 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.scene-art .cowboy-left{animation:cowboySway 4.5s ease-in-out infinite alternate}
+.scene-art .cowboy-right{animation:cowboySway 4.5s ease-in-out -2.2s infinite alternate}
+.scene-art .cowboy-left,.scene-art .cowboy-right{transform-box:fill-box;transform-origin:center bottom}
+.scene-art .elephant-trunk{animation:trunkBob 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center center}
+.scene-art .faker-walk{animation:fakerWalk 8s ease-in-out infinite alternate}
+.scene-art .city-crowd{animation:crowdDrift 7s ease-in-out infinite alternate}
+.scene-art .night-clouds{animation:cloudDrift 24s linear infinite alternate}
+.scene-art .moon-glow{animation:moonGlow 5s ease-in-out infinite alternate}
+.scene-art .poker-chips{animation:chipsSlide 4s ease-in-out infinite alternate}
+.scene-art .poker-players{animation:crowdDrift 6s ease-in-out infinite alternate}
+.scene-art .joke-beam-left{animation:spotlightSway 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .joke-beam-right{animation:spotlightSway 8s ease-in-out -3s infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .joke-crowd{animation:crowdDrift 4.5s ease-in-out infinite alternate}
+@keyframes beamSway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes comicPulse{from{transform:scale(.97);opacity:.74}to{transform:scale(1.03);opacity:1}}
+@keyframes cowboySway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@keyframes trunkBob{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes fakerWalk{from{transform:translateX(-22px)}to{transform:translateX(26px)}}
+@keyframes crowdDrift{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes cloudDrift{from{transform:translateX(-18px)}to{transform:translateX(24px)}}
+@keyframes moonGlow{from{opacity:.86}to{opacity:1}}
+@keyframes chipsSlide{from{transform:translate(-5px,0) rotate(-2deg)}to{transform:translate(6px,-3px) rotate(2deg)}}
+@keyframes spotlightSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.duel-screen .match-prompt{max-width:900px;margin:12px auto 22px;padding:12px 24px;border:2px solid #ffffff66;border-radius:20px;background:#100d20a8;text-shadow:0 4px 18px #000b;animation:promptReveal .55s both}
 .duel-arena{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,34px);margin:22px auto}
 .duel-card{animation:slide .55s both}
+.duel-card:nth-child(3){animation-delay:.12s}
 .duel-versus{font-size:clamp(2rem,6vw,4.5rem);font-weight:1000;color:#ffe36e;text-shadow:0 0 18px #ff5b39,0 5px 0 #39104f;transform:rotate(-8deg);animation:pulse .55s ease-in-out infinite alternate}
-.host-screen[data-game=quip] .duel-versus{padding:10px 20px;background:#ffdd4a;color:#641070;border:4px solid #fff;border-radius:50%;box-shadow:0 0 28px #ffeb3b}
-.host-screen[data-game=quip] .duel-card .quip{min-height:240px;border:5px solid #fff;box-shadow:0 12px 0 #3f1679,0 18px 34px #0008;transform:rotate(-1.5deg)}
+.host-screen[data-game=quip] .match-prompt{max-width:760px;border:4px solid #17141e;border-radius:8px;background:#ffd84d;color:#18151d;font-size:clamp(1.5rem,3vw,2.4rem);font-weight:1000;box-shadow:7px 7px 0 #17141e;transform:rotate(-1deg)}
+.host-screen[data-game=quip] .duel-versus{padding:10px 20px;background:#ff4e83;color:#fff;border:4px solid #17141e;border-radius:50%;box-shadow:0 0 0 5px #fff,0 8px 0 #17141e;text-shadow:2px 3px #17141e;animation:quipVs .75s ease-in-out infinite alternate}
+.host-screen[data-game=quip] .duel-card .quip{min-height:220px;border:5px solid #17141e;border-radius:8px;background:#fff7d9;color:#17141e;box-shadow:8px 9px 0 #17141e,0 0 0 4px #fff;transform:rotate(-1.5deg);animation:quipAnswerIn .55s both}
 .host-screen[data-game=quip] .duel-card:nth-child(3) .quip{transform:rotate(1.5deg)}
+.host-screen[data-game=quip] .duel-card:nth-child(3){animation-delay:.16s}
+.host-screen[data-game=quip] .vt{display:inline-block;padding:6px 12px;background:#20b9b3;border:3px solid #17141e;color:#17141e;box-shadow:4px 4px 0 #17141e}
+.host-screen[data-game=tko] .shirt{position:relative;border:5px solid #221a1b;border-radius:10px 10px 28px 28px;box-shadow:8px 10px 0 #17151b,0 0 0 4px #f4dda9;animation:shirtDraw .65s cubic-bezier(.2,.8,.2,1.3) both}
+.host-screen[data-game=tko] .duel-versus{padding:8px 16px;border:4px solid #241b18;background:#f5dc9b;color:#522d25;text-shadow:none;box-shadow:5px 6px 0 #21191b}
+.host-screen[data-game=job] .ans,.host-screen[data-game=job] .rank{border:2px solid #60482d;border-radius:4px;background:repeating-linear-gradient(0deg,#fff8df 0 26px,#8db5c2 27px 28px,#fff8df 29px 42px);color:#182a36;box-shadow:5px 6px 0 #553c2a66}
+.host-screen[data-game=job] .ans b,.host-screen[data-game=job] .rank span:last-child{color:#185684}
+.host-screen[data-game=fake] .ans,.host-screen[data-game=fake] .rank{border:2px solid #252631;border-radius:4px;background:#f6f0dc;color:#22232b;box-shadow:5px 6px 0 #22232b66}
+.host-screen[data-game=fake] .win{outline-color:#a8db50}
+.host-screen[data-game=mafia] .card,.host-screen[data-game=mafia] .ans,.host-screen[data-game=mafia] .rank{border:1px solid #d5d3c855;border-radius:5px;background:#111522d9;color:#f0e5cf;box-shadow:0 8px 24px #0009}
+.host-screen[data-game=wits] .wits-board{border:5px solid #d5ad5c;border-radius:50px;background:radial-gradient(ellipse at 50% 35%,#14764e,#07563a 72%,#04422f);box-shadow:inset 0 0 0 7px #f0d48455,inset 0 0 40px #001c16,0 18px 45px #0009}
+.host-screen[data-game=wits] .wits-spot{border:3px solid #a87d3e;border-radius:6px;background:linear-gradient(#fff5d8,#e8d1a0);box-shadow:0 6px 0 #4c3527}
+.host-screen[data-game=wits] .table-chip,.host-screen[data-game=wits] .wager-chip{animation:chipsSlide 1.8s ease-in-out infinite alternate}
+.host-screen[data-game=wits] .wager-choice{border:2px solid #b68b49;border-radius:5px;background:#fff3d4;color:#2c251d}
+.host-screen[data-game=joke] .duel-card .quip,.host-screen[data-game=joke] .ans{border:3px solid #28151b;border-radius:12px;background:#fff0cd;color:#2b1d1e;box-shadow:0 9px 0 #28151b,0 0 0 4px #d6983e}
+.host-screen[data-game=joke] .duel-versus{color:#ffd86a;text-shadow:0 3px 0 #4d2420,0 0 20px #ffc44d}
+@keyframes promptReveal{from{transform:translateY(-18px) scale(.97);opacity:0}to{opacity:1}}
+@keyframes quipAnswerIn{from{transform:translateY(22px) rotate(-4deg) scale(.94);opacity:0}to{transform:rotate(-1.5deg);opacity:1}}
+@keyframes quipVs{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.04)}}
+@keyframes shirtDraw{from{transform:translateY(18px) rotate(-3deg);opacity:0}to{opacity:1}}
+.host-screen[data-game=quip] .duel-card:nth-child(3) .quip{animation-name:quipAnswerInRight}
+@keyframes quipAnswerInRight{from{transform:translateY(22px) rotate(4deg) scale(.94);opacity:0}to{transform:rotate(1.5deg);opacity:1}}
 .tko-versus{position:relative;display:grid;place-items:center;width:88px;height:145px;flex:none;transform:none;animation:none}
 .energy-bolt{position:absolute;inset:0;background:linear-gradient(145deg,#c8fbff 0%,#45dfff 28%,#158aff 65%,#4a4bff 100%);clip-path:polygon(61% 0,24% 43%,47% 43%,35% 100%,79% 39%,56% 39%);filter:drop-shadow(0 0 8px #64eaff) drop-shadow(0 0 24px #218bff);animation:boltCharge 2s ease-in-out infinite}
 .versus-label{position:relative;z-index:1;padding:5px 8px;border:1px solid #baf7ff;border-radius:7px;background:#041936d9;color:#fff;font-size:1.35rem;font-style:italic;font-weight:1000;letter-spacing:.08em;text-shadow:0 0 9px #66dfff;box-shadow:0 0 18px #138affaa}
@@ -186,6 +226,212 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 </head>
 <body>
 <div id="app"></div>
+<template id="host-art">
+<svg class="scene-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <pattern id="stage-bricks" width="160" height="84" patternUnits="userSpaceOnUse">
+      <path d="M0 0H160M0 42H160M80 0V42M0 42V84M160 42V84" fill="none" stroke="#111923" stroke-width="5"/>
+    </pattern>
+    <pattern id="city-windows" width="70" height="74" patternUnits="userSpaceOnUse">
+      <path d="M12 12h24v30H12z" fill="#d9c985" opacity=".45"/>
+    </pattern>
+    <linearGradient id="quip-wall" x2="0" y2="1">
+      <stop stop-color="#155563"/><stop offset="1" stop-color="#263d4a"/>
+    </linearGradient>
+    <linearGradient id="spotlight" x2="0" y2="1">
+      <stop stop-color="#fff5b8" stop-opacity=".8"/><stop offset="1" stop-color="#fff5b8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="moonlight" x2="0" y2="1">
+      <stop stop-color="#e4e6d4" stop-opacity=".34"/><stop offset="1" stop-color="#b2c4d2" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g class="scene scene-quip">
+    <rect width="1600" height="900" fill="url(#quip-wall)"/>
+    <rect width="1600" height="665" fill="url(#stage-bricks)" opacity=".8"/>
+    <path d="M220 20 690 710H265Z" fill="url(#spotlight)" opacity=".36" class="quip-beam"/>
+    <path d="M1380 20 910 710h425Z" fill="url(#spotlight)" opacity=".32" class="quip-beam"/>
+    <path d="M0 0h150v160L0 225zM1600 0h-150v160l150 65z" fill="#e64177" stroke="#17151d" stroke-width="12"/>
+    <path d="m0 0 260 90-166 34L0 186zm1600 0-260 90 166 34 94 62z" fill="#ffd64e" stroke="#17151d" stroke-width="10" class="quip-burst"/>
+    <path d="M0 690h1600v210H0z" fill="#34202b" stroke="#14131a" stroke-width="14"/>
+    <path d="M0 740h1600M0 815h1600" stroke="#a74952" stroke-width="9"/>
+    <path d="M170 690h1260l-115 88H285z" fill="#f3bf52" stroke="#15151b" stroke-width="12"/>
+    <path d="M510 0h580v660H510z" fill="#172f3a" opacity=".28"/>
+    <circle cx="130" cy="590" r="3" fill="#ffe36d"/><circle cx="150" cy="610" r="3" fill="#ffe36d"/>
+    <circle cx="1450" cy="570" r="3" fill="#ffe36d"/><circle cx="1428" cy="596" r="3" fill="#ffe36d"/>
+  </g>
+  <g class="scene scene-tko">
+    <rect width="1600" height="900" fill="#e7ae6a"/>
+    <path d="M0 0h1600v420H0z" fill="#efb875"/>
+    <circle cx="800" cy="245" r="175" fill="#f7d396" opacity=".5"/>
+    <path d="M0 510h1600v390H0z" fill="#b8794f"/>
+    <path d="M0 610 1600 510v390H0z" fill="#8a5943"/>
+    <path d="M0 430h190v240H0zm220-95h190v300H220zm1190 0h190v300h-190zm220 95h190v240h-190z" fill="#68473f" stroke="#281e20" stroke-width="12"/>
+    <path d="M0 470h190m30-95h190m1190 0h190m30 95h190" stroke="#e9c08a" stroke-width="16"/>
+    <path d="M0 660h1600M0 735h1600M0 810h1600" stroke="#d59a68" stroke-width="8" opacity=".75"/>
+    <g class="cowboy cowboy-left" stroke="#241a1c" stroke-width="13" stroke-linejoin="round">
+      <path d="M105 705q4-184 81-278h166q79 93 86 278z" fill="#49333a"/>
+      <path d="M192 459q-53 80-53 189h111V474zm161 0q53 80 53 189H295V474z" fill="#795443"/>
+      <path d="M239 421h78v63h-78z" fill="#c98953"/>
+      <ellipse cx="278" cy="347" rx="87" ry="101" fill="#b9784a"/>
+      <path d="M183 345q93-67 188 0v55q-94-48-188 0z" fill="#17171d" stroke="none"/>
+      <path d="M160 300q21-70 118-74 98 4 120 74l-11 20H170z" fill="#4a2d2b"/>
+      <path d="M130 320q149-45 298 0l-12 25q-136-25-274 0z" fill="#292026"/>
+      <path d="M192 476q86-34 172 0v186H192z" fill="#e8bd54"/>
+      <path d="M192 476 278 526l86-50M278 526v136" fill="none" stroke="#241a1c" stroke-width="10"/>
+      <text x="278" y="574" fill="#281e20" stroke="none" text-anchor="middle" font-size="21" font-family="system-ui" font-weight="900">NAP</text>
+      <text x="278" y="602" fill="#281e20" stroke="none" text-anchor="middle" font-size="18" font-family="system-ui" font-weight="900">RANCH</text>
+      <path d="M109 485q-48 53-49 140l42 15q41-71 81-122m187-33q52 42 79 116l-39 24q-53-52-84-100" fill="#b9784a"/>
+      <path d="M181 699h89l-24 113h-93zm103 0h91l29 113h-96z" fill="#392b31"/>
+      <path d="M149 811h97v28H126zm147 0h92l24 28h-116z" fill="#272127"/>
+    </g>
+    <g transform="translate(1135 0)">
+    <g class="cowboy cowboy-right" stroke="#241a1c" stroke-width="13" stroke-linejoin="round">
+      <path d="M105 705q4-184 81-278h166q79 93 86 278z" fill="#49333a"/>
+      <path d="M192 459q-53 80-53 189h111V474zm161 0q53 80 53 189H295V474z" fill="#795443"/>
+      <path d="M239 421h78v63h-78z" fill="#c98953"/>
+      <ellipse cx="278" cy="347" rx="87" ry="101" fill="#d29a65"/>
+      <path d="M183 345q93-67 188 0v55q-94-48-188 0z" fill="#17171d" stroke="none"/>
+      <path d="M160 300q21-70 118-74 98 4 120 74l-11 20H170z" fill="#4a2d2b"/>
+      <path d="M130 320q149-45 298 0l-12 25q-136-25-274 0z" fill="#292026"/>
+      <path d="M192 476q86-34 172 0v186H192z" fill="#86d5c9"/>
+      <path d="M192 476 278 526l86-50M278 526v136" fill="none" stroke="#241a1c" stroke-width="10"/>
+      <text x="278" y="570" fill="#203634" stroke="none" text-anchor="middle" font-size="20" font-family="system-ui" font-weight="900">I BRAKE</text>
+      <text x="278" y="600" fill="#203634" stroke="none" text-anchor="middle" font-size="20" font-family="system-ui" font-weight="900">FOR TACOS</text>
+      <path d="M109 485q-48 53-49 140l42 15q41-71 81-122m187-33q52 42 79 116l-39 24q-53-52-84-100" fill="#d29a65"/>
+      <path d="M181 699h89l-24 113h-93zm103 0h91l29 113h-96z" fill="#392b31"/>
+      <path d="M149 811h97v28H126zm147 0h92l24 28h-116z" fill="#272127"/>
+    </g>
+    </g>
+    <path d="M0 856q390-40 800 0t800 0v44H0z" fill="#493339"/>
+  </g>
+  <g class="scene scene-job">
+    <rect width="1600" height="900" fill="#c5a36d"/>
+    <path d="M70 90h420v290H70z" fill="#244d5c" stroke="#5b452f" stroke-width="22"/>
+    <path d="M280 90v290M70 235h420" stroke="#d9d0ad" stroke-width="15"/>
+    <path d="M90 110h180v112H90zm200 0h110v112H290zm-200 142h180v108H90zm200 0h110v108H290z" fill="#8ebcc2"/>
+    <path d="M1160 75h350v230h-350z" fill="#f1dfb8" stroke="#8a663f" stroke-width="16"/>
+    <path d="M1210 130h250M1210 170h205M1210 210h225" stroke="#9e8d70" stroke-width="10"/>
+    <path d="M0 758h1600v142H0z" fill="#855d3c"/>
+    <g transform="translate(180 178)" stroke="#352a2a" stroke-width="14" stroke-linejoin="round">
+      <ellipse cx="210" cy="345" rx="168" ry="190" fill="#aeb6b0"/>
+      <ellipse cx="91" cy="285" rx="94" ry="126" fill="#8e9f9e"/>
+      <path d="M294 269q105-61 126 36l-18 134q-8 71 50 80 48 7 30-42" fill="none" stroke="#879796" stroke-width="73" stroke-linecap="round" class="elephant-trunk"/>
+      <circle cx="273" cy="300" r="13" fill="#25252a"/>
+      <path d="M178 500v135m145-135v135" stroke="#899493" stroke-width="68" stroke-linecap="round"/>
+      <path d="M209 450h102l-15 76h-73z" fill="#3c5984"/>
+      <path d="m259 460 19 24-19 35-20-35z" fill="#d4754d"/>
+      <path d="M345 430h122v153H345z" fill="#f8edcf"/>
+      <path d="M366 466h82m-82 24h82m-82 24h59" stroke="#7b9ba8" stroke-width="7"/>
+      <path d="M457 430v153" stroke="#b69462" stroke-width="9"/>
+    </g>
+    <path d="M840 654h590v25H840zm52 25v171m480-171v171M820 850h630" fill="#614831" stroke="#473427" stroke-width="13" stroke-linecap="round"/>
+    <path d="M916 553h438v100H916z" fill="#ead7aa" stroke="#654b32" stroke-width="13"/>
+    <path d="M1020 526h145v29h-145z" fill="#d6bf8c" stroke="#654b32" stroke-width="9"/>
+    <path d="M0 875h1600v25H0z" fill="#533e31"/>
+  </g>
+  <g class="scene scene-fake">
+    <rect width="1600" height="900" fill="#85b5c3"/>
+    <path d="M0 80h180v570H0zm200-48h200v620H200zm223 130h162v480H423zm596-75h183v592h-183zm205-56h200v660h-200zm220 88h176v560h-176z" fill="#565966"/>
+    <path d="M0 80h180v570H0zm200-48h200v620H200zm223 130h162v480H423zm596-75h183v592h-183zm205-56h200v660h-200zm220 88h176v560h-176z" fill="url(#city-windows)" opacity=".8"/>
+    <path d="M0 650h1600v250H0z" fill="#d5d0c0"/>
+    <path d="M0 700h1600M0 825h1600" stroke="#aaa59c" stroke-width="12"/>
+    <path d="m560 900 100-250h54L670 900zm200 0 25-250h48l28 250zm205 0-100-250h54l101 250z" fill="#fbf4df" opacity=".8"/>
+    <g class="city-crowd" fill="#353640" stroke="#22232b" stroke-width="9">
+      <g transform="translate(65 540)"><circle cx="80" cy="70" r="47"/><path d="M22 135q58-45 116 0l24 220H0z"/></g>
+      <g transform="translate(300 565)"><circle cx="70" cy="55" r="39"/><path d="M17 105q53-38 106 0l20 210H0z"/></g>
+      <g transform="translate(1115 550)"><circle cx="77" cy="63" r="43"/><path d="M20 120q57-40 114 0l24 220H0z"/></g>
+      <g transform="translate(1360 530)"><circle cx="77" cy="74" r="48"/><path d="M17 135q60-44 120 0l24 225H0z"/></g>
+    </g>
+    <g class="faker-walk" fill="#171820" stroke="#101116" stroke-width="12">
+      <circle cx="811" cy="512" r="49"/>
+      <path d="M752 575q59-38 118 0l40 209H717z"/>
+      <path d="m755 596-87 137 24 22 107-111m69-47 84 125-24 21-105-96"/>
+      <path d="m762 780-28 107h56l34-106m42 0 33 106h56l-48-111"/>
+      <path d="M761 497q47-81 101-3v91H761z" fill="#0b0c11" stroke="none"/>
+    </g>
+    <path d="M745 578h133v45H745z" fill="#22232d" opacity=".9"/>
+    <path d="M95 212h111m1260 60h100" stroke="#eed998" stroke-width="12" opacity=".65"/>
+  </g>
+  <g class="scene scene-mafia">
+    <rect width="1600" height="900" fill="#111a2b"/>
+    <circle class="moon-glow" cx="1170" cy="250" r="178" fill="#e8e4c9"/>
+    <circle cx="1125" cy="205" r="26" fill="#c6c8b7" opacity=".55"/>
+    <circle cx="1225" cy="287" r="39" fill="#c6c8b7" opacity=".4"/>
+    <circle cx="1160" cy="315" r="14" fill="#c6c8b7" opacity=".45"/>
+    <path d="M1010 368 1340 368 1580 800H760z" fill="url(#moonlight)"/>
+    <g class="night-clouds" fill="#253147" opacity=".86">
+      <path d="M105 220q42-73 113-27 53-92 133-17 72-37 117 44z"/>
+      <path d="M930 116q47-64 110-23 46-78 121-28 64-24 104 47z"/>
+      <path d="M420 340q36-65 104-31 45-77 122-19 53-29 91 45z"/>
+    </g>
+    <g fill="#e7dfc2">
+      <circle cx="210" cy="120" r="4"/><circle cx="388" cy="177" r="5"/><circle cx="630" cy="95" r="4"/>
+      <circle cx="823" cy="205" r="4"/><circle cx="1450" cy="120" r="5"/><circle cx="1512" cy="310" r="4"/>
+      <circle cx="335" cy="286" r="3"/><circle cx="706" cy="275" r="4"/>
+    </g>
+    <path d="M0 690q245-158 510-12 267-202 550-12 246-155 540-4v238H0z" fill="#172238"/>
+    <path d="M0 760q280-130 560 6 260-158 560-20 240-116 480-19v173H0z" fill="#0d1728"/>
+    <path d="M0 822h1600v78H0z" fill="#080f1c"/>
+    <g transform="translate(1110 604)" stroke="#090e18" stroke-width="14" stroke-linejoin="round">
+      <path d="M0 155 145 22l158 133v166H0z" fill="#332b2b"/>
+      <path d="M-30 160 145 0l190 160z" fill="#1b202b"/>
+      <path d="M118 321v-92q28-49 56 0v92z" fill="#dda85e"/>
+      <rect x="36" y="198" width="54" height="54" fill="#d6a354"/>
+      <rect x="219" y="198" width="54" height="54" fill="#d6a354"/>
+      <path d="M-18 321h337" stroke="#090e18" stroke-width="25"/>
+    </g>
+    <path d="M120 802q265-83 540 0t540 0 400 0" fill="none" stroke="#303a4b" stroke-width="8"/>
+  </g>
+  <g class="scene scene-wits">
+    <rect width="1600" height="900" fill="#15241f"/>
+    <ellipse cx="800" cy="528" rx="900" ry="494" fill="#3c2922" stroke="#b78c4e" stroke-width="30"/>
+    <ellipse cx="800" cy="540" rx="820" ry="423" fill="#08613f" stroke="#e0bf78" stroke-width="12"/>
+    <ellipse cx="800" cy="540" rx="760" ry="366" fill="none" stroke="#31926b" stroke-width="5" opacity=".7"/>
+    <path d="M40 535q760-190 1520 0" fill="none" stroke="#ddba6c" stroke-width="5" opacity=".72"/>
+    <g class="poker-players" fill="#171b20" stroke="#090d11" stroke-width="10">
+      <g transform="translate(85 72)"><circle cx="112" cy="100" r="64"/><path d="M20 278q92-118 184 0l37 120H-15z"/><path d="M45 79q67-95 137 0v26H45z"/></g>
+      <g transform="translate(530 0)"><circle cx="112" cy="90" r="59"/><path d="M17 254q95-108 190 0l28 134H-12z"/></g>
+      <g transform="translate(950 0)"><circle cx="112" cy="90" r="59"/><path d="M17 254q95-108 190 0l28 134H-12z"/></g>
+      <g transform="translate(1320 72)"><circle cx="112" cy="100" r="64"/><path d="M20 278q92-118 184 0l37 120H-15z"/><path d="M45 79q67-95 137 0v26H45z"/></g>
+    </g>
+    <g class="poker-chips" stroke="#f8e8bf" stroke-width="6">
+      <circle cx="350" cy="674" r="34" fill="#cb4b48"/><circle cx="350" cy="674" r="23" fill="none"/>
+      <circle cx="414" cy="685" r="34" fill="#e7c35d"/><circle cx="414" cy="685" r="23" fill="none"/>
+      <circle cx="1195" cy="673" r="34" fill="#4b8ac6"/><circle cx="1195" cy="673" r="23" fill="none"/>
+      <circle cx="1259" cy="685" r="34" fill="#cb4b48"/><circle cx="1259" cy="685" r="23" fill="none"/>
+    </g>
+    <g fill="#f6f0dd" stroke="#221e1b" stroke-width="7">
+      <path d="M605 635q45-16 87 0l-4 93q-38 17-78 0z" transform="rotate(-8 650 680)"/>
+      <path d="M701 638q44-15 85 1l-4 93q-38 16-77 0z" transform="rotate(7 745 685)"/>
+    </g>
+    <path d="M0 870h1600v30H0z" fill="#382620"/>
+  </g>
+  <g class="scene scene-joke">
+    <rect width="1600" height="900" fill="#311c25"/>
+    <path d="M0 0h1600v600H0z" fill="#442532"/>
+    <path d="M0 0h180v640L0 720zm1600 0h-180v640l180 80z" fill="#7b3543"/>
+    <path d="M175 0h1250v110H175z" fill="#d89a44" stroke="#21171d" stroke-width="14"/>
+    <path d="M180 110h1240" stroke="#f0c66b" stroke-width="10"/>
+    <path d="M760 5 520 720h560L840 5z" fill="url(#spotlight)" opacity=".33"/>
+    <path d="M190 0 635 740h245L250 0z" fill="#ffe7a0" opacity=".17" class="joke-beam-left"/>
+    <path d="M1410 0 965 740H720L1350 0z" fill="#ffe7a0" opacity=".15" class="joke-beam-right"/>
+    <path d="M0 690h1600v210H0z" fill="#21151b"/>
+    <path d="M0 730q100 10 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0v170H0z" fill="#171319"/>
+    <g class="joke-crowd" fill="#0d1014">
+      <path d="M0 810q26-77 63-4 13-118 48-4 32-87 58 2 22-130 52 4 30-102 59 0 31-115 59 2 35-90 63 0 31-96 56 4v86H0z"/>
+      <path d="M720 810q23-80 54-3 15-123 47-3 28-86 53 0 25-129 53 3 28-110 54 0 29-112 56 0 34-82 57 3 28-105 55 0v90H720z"/>
+      <path d="M1280 810q21-74 51-3 16-122 45-2 28-83 53 1 24-127 51 3 32-108 57 0 30-112 56 1 31-91 57 2v88h-370z"/>
+    </g>
+    <g stroke="#111319" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M790 495v220m0-130-94-85m94 85 94-85" fill="none"/>
+      <path d="M754 464q36-48 72 0v28h-72z" fill="#171b20"/>
+      <path d="M800 716v93m-56 0h112" fill="none" stroke-width="22"/>
+      <path d="M790 495 760 358h80l-40 137z" fill="#f8d98b" opacity=".16" stroke="none"/>
+    </g>
+    <path d="M0 874q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0" fill="none" stroke="#ae7138" stroke-width="10"/>
+  </g>
+</svg>
+</template>
 <script>
 const GAMES=[
  {id:'quip',e:'💬',n:'Quip Clash',d:'Write funny answers. Friends vote on the winner of every head-to-head.',min:3},
@@ -403,6 +649,7 @@ function render(){
     const screen=host(S.view);
     screen.classList.add('host-screen');
     screen.dataset.game=S.view?.game||'menu';
+    screen.prepend(document.getElementById('host-art').content.firstElementChild.cloneNode(true));
     if(S.view?.game&&S.view.screen!=='menu'){
       screen.append(h('button',{class:'host-quit',onclick:()=>{S.quitConfirm=true;render()}},'✕ Quit'));
     }
