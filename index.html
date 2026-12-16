@@ -120,34 +120,30 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=mafia] .scene-mafia,.host-screen[data-game=wits] .scene-wits,
 .host-screen[data-game=joke] .scene-joke{display:inline}
 .host-screen .grid{max-width:1000px;margin:20px auto}
-.scene-art .quip-beam{animation:beamSway 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
-.scene-art .quip-burst{animation:comicPulse 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-.scene-art .tko-near-cowboy{animation:shoulderRise 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
-.scene-art .tko-standoff{animation:opponentShift 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
-.scene-art .western-dust{animation:dustFloat 5s ease-in-out infinite alternate}
-.scene-art .cowboy-left,.scene-art .cowboy-right{transform-box:fill-box;transform-origin:center bottom}
-.scene-art .elephant-trunk{animation:trunkBob 3.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center center}
-.scene-art .faker-walk{animation:fakerWalk 8s ease-in-out infinite alternate}
-.scene-art .city-crowd{animation:crowdDrift 7s ease-in-out infinite alternate}
-.scene-art .night-clouds{animation:cloudDrift 24s linear infinite alternate}
-.scene-art .moon-glow{animation:moonGlow 5s ease-in-out infinite alternate}
-.scene-art .poker-chips{animation:chipsSlide 4s ease-in-out infinite alternate}
-.scene-art .poker-players{animation:crowdDrift 6s ease-in-out infinite alternate}
-.scene-art .joke-beam-left{animation:spotlightSway 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
-.scene-art .joke-beam-right{animation:spotlightSway 8s ease-in-out -3s infinite alternate;transform-box:fill-box;transform-origin:top center}
-.scene-art .joke-crowd{animation:crowdDrift 4.5s ease-in-out infinite alternate}
-@keyframes beamSway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
-@keyframes comicPulse{from{transform:scale(.97);opacity:.74}to{transform:scale(1.03);opacity:1}}
-@keyframes shoulderRise{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-@keyframes opponentShift{from{transform:translateX(-3px)}to{transform:translateX(4px)}}
-@keyframes dustFloat{from{opacity:.35}to{opacity:.85}}
-@keyframes trunkBob{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
-@keyframes fakerWalk{from{transform:translateX(-22px)}to{transform:translateX(26px)}}
-@keyframes crowdDrift{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-@keyframes cloudDrift{from{transform:translateX(-18px)}to{transform:translateX(24px)}}
-@keyframes moonGlow{from{opacity:.86}to{opacity:1}}
-@keyframes chipsSlide{from{transform:translate(-5px,0) rotate(-2deg)}to{transform:translate(6px,-3px) rotate(2deg)}}
-@keyframes spotlightSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.scene-art .scene{transform-box:fill-box;transform-origin:center;animation:sceneBreathe 28s ease-in-out infinite alternate}
+.scene-art .quip-light{animation:spotlightSweep 8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .tko-foreground{animation:shoulderBreathe 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.scene-art .tko-duelist{animation:duelistShift 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.scene-art .job-trunk{animation:trunkSwing 2.8s cubic-bezier(.45,0,.55,1) infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .fake-walker{animation:cityWalk 5s cubic-bezier(.45,0,.55,1) infinite alternate;transform-box:fill-box}
+.scene-art .fake-crowd,.scene-art .wits-players,.scene-art .joke-audience{animation:peopleSway 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+.scene-art .mafia-clouds{animation:cloudTravel 26s ease-in-out infinite alternate}
+.scene-art .mafia-halo{animation:moonPulse 5s ease-in-out infinite alternate}
+.scene-art .wits-chips{animation:chipSlide 3s cubic-bezier(.4,0,.2,1) infinite alternate;transform-box:fill-box;transform-origin:center}
+.scene-art .joke-spot-left{animation:spotlightSweep 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .joke-spot-right{animation:spotlightSweep 8s ease-in-out -3s infinite alternate;transform-box:fill-box;transform-origin:top center}
+.scene-art .joke-mic{animation:micBounce 2.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes sceneBreathe{from{transform:scale(1)}to{transform:scale(1.035)}}
+@keyframes spotlightSweep{from{transform:rotate(-4deg);opacity:.42}to{transform:rotate(4deg);opacity:.78}}
+@keyframes shoulderBreathe{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes duelistShift{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+@keyframes trunkSwing{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes cityWalk{from{transform:translateX(-42px)}to{transform:translateX(42px)}}
+@keyframes peopleSway{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes cloudTravel{from{transform:translateX(-22px)}to{transform:translateX(24px)}}
+@keyframes moonPulse{from{opacity:.48}to{opacity:.82}}
+@keyframes chipSlide{from{transform:translate(-12px,-3px) rotate(-4deg)}to{transform:translate(12px,3px) rotate(4deg)}}
+@keyframes micBounce{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 .duel-screen .match-prompt{max-width:900px;margin:12px auto 22px;padding:12px 24px;border:2px solid #ffffff66;border-radius:20px;background:#100d20a8;text-shadow:0 4px 18px #000b;animation:promptReveal .55s both}
 .duel-arena{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,34px);margin:22px auto}
 .duel-card{animation:slide .55s both}
@@ -232,311 +228,96 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 <template id="host-art">
 <svg class="scene-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <pattern id="stage-bricks" width="160" height="84" patternUnits="userSpaceOnUse">
-      <path d="M0 0H160M0 42H160M80 0V42M0 42V84M160 42V84" fill="none" stroke="#111923" stroke-width="5"/>
-    </pattern>
-    <pattern id="city-windows" width="70" height="74" patternUnits="userSpaceOnUse">
-      <path d="M12 12h24v30H12z" fill="#d9c985" opacity=".45"/>
-    </pattern>
-    <linearGradient id="quip-wall" x2="0" y2="1">
-      <stop stop-color="#155563"/><stop offset="1" stop-color="#263d4a"/>
-    </linearGradient>
-    <linearGradient id="spotlight" x2="0" y2="1">
-      <stop stop-color="#fff5b8" stop-opacity=".8"/><stop offset="1" stop-color="#fff5b8" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="moonlight" x2="0" y2="1">
-      <stop stop-color="#e4e6d4" stop-opacity=".34"/><stop offset="1" stop-color="#b2c4d2" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="western-sky" x2="0" y2="1">
-      <stop stop-color="#28384d"/><stop offset=".48" stop-color="#bd765b"/><stop offset=".78" stop-color="#f0bd76"/><stop offset="1" stop-color="#e5a56c"/>
-    </linearGradient>
-    <linearGradient id="western-wood" x2="1" y2=".3">
-      <stop stop-color="#49383a"/><stop offset=".45" stop-color="#8d5b45"/><stop offset=".72" stop-color="#a96c4d"/><stop offset="1" stop-color="#503a3b"/>
-    </linearGradient>
-    <linearGradient id="western-road" x2="0" y2="1">
-      <stop stop-color="#c88a5d"/><stop offset=".46" stop-color="#a9684e"/><stop offset="1" stop-color="#543b39"/>
-    </linearGradient>
-    <linearGradient id="cowboy-coat" x2="1" y2=".4">
-      <stop stop-color="#201e25"/><stop offset=".36" stop-color="#59463e"/><stop offset=".64" stop-color="#392e31"/><stop offset="1" stop-color="#171a21"/>
-    </linearGradient>
-    <linearGradient id="cowboy-shirt" x2="1" y2="1">
-      <stop stop-color="#f3d87c"/><stop offset=".55" stop-color="#d89e4e"/><stop offset="1" stop-color="#936343"/>
-    </linearGradient>
-    <linearGradient id="elephant-skin" x2="1" y2=".2">
-      <stop stop-color="#58696d"/><stop offset=".36" stop-color="#aab5b1"/><stop offset=".7" stop-color="#899895"/><stop offset="1" stop-color="#4f6065"/>
-    </linearGradient>
-    <linearGradient id="city-depth" x2="1" y2=".3">
-      <stop stop-color="#252b39"/><stop offset=".5" stop-color="#68717a"/><stop offset="1" stop-color="#303343"/>
-    </linearGradient>
-    <linearGradient id="city-road" x2="0" y2="1">
-      <stop stop-color="#b9b9b3"/><stop offset=".45" stop-color="#777b80"/><stop offset="1" stop-color="#3d4149"/>
-    </linearGradient>
-    <radialGradient id="moon-face" cx=".35" cy=".28">
-      <stop stop-color="#fff5d8"/><stop offset=".72" stop-color="#e5ddb9"/><stop offset="1" stop-color="#9ea8a6"/>
-    </radialGradient>
-    <linearGradient id="night-hill" x2="0" y2="1">
-      <stop stop-color="#202b3d"/><stop offset="1" stop-color="#080f1c"/>
-    </linearGradient>
-    <radialGradient id="poker-felt" cx=".48" cy=".3">
-      <stop stop-color="#24845c"/><stop offset=".58" stop-color="#0b6042"/><stop offset="1" stop-color="#043924"/>
-    </radialGradient>
-    <linearGradient id="office-wall" x2="0" y2="1">
-      <stop stop-color="#e4d3ad"/><stop offset=".72" stop-color="#bd9868"/><stop offset="1" stop-color="#72513d"/>
-    </linearGradient>
-    <linearGradient id="office-glass" x2="1" y2="1">
-      <stop stop-color="#9ed1d1"/><stop offset=".48" stop-color="#536f79"/><stop offset="1" stop-color="#263a4b"/>
-    </linearGradient>
-    <linearGradient id="desk-wood" x2="0" y2="1">
-      <stop stop-color="#ad7950"/><stop offset=".32" stop-color="#704a34"/><stop offset="1" stop-color="#382c2b"/>
-    </linearGradient>
-    <linearGradient id="poker-rail" x2="0" y2="1">
-      <stop stop-color="#b8874e"/><stop offset=".35" stop-color="#604231"/><stop offset=".7" stop-color="#332722"/><stop offset="1" stop-color="#97704a"/>
-    </linearGradient>
-    <linearGradient id="stage-velvet" x2="1" y2=".2">
-      <stop stop-color="#2a1824"/><stop offset=".28" stop-color="#793646"/><stop offset=".5" stop-color="#4c2533"/><stop offset=".76" stop-color="#8e3d48"/><stop offset="1" stop-color="#261721"/>
-    </linearGradient>
-    <filter id="art-shadow" x="-.3" y="-.3" width="1.6" height="1.7" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="13" result="blur"/>
-      <feOffset dy="16" result="offset"/>
-      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="warm-stage" x2="0" y2="1"><stop stop-color="#23616a"/><stop offset="1" stop-color="#181c2a"/></linearGradient>
+    <linearGradient id="western-sky" x2="0" y2="1"><stop stop-color="#343950"/><stop offset=".68" stop-color="#d57c61"/><stop offset="1" stop-color="#f0bd7a"/></linearGradient>
+    <linearGradient id="shirt-color" x2="0" y2="1"><stop stop-color="#ffe38a"/><stop offset="1" stop-color="#dd9d46"/></linearGradient>
+    <radialGradient id="moon-glow"><stop stop-color="#fff5d5"/><stop offset=".72" stop-color="#d8d6c1"/><stop offset="1" stop-color="#a2aab0"/></radialGradient>
+    <radialGradient id="felt-green"><stop stop-color="#168257"/><stop offset="1" stop-color="#06432f"/></radialGradient>
+    <linearGradient id="velvet" x2="1"><stop stop-color="#351d2a"/><stop offset=".5" stop-color="#884052"/><stop offset="1" stop-color="#351d2a"/></linearGradient>
+    <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff3c2" stop-opacity=".68"/><stop offset="1" stop-color="#fff3c2" stop-opacity="0"/></linearGradient>
   </defs>
   <g class="scene scene-quip">
-    <rect width="1600" height="900" fill="url(#quip-wall)"/>
-    <rect width="1600" height="665" fill="url(#stage-bricks)" opacity=".8"/>
-    <path d="M220 20 690 710H265Z" fill="url(#spotlight)" opacity=".36" class="quip-beam"/>
-    <path d="M1380 20 910 710h425Z" fill="url(#spotlight)" opacity=".32" class="quip-beam"/>
-    <path d="M0 0h150v160L0 225zM1600 0h-150v160l150 65z" fill="#e64177" stroke="#17151d" stroke-width="12"/>
-    <path d="m0 0 260 90-166 34L0 186zm1600 0-260 90 166 34 94 62z" fill="#ffd64e" stroke="#17151d" stroke-width="10" class="quip-burst"/>
-    <path d="M0 690h1600v210H0z" fill="#34202b" stroke="#14131a" stroke-width="14"/>
-    <path d="M0 740h1600M0 815h1600" stroke="#a74952" stroke-width="9"/>
-    <path d="M170 690h1260l-115 88H285z" fill="#f3bf52" stroke="#15151b" stroke-width="12"/>
-    <path d="M510 0h580v660H510z" fill="#172f3a" opacity=".28"/>
-    <circle cx="130" cy="590" r="3" fill="#ffe36d"/><circle cx="150" cy="610" r="3" fill="#ffe36d"/>
-    <circle cx="1450" cy="570" r="3" fill="#ffe36d"/><circle cx="1428" cy="596" r="3" fill="#ffe36d"/>
+    <rect width="1600" height="900" fill="url(#warm-stage)"/>
+    <path d="M0 0h1600v660H0z" fill="#174951"/>
+    <path d="M0 100h1600M0 230h1600M0 360h1600M0 490h1600" stroke="#0d333c" stroke-width="8" opacity=".55"/>
+    <path d="M270 0 650 690H0V0zm1060 0L950 690h650V0z" fill="url(#beam)" class="quip-light"/>
+    <path d="M0 690h1600v210H0z" fill="#31202b"/><path d="M140 692h1320l-120 95H260z" fill="#d5a744"/>
+    <path d="m0 0 230 75-190 42zM1600 0 1370 75l190 42z" fill="#ff4f82" stroke="#17141d" stroke-width="10"/>
+    <path d="M0 825h1600" stroke="#a74b58" stroke-width="10"/>
   </g>
   <g class="scene scene-tko">
     <rect width="1600" height="900" fill="url(#western-sky)"/>
-    <circle cx="802" cy="382" r="112" fill="#ffd99b" opacity=".78"/>
-    <path d="M0 410 190 265l152 105 170-160 188 178 165-139 173 146 168-169 190 181 204-95v220H0z" fill="#66545a" opacity=".78"/>
-    <path d="M0 505 210 365l188 143 185-178 217 169 224-190 167 144 223-175 186 134v226H0z" fill="#493b45" opacity=".86"/>
-    <path d="M0 86 410 176 535 673 0 760z" fill="url(#western-wood)" stroke="#29252d" stroke-width="16"/>
-    <path d="m1600 70-395 89-154 510 549 96z" fill="url(#western-wood)" stroke="#29252d" stroke-width="16"/>
-    <path d="m0 155 422 83m-414 8 430 84m-422 14 446 87m-462 10 474 90m-470 12 494 92" fill="none" stroke="#d49a69" stroke-width="11" opacity=".46"/>
-    <path d="m1600 144-412 78m414 19-429 81m429 16-447 83m443 16-462 86m464 18-484 86" fill="none" stroke="#d49a69" stroke-width="11" opacity=".42"/>
-    <path d="M36 294 367 362v181L36 486zM1230 344l322-71v212l-322 78z" fill="#1e252e" stroke="#241e22" stroke-width="16"/>
-    <path d="m68 316 266 54v132L68 450zm1192 53 258-57v128l-258 66z" fill="#98a6a1" opacity=".58"/>
-    <path d="m192 343 9 157m116-133 4 159m1011-123-5 138m101-161-3 136" stroke="#e2c29a" stroke-width="12" opacity=".62"/>
-    <path d="M0 548 470 560 590 678 0 740zm1600 0-470 12-120 106 590 22z" fill="#49343a" stroke="#211d24" stroke-width="14"/>
-    <path d="M60 596 460 606M45 635l438-9m-459 50 486-31m1030-50-400 10m420 29-437-9m463 49-480-31" stroke="#d39a67" stroke-width="10" opacity=".72"/>
-    <path d="M0 900 654 405h292L1600 900z" fill="url(#western-road)"/>
-    <path d="m340 900 390-491m530 491L870 409" fill="none" stroke="#e5ad75" stroke-width="8" opacity=".6"/>
-    <path d="M800 900v-75m0-60v-54m0-42v-38" stroke="#f0c58b" stroke-width="8" opacity=".64"/>
-    <path d="M58 292h295l-18 91-265-52z" fill="#b45f43" stroke="#2b2226" stroke-width="13"/>
-    <text x="203" y="340" fill="#f3d9a8" text-anchor="middle" font-size="34" font-family="Georgia,serif" font-weight="bold" letter-spacing="5">SALOON</text>
-    <path d="M1272 298h275l-18 84-270 62z" fill="#765443" stroke="#2b2226" stroke-width="13"/>
-    <text x="1405" y="354" fill="#f4d8a8" text-anchor="middle" font-size="22" font-family="Georgia,serif" font-weight="bold">GENERAL STORE</text>
-    <path d="M116 441v246m261-205v175m1068-216v188m131-237v275" stroke="#201e25" stroke-width="13"/>
-    <g class="tko-standoff" filter="url(#art-shadow)">
-      <ellipse cx="1080" cy="804" rx="106" ry="23" fill="#332b30" opacity=".55"/>
-      <path d="M1009 731 1018 834l-71 44 14 21h118l35-126m35-41 18 105 56 48-15 17h-113l-39-128" fill="#343443" stroke="#211c24" stroke-width="15" stroke-linejoin="round"/>
-      <path d="m988 842 78 2-17 42H954zm187 0 67 5 31 39h-111z" fill="#352a2b" stroke="#1b1920" stroke-width="13"/>
-      <path d="M994 488q84-38 169 2l43 246q-124 51-251 0z" fill="#a9543f" stroke="#251e26" stroke-width="16"/>
-      <path d="m1010 506 69 44 68-43-13 185-123 10z" fill="url(#cowboy-shirt)" stroke="#53372f" stroke-width="8"/>
-      <path d="M1023 573h111v77h-111z" fill="#f0d78f" opacity=".8"/>
-      <text x="1078" y="604" fill="#49333a" text-anchor="middle" font-size="19" font-family="system-ui,sans-serif" font-weight="900">I BRAKE</text>
-      <text x="1078" y="630" fill="#49333a" text-anchor="middle" font-size="19" font-family="system-ui,sans-serif" font-weight="900">FOR TACOS</text>
-      <path d="M1013 511q-64 70-51 170l37 33 51-150m117-47q68 73 79 156l-46 26-59-134" fill="#b87551" stroke="#251e26" stroke-width="14" stroke-linejoin="round"/>
-      <path d="M1009 731q-16-29-6-52l28-8 22 38 53-1 18 34-48 25-35-16-39 19-39-22 15-20z" fill="#29232b" stroke="#1b1920" stroke-width="13"/>
-      <path d="M1019 384q9-71 62-85 62 8 67 85l-8 104-115 1z" fill="#b87551" stroke="#261e24" stroke-width="14"/>
-      <path d="M1008 407q70-53 142 0v56q-72-38-142 0z" fill="#13171d" stroke="none"/>
-      <path d="M984 369q22-88 95-95 79 3 104 95l-16 21q-91-30-168 0z" fill="#4a302c" stroke="#221c22" stroke-width="15"/>
-      <path d="M968 392q111-42 230 0l-18 29q-97-23-195 0z" fill="#211e24" stroke="#17171c" stroke-width="10"/>
-      <path d="M970 724h40v52h-40z" fill="#aa783e" stroke="#241e25" stroke-width="10"/>
-      <path d="M946 775h67" stroke="#17171c" stroke-width="14"/>
+    <circle cx="820" cy="380" r="100" fill="#ffd69a" opacity=".78"/>
+    <path d="M0 420 300 260l210 150 220-180 220 180 230-150 220 155 200-120v260H0z" fill="#64515a"/>
+    <path d="M0 490h330v215H0zm1270-5h330v225h-330z" fill="#503d3c"/>
+    <path d="M35 540h250v15H35zm1280 0h250v15h-250zM0 690h1600" stroke="#be865e" stroke-width="12"/>
+    <path d="M0 900 690 430h220l690 470z" fill="#aa704f"/><path d="m200 900 530-470m670 470L870 430" stroke="#d7a16b" stroke-width="8"/>
+    <g class="tko-foreground">
+      <path d="M-80 900q-30-265 150-390 170-125 405 15 135 80 165 375z" fill="#39333a"/>
+      <path d="M20 525q170-110 355 0l-18 105q-155 63-317 0z" fill="#28272d"/>
+      <path d="M-5 510q190-72 400 0l-20 45q-175-40-360 0z" fill="#181a20"/>
+      <path d="M-40 490q55-125 230-142 167 15 240 142-212 70-470 0z" fill="#514039"/>
+      <path d="M25 466q163-52 322 0" fill="none" stroke="#86674e" stroke-width="12"/>
     </g>
-    <g class="tko-near-cowboy" filter="url(#art-shadow)">
-      <path d="M-145 900q-13-214 75-353 79-124 223-163 166 32 264 174 75 110 67 342z" fill="url(#cowboy-coat)" stroke="#17171d" stroke-width="22"/>
-      <path d="M94 462q71 70 114 87 58-11 127-77l105 88-151 137-109-43-145 54-116-135z" fill="#765342" stroke="#211c22" stroke-width="18"/>
-      <path d="M60 473q148-83 300 0l-27 156q-119 67-241 0z" fill="#24232c" stroke="#17171d" stroke-width="17"/>
-      <path d="M49 481q161-71 323 0l-24 64q-139-43-278 0z" fill="#171a21" stroke="#10141a" stroke-width="17"/>
-      <path d="M13 456q60-123 195-129 148 2 212 129-92 48-207 46-119 2-200-46z" fill="#554139" stroke="#19191f" stroke-width="20"/>
-      <path d="M80 435q117-56 253 0" fill="none" stroke="#947057" stroke-width="13" opacity=".74"/>
-      <path d="M117 482q122 48 244 0" fill="none" stroke="#12151b" stroke-width="21"/>
-      <path d="M100 640q132 53 269 0m-325 90 372-22m-405 80 452-22" fill="none" stroke="#91705a" stroke-width="9" opacity=".68"/>
-      <path d="M-13 803q183-63 385 0l-6 97H-20z" fill="#453137" stroke="#16171d" stroke-width="16"/>
-      <path d="M42 825h318" stroke="#c28c54" stroke-width="16"/>
-      <path d="M91 823v77m80-87v87m82-87v87m82-82v82" stroke="#d2a261" stroke-width="9"/>
-    </g>
-    <g class="western-dust" fill="#f4d3a0">
-      <circle cx="620" cy="753" r="5"/><circle cx="660" cy="779" r="3"/><circle cx="905" cy="719" r="4"/>
-      <circle cx="875" cy="779" r="3"/><circle cx="1325" cy="752" r="5"/><circle cx="1412" cy="807" r="3"/>
+    <g class="tko-duelist">
+      <ellipse cx="1100" cy="805" rx="80" ry="15" fill="#443238" opacity=".5"/>
+      <path d="m1050 670-14 145h48l28-119 25 119h51l-35-155z" fill="#34333a"/>
+      <path d="M1025 510q75-38 150 0l28 165q-100 35-205 0z" fill="#87453d"/>
+      <path d="m1046 522 57 34 57-34 7 125h-128z" fill="url(#shirt-color)"/>
+      <text x="1102" y="580" fill="#392c2b" text-anchor="middle" font-size="20" font-family="system-ui,sans-serif" font-weight="900">I BRAKE</text>
+      <text x="1102" y="608" fill="#392c2b" text-anchor="middle" font-size="20" font-family="system-ui,sans-serif" font-weight="900">FOR TACOS</text>
+      <path d="M1060 416q-8-81 44-98 59 12 62 98v75h-106z" fill="#b67954"/>
+      <path d="M1056 430q50-34 104 0v45q-52-28-104 0z" fill="#15171d"/>
+      <path d="M1030 397q14-82 74-82 65 4 91 82l-15 19q-66-22-133 0z" fill="#4a302c"/>
+      <path d="M1015 420q88-31 194 0l-14 25q-82-17-166 0z" fill="#1b1b20"/>
     </g>
   </g>
   <g class="scene scene-job">
-    <rect width="1600" height="900" fill="url(#office-wall)"/>
-    <path d="M70 90h420v290H70z" fill="#182e3d" stroke="#5b452f" stroke-width="22" filter="url(#art-shadow)"/>
-    <path d="M280 90v290M70 235h420" stroke="#d9d0ad" stroke-width="15"/>
-    <path d="M90 110h180v112H90zm200 0h110v112H290zm-200 142h180v108H90zm200 0h110v108H290z" fill="url(#office-glass)"/>
-    <path d="m94 109 173 1v30L93 219zm204 1h100v29H298zm-202 152h174v24H100z" fill="#d8e6d9" opacity=".22"/>
-    <path d="M1160 75h350v230h-350z" fill="#f1dfb8" stroke="#8a663f" stroke-width="16" filter="url(#art-shadow)"/>
-    <path d="M1210 130h250M1210 170h205M1210 210h225" stroke="#9e8d70" stroke-width="10"/>
-    <path d="M0 758h1600v142H0z" fill="url(#desk-wood)"/>
-    <path d="M0 814h1600M0 852h1600" stroke="#d0a474" stroke-width="7" opacity=".28"/>
-    <g transform="translate(180 178)" stroke="#352a2a" stroke-width="14" stroke-linejoin="round" filter="url(#art-shadow)">
-      <ellipse cx="210" cy="345" rx="168" ry="190" fill="url(#elephant-skin)"/>
-      <ellipse cx="91" cy="285" rx="94" ry="126" fill="#788a8b" stroke="#465b61" stroke-width="18"/>
-      <ellipse cx="101" cy="286" rx="61" ry="91" fill="#a8a6a0" stroke="none"/>
-      <path d="M68 405q-22 75-14 145m300-293q68-33 100 19" fill="none" stroke="#56676b" stroke-width="12" opacity=".7"/>
-      <path d="M294 269q105-61 126 36l-18 134q-8 71 50 80 48 7 30-42" fill="none" stroke="url(#elephant-skin)" stroke-width="73" stroke-linecap="round" class="elephant-trunk"/>
-      <path d="M330 331q43 8 68 36m-65-5q38 8 58 31" fill="none" stroke="#58696d" stroke-width="8" stroke-linecap="round" opacity=".7"/>
-      <path d="M319 363q28-6 44 20 8 17-11 24-20-18-33-44z" fill="#fff1d2" stroke="#6b6960" stroke-width="7"/>
-      <circle cx="273" cy="300" r="17" fill="#f0e2c5" stroke="#4c5758" stroke-width="6"/>
-      <circle cx="277" cy="301" r="8" fill="#20252a" stroke="none"/>
-      <circle cx="280" cy="298" r="3" fill="#fff" stroke="none"/>
-      <path d="M118 500v132m60-132v142m145-142v142m54-142v132" stroke="#71817f" stroke-width="55" stroke-linecap="round"/>
-      <path d="M95 634q25-14 48 0l6 27h-66zm61 8q25-14 48 0l3 22h-62zm144-8q25-14 48 0l8 27h-66zm55-9q25-14 48 0l11 25h-67z" fill="#5b6b6b" stroke="#3b4b50" stroke-width="8"/>
-      <path d="M201 450h122l-18 94h-90z" fill="#314765"/>
-      <path d="m259 463 22 32-22 48-23-48z" fill="#d4754d"/>
-      <path d="M232 484h54m-49 14h45" stroke="#e9c9a1" stroke-width="5"/>
-      <path d="M350 421h122v162H350z" fill="#f8edcf"/>
-      <path d="M365 410h92v22h-92z" fill="#c8b991"/>
-      <text x="411" y="457" fill="#283544" stroke="none" text-anchor="middle" font-size="17" font-family="system-ui,sans-serif" font-weight="800" letter-spacing="2">RESUME</text>
-      <path d="M369 475h81m-81 19h81m-81 19h70m-70 19h62" stroke="#7b9ba8" stroke-width="6"/>
-      <path d="M462 421v162" stroke="#b69462" stroke-width="8"/>
-      <path d="M61 465q-62 32-54 95 5 31 26 43" fill="none" stroke="#71817f" stroke-width="17" stroke-linecap="round"/>
+    <rect width="1600" height="900" fill="#cbb389"/>
+    <path d="M80 80h440v310H80z" fill="#466d7a" stroke="#544232" stroke-width="18"/><path d="M300 80v310M80 235h440" stroke="#e8d9b8" stroke-width="14"/>
+    <path d="M0 760h1600v140H0z" fill="#634b3b"/>
+    <g class="job-elephant">
+      <ellipse cx="390" cy="580" rx="178" ry="170" fill="#899a9a"/>
+      <ellipse cx="270" cy="480" rx="100" ry="135" fill="#6d8084"/><ellipse cx="280" cy="480" rx="62" ry="95" fill="#aa9c93"/>
+      <path d="M500 440q130-50 120 80l-22 115q-4 66 66 58" fill="none" stroke="#899a9a" stroke-width="72" stroke-linecap="round" class="job-trunk"/>
+      <circle cx="476" cy="440" r="12" fill="#172129"/><path d="M508 488q28-20 48 10" fill="none" stroke="#eee3ca" stroke-width="16"/>
+      <path d="M280 700v115m100-115v115m100-115v115" stroke="#77898a" stroke-width="52" stroke-linecap="round"/>
+      <path d="M342 535h100v76H342z" fill="#3e5573"/><path d="m389 542 19 24-19 35-19-35z" fill="#c77c55"/>
+      <path d="M470 520h120v155H470z" fill="#f2e7ca"/><text x="530" y="552" fill="#283c4c" text-anchor="middle" font-size="16" font-family="system-ui,sans-serif" font-weight="800">RESUME</text><path d="M488 574h82m-82 19h82m-82 19h56" stroke="#839ca3" stroke-width="5"/>
     </g>
-    <path d="M840 654h590v25H840zm52 25v171m480-171v171M820 850h630" fill="url(#desk-wood)" stroke="#473427" stroke-width="13" stroke-linecap="round" filter="url(#art-shadow)"/>
-    <path d="M916 553h438v100H916z" fill="#ead7aa" stroke="#654b32" stroke-width="13"/>
-    <path d="M1020 526h145v29h-145z" fill="#d6bf8c" stroke="#654b32" stroke-width="9"/>
-    <path d="M942 579h184m-184 16h130" stroke="#81969a" stroke-width="6" opacity=".75"/>
-    <path d="M0 875h1600v25H0z" fill="#533e31"/>
-    <path d="M0 875h1600v25H0z" fill="#533e31"/>
+    <path d="M820 670h590v25H820zm60 25v170m465-170v170M800 865h630" fill="#74523b"/>
+    <path d="M910 570h405v100H910z" fill="#e6d3ac"/>
   </g>
   <g class="scene scene-fake">
-    <rect width="1600" height="900" fill="#789baa"/>
-    <path d="M0 80h180v570H0zm200-48h200v620H200zm223 130h162v480H423zm596-75h183v592h-183zm205-56h200v660h-200zm220 88h176v560h-176z" fill="url(#city-depth)"/>
-    <path d="M0 80h180v570H0zm200-48h200v620H200zm223 130h162v480H423zm596-75h183v592h-183zm205-56h200v660h-200zm220 88h176v560h-176z" fill="url(#city-windows)" opacity=".8"/>
-    <path d="M0 650h1600v250H0z" fill="url(#city-road)"/>
-    <path d="M0 650h1600" stroke="#e8e4d8" stroke-width="14" opacity=".7"/>
-    <path d="M46 97h89v480H46m190-520h114v525m290-397h82v379m345-314h106v405m219-463h118v500m221-416h86v409" fill="none" stroke="#d4d7d1" stroke-width="9" opacity=".24"/>
-    <path d="M48 124h83m-83 85h83m-83 85h83m166-220v430m-93-430v430m457-311v306m-73-306v306m467-355v379m-86-379v379m331-396v411m-91-411v411" stroke="#1b2431" stroke-width="6" opacity=".3"/>
-    <path d="M0 700h1600M0 825h1600" stroke="#aaa59c" stroke-width="12"/>
-    <path d="m560 900 100-250h54L670 900zm200 0 25-250h48l28 250zm205 0-100-250h54l101 250z" fill="#fbf4df" opacity=".8"/>
-    <path d="M57 415h74v159H57z" fill="#de6957" stroke="#20252c" stroke-width="10"/>
-    <text x="94" y="458" fill="#fff1d2" text-anchor="middle" font-size="17" font-family="system-ui,sans-serif" font-weight="800" transform="rotate(-90 94 458)">HOTEL</text>
-    <path d="M1504 468v174m-42-174h84m-104 174h124" fill="none" stroke="#242832" stroke-width="13"/>
-    <circle cx="1504" cy="452" r="31" fill="#f3d982" opacity=".7"/>
-    <g class="city-crowd" fill="#353640" stroke="#22232b" stroke-width="9">
-      <g transform="translate(65 540)"><circle cx="80" cy="70" r="47"/><path d="M22 135q58-45 116 0l24 220H0z"/></g>
-      <g transform="translate(300 565)"><circle cx="70" cy="55" r="39"/><path d="M17 105q53-38 106 0l20 210H0z"/></g>
-      <g transform="translate(1115 550)"><circle cx="77" cy="63" r="43"/><path d="M20 120q57-40 114 0l24 220H0z"/></g>
-      <g transform="translate(1360 530)"><circle cx="77" cy="74" r="48"/><path d="M17 135q60-44 120 0l24 225H0z"/></g>
-    </g>
-    <g class="faker-walk" fill="#171820" stroke="#101116" stroke-width="12">
-      <circle cx="811" cy="512" r="49"/>
-      <path d="M752 575q59-38 118 0l40 209H717z"/>
-      <path d="m755 596-87 137 24 22 107-111m69-47 84 125-24 21-105-96"/>
-      <path d="m762 780-28 107h56l34-106m42 0 33 106h56l-48-111"/>
-      <path d="M761 497q47-81 101-3v91H761z" fill="#0b0c11" stroke="none"/>
-    </g>
-    <path d="M745 578h133v45H745z" fill="#22232d" opacity=".9"/>
-    <path d="M95 212h111m1260 60h100" stroke="#eed998" stroke-width="12" opacity=".65"/>
-    <path d="M0 897h1600" stroke="#282d35" stroke-width="18"/>
-    <path d="M114 761h169l38 52H79zm1190 31h195l36 57h-261z" fill="#34404b" stroke="#252934" stroke-width="12"/>
-    <path d="M126 779h133m1255 28h-128" stroke="#e2ded1" stroke-width="13"/>
+    <rect width="1600" height="900" fill="#8eb9c4"/>
+    <path d="M0 160h230v510H0zm255-90h240v600H255zm1050 5h260v595h-260zm290 110h220v485h-220z" fill="#4a5160"/>
+    <path d="M0 670h1600v230H0z" fill="#6e7278"/>
+    <path d="m520 900 160-230h75L680 900zm300 0v-230h58l22 230zm280 0-160-230h75l160 230z" fill="#e6e2d5" opacity=".75"/>
+    <g class="fake-crowd" fill="#393b43"><circle cx="140" cy="600" r="48"/><path d="M80 650q60-40 120 0l24 230H55z"/><circle cx="1450" cy="600" r="48"/><path d="M1390 650q60-40 120 0l24 230h-169z"/></g>
+    <g class="fake-walker" fill="#171a20"><circle cx="820" cy="510" r="46"/><path d="M765 565q55-36 110 0l32 220H733z"/><path d="m760 590-95 137 30 18 105-105m75-50 95 130-29 22-111-102" fill="none" stroke="#171a20" stroke-width="29"/><path d="m763 774-35 115h50l44-112m25 0 40 112h52l-52-120"/></g>
+    <path d="M0 897h1600" stroke="#272c34" stroke-width="16"/>
   </g>
   <g class="scene scene-mafia">
-    <rect width="1600" height="900" fill="#111a2b"/>
-    <circle cx="1170" cy="250" r="206" fill="#e8e4c9" opacity=".12" class="moon-glow"/>
-    <circle class="moon-glow" cx="1170" cy="250" r="178" fill="url(#moon-face)"/>
-    <circle cx="1125" cy="205" r="26" fill="#c6c8b7" opacity=".55"/>
-    <circle cx="1225" cy="287" r="39" fill="#c6c8b7" opacity=".4"/>
-    <circle cx="1160" cy="315" r="14" fill="#c6c8b7" opacity=".45"/>
-    <path d="M1010 368 1340 368 1580 800H760z" fill="url(#moonlight)"/>
-    <g class="night-clouds" fill="#253147" opacity=".86">
-      <path d="M105 220q42-73 113-27 53-92 133-17 72-37 117 44z"/>
-      <path d="M930 116q47-64 110-23 46-78 121-28 64-24 104 47z"/>
-      <path d="M420 340q36-65 104-31 45-77 122-19 53-29 91 45z"/>
-    </g>
-    <g fill="#e7dfc2">
-      <circle cx="210" cy="120" r="4"/><circle cx="388" cy="177" r="5"/><circle cx="630" cy="95" r="4"/>
-      <circle cx="823" cy="205" r="4"/><circle cx="1450" cy="120" r="5"/><circle cx="1512" cy="310" r="4"/>
-      <circle cx="335" cy="286" r="3"/><circle cx="706" cy="275" r="4"/>
-    </g>
-    <path d="M0 690q245-158 510-12 267-202 550-12 246-155 540-4v238H0z" fill="url(#night-hill)"/>
-    <path d="M0 760q280-130 560 6 260-158 560-20 240-116 480-19v173H0z" fill="#0d1728"/>
-    <path d="M0 822h1600v78H0z" fill="#080f1c"/>
-    <g transform="translate(1110 604)" stroke="#090e18" stroke-width="14" stroke-linejoin="round" filter="url(#art-shadow)">
-      <path d="M0 155 145 22l158 133v166H0z" fill="#332b2b"/>
-      <path d="M-30 160 145 0l190 160z" fill="#1b202b"/>
-      <path d="M-2 157 145 22l150 135" fill="none" stroke="#596070" stroke-width="8" opacity=".65"/>
-      <path d="M14 173h278m-278 37h278m-278 37h278m-278 37h278" fill="none" stroke="#564648" stroke-width="7" opacity=".6"/>
-      <path d="M34 157v162m74-162v162m87-162v162m73-162v162" fill="none" stroke="#171e28" stroke-width="8"/>
-      <path d="M223 31V-7h57v57" fill="#272a34" stroke="#090e18" stroke-width="12"/>
-      <path class="cabin-smoke" d="M246-15q-24-38 8-53 34-18 10-48" fill="none" stroke="#7b8290" stroke-width="12" opacity=".45"/>
-      <path d="M118 321v-92q28-49 56 0v92z" fill="#dda85e"/>
-      <rect x="36" y="198" width="54" height="54" fill="#d6a354"/>
-      <rect x="219" y="198" width="54" height="54" fill="#d6a354"/>
-      <path d="M-18 321h337" stroke="#090e18" stroke-width="25"/>
-    </g>
-    <g fill="#07101b" stroke="#070d16" stroke-width="11">
-      <path d="m65 775 66-178 66 178zm-39 24h211l-25 24H49z"/>
-      <path d="m435 790 52-140 52 140zm-29 20h164l-18 18H423z"/>
-      <path d="m1445 780 69-184 69 184zm-39 22h218l-23 23h-172z"/>
-    </g>
-    <path d="M120 802q265-83 540 0t540 0 400 0" fill="none" stroke="#303a4b" stroke-width="8"/>
+    <rect width="1600" height="900" fill="#101827"/>
+    <circle cx="1180" cy="235" r="195" fill="#d8d6c1" opacity=".12" class="mafia-halo"/><circle cx="1180" cy="235" r="152" fill="url(#moon-glow)"/>
+    <g class="mafia-clouds" fill="#263144"><path d="M80 235q55-85 135-25 60-80 135-5 55-25 100 30z"/><path d="M940 130q45-65 105-20 50-65 115-10 50-20 95 30z"/></g>
+    <path d="M0 650q250-165 510-10 255-190 540-8 255-170 550-10v278H0z" fill="#1d2a3d"/><path d="M0 760q300-135 600 8 300-155 600-20 200-90 400-12v164H0z" fill="#0a1321"/>
+    <path d="M1110 660 1250 535l145 125v175h-285z" fill="#25262b"/><path d="m1080 668 170-155 184 155z" fill="#171b25"/><path d="M1223 835v-87q28-48 56 0v87zM1148 722h42v48h-42zm155 0h42v48h-42z" fill="#d9a95d"/>
   </g>
   <g class="scene scene-wits">
-    <rect width="1600" height="900" fill="#15241f"/>
-    <ellipse cx="800" cy="528" rx="900" ry="494" fill="url(#poker-rail)" stroke="#b78c4e" stroke-width="30" filter="url(#art-shadow)"/>
-    <ellipse cx="800" cy="540" rx="820" ry="423" fill="url(#poker-felt)" stroke="#e0bf78" stroke-width="12"/>
-    <ellipse cx="800" cy="540" rx="760" ry="366" fill="none" stroke="#31926b" stroke-width="5" opacity=".7"/>
-    <path d="M40 535q760-190 1520 0" fill="none" stroke="#ddba6c" stroke-width="5" opacity=".72"/>
-    <g class="poker-players" fill="#171b20" stroke="#090d11" stroke-width="10" filter="url(#art-shadow)">
-      <g transform="translate(85 72)"><circle cx="112" cy="100" r="64"/><path d="M20 278q92-118 184 0l37 120H-15z"/><path d="M45 79q67-95 137 0v26H45z"/><path d="M59 276q90 54 151 0l71 111H-14z" fill="#28303a"/></g>
-      <g transform="translate(530 0)"><circle cx="112" cy="90" r="59"/><path d="M17 254q95-108 190 0l28 134H-12z"/><path d="M45 68q67-77 137 0" fill="none" stroke="#4a5360" stroke-width="13"/></g>
-      <g transform="translate(950 0)"><circle cx="112" cy="90" r="59"/><path d="M17 254q95-108 190 0l28 134H-12z"/><path d="M45 68q67-77 137 0" fill="none" stroke="#4a5360" stroke-width="13"/></g>
-      <g transform="translate(1320 72)"><circle cx="112" cy="100" r="64"/><path d="M20 278q92-118 184 0l37 120H-15z"/><path d="M45 79q67-95 137 0v26H45z"/><path d="M59 276q90 54 151 0l71 111H-14z" fill="#28303a"/></g>
-    </g>
-    <g class="poker-chips" stroke="#f8e8bf" stroke-width="6">
-      <circle cx="350" cy="674" r="34" fill="#cb4b48"/><circle cx="350" cy="674" r="23" fill="none"/>
-      <circle cx="414" cy="685" r="34" fill="#e7c35d"/><circle cx="414" cy="685" r="23" fill="none"/>
-      <circle cx="1195" cy="673" r="34" fill="#4b8ac6"/><circle cx="1195" cy="673" r="23" fill="none"/>
-      <circle cx="1259" cy="685" r="34" fill="#cb4b48"/><circle cx="1259" cy="685" r="23" fill="none"/>
-    </g>
-    <g fill="#f6f0dd" stroke="#221e1b" stroke-width="7">
-      <path d="M605 635q45-16 87 0l-4 93q-38 17-78 0z" transform="rotate(-8 650 680)"/>
-      <path d="M701 638q44-15 85 1l-4 93q-38 16-77 0z" transform="rotate(7 745 685)"/>
-    </g>
-    <path d="M0 870h1600v30H0z" fill="#382620"/>
+    <rect width="1600" height="900" fill="#17231e"/>
+    <ellipse cx="800" cy="570" rx="890" ry="390" fill="#684b33"/><ellipse cx="800" cy="560" rx="820" ry="335" fill="url(#felt-green)" stroke="#d3ad60" stroke-width="15"/>
+    <ellipse cx="800" cy="560" rx="755" ry="285" fill="none" stroke="#4eaa7a" stroke-width="4" opacity=".65"/>
+    <g class="wits-players" fill="#171a20"><circle cx="205" cy="185" r="56"/><path d="M115 255q90-95 180 0l45 115H70z"/><circle cx="1395" cy="185" r="56"/><path d="M1305 255q90-95 180 0l45 115h-270z"/></g>
+    <g class="wits-chips"><circle cx="355" cy="680" r="34" fill="#d34e49"/><circle cx="410" cy="690" r="34" fill="#e6c45f"/><circle cx="1190" cy="680" r="34" fill="#477fc2"/><circle cx="1245" cy="690" r="34" fill="#d34e49"/></g>
+    <path d="M0 878h1600" stroke="#392b23" stroke-width="44"/>
   </g>
   <g class="scene scene-joke">
-    <rect width="1600" height="900" fill="#311c25"/>
-    <path d="M0 0h1600v600H0z" fill="url(#stage-velvet)"/>
-    <path d="M0 0h180v640L0 720zm1600 0h-180v640l180 80z" fill="#7b3543" stroke="#251720" stroke-width="15"/>
-    <path d="M50 0v685m85-685v650m1415-650v650m-85-650v685" fill="none" stroke="#d98772" stroke-width="10" opacity=".35"/>
-    <path d="M175 0h1250v110H175z" fill="#d89a44" stroke="#21171d" stroke-width="14"/>
-    <path d="M180 110h1240" stroke="#f0c66b" stroke-width="10"/>
-    <path d="M760 5 520 720h560L840 5z" fill="url(#spotlight)" opacity=".33"/>
-    <path d="M190 0 635 740h245L250 0z" fill="#ffe7a0" opacity=".17" class="joke-beam-left"/>
-    <path d="M1410 0 965 740H720L1350 0z" fill="#ffe7a0" opacity=".15" class="joke-beam-right"/>
-    <path d="M0 690h1600v210H0z" fill="#21151b"/>
-    <path d="M0 730q100 10 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0v170H0z" fill="#171319"/>
-    <g class="joke-crowd" fill="#0d1014">
-      <path d="M0 810q26-77 63-4 13-118 48-4 32-87 58 2 22-130 52 4 30-102 59 0 31-115 59 2 35-90 63 0 31-96 56 4v86H0z"/>
-      <path d="M720 810q23-80 54-3 15-123 47-3 28-86 53 0 25-129 53 3 28-110 54 0 29-112 56 0 34-82 57 3 28-105 55 0v90H720z"/>
-      <path d="M1280 810q21-74 51-3 16-122 45-2 28-83 53 1 24-127 51 3 32-108 57 0 30-112 56 1 31-91 57 2v88h-370z"/>
-    </g>
-    <g stroke="#111319" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" filter="url(#art-shadow)">
-      <path d="M800 492v226m0-131-94-85m94 85 94-85" fill="none"/>
-      <ellipse cx="800" cy="455" rx="42" ry="55" fill="#252a30"/>
-      <path d="M758 455q42-31 84 0m-84 18q42-31 84 0m-84 18q42-31 84 0" fill="none" stroke="#8c9ca3" stroke-width="5"/>
-      <path d="M800 716v93m-56 0h112" fill="none" stroke-width="22"/>
-      <path d="M800 495 760 358h80z" fill="#f8d98b" opacity=".13" stroke="none"/>
-    </g>
-    <path d="M0 874q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0" fill="none" stroke="#ae7138" stroke-width="10"/>
+    <rect width="1600" height="900" fill="#211820"/><path d="M0 0h1600v700H0z" fill="url(#velvet)"/>
+    <path d="M250 0 600 730h400L1350 0z" fill="url(#beam)" class="joke-spot-left"/><path d="M1350 0 1040 730h300L1510 0z" fill="url(#beam)" class="joke-spot-right"/>
+    <path d="M0 690h1600v210H0z" fill="#19151b"/>
+    <g class="joke-audience" fill="#090c11"><path d="M0 820q30-95 62 0 25-130 55 0 28-86 58 0 30-120 58 0 35-104 61 0 29-112 60 0v80H0zm760 0q28-95 60 0 28-130 56 0 30-100 60 0 32-132 61 0 30-93 56 0 30-117 61 0v80H760zm500 0q30-100 60 0 25-125 56 0 30-92 59 0 25-126 59 0 30-110 60 0 30-90 60 0v80h-354z"/></g>
+    <g class="joke-mic" fill="none" stroke="#13171c" stroke-width="18" stroke-linecap="round"><path d="M800 500v210m0-130-75-73m75 73 75-73M800 710v93m-52 0h104"/><rect x="767" y="420" width="66" height="104" rx="32" fill="#282e35"/><path d="M779 449h42m-42 19h42m-42 19h42" stroke="#aeb5b3" stroke-width="5"/></g>
   </g>
 </svg>
 </template>
