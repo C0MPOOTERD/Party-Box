@@ -87,6 +87,7 @@ body[data-theme=fake]{--g1:#0b1d12;--g2:#06130c;--g3:#1b3a2a;--ac:#7cff6b}
 body[data-theme=wits]{--g1:#00695c;--g2:#003b46;--g3:#00796b;--ac:#ffd166}
 body[data-theme=mafia]{--g1:#6a1b1a;--g2:#1a1025;--g3:#4a1010;--ac:#ff6b6b}
 body[data-theme=joke]{--g1:#a34300;--g2:#45200a;--g3:#773513;--ac:#ffd166}
+body[data-theme=murder]{--g1:#45202d;--g2:#10131f;--g3:#292039;--ac:#ff747c}
 #app{position:relative;z-index:1}
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fl{position:absolute;bottom:-80px;opacity:.17;animation:floatUp linear infinite}
@@ -102,8 +103,9 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .cd.hot{color:#ff5d73}
 .win{outline-color:var(--ac)}
 .qr{display:block;width:240px;height:240px;margin:16px auto;background:#fff;border-radius:16px;padding:8px}
-.av{display:inline-block;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:6px 8px;margin:3px;cursor:pointer;border:3px solid transparent}
-.av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.15)}
+.av-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;max-height:230px;overflow-y:auto;padding:6px;margin:8px 0}
+.av{display:grid;place-items:center;min-height:42px;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:4px;cursor:pointer;border:3px solid transparent}
+.av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.1)}
 
 .host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
 .host-screen>*{position:relative;z-index:1}
@@ -125,6 +127,8 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=wits]::before{background-image:repeating-linear-gradient(45deg,#d8bb5720 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,#d8bb5720 0 1px,transparent 1px 11px);background-size:24px 24px,24px 24px;opacity:.4}
 .host-screen[data-game=joke]{background-image:radial-gradient(ellipse at 50% 12%,#e7a74f39,transparent 38%),linear-gradient(145deg,#44202a,#24151d 62%,#11121a)}
 .host-screen[data-game=joke]::before{background-image:radial-gradient(#ffd68a 1px,transparent 1.7px);background-size:36px 36px;mask-image:linear-gradient(180deg,#000 0 20%,transparent 75%);opacity:.24}
+.host-screen[data-game=murder]{background-image:radial-gradient(ellipse at 50% 8%,#983d5538,transparent 36%),linear-gradient(145deg,#201923,#11131d 58%,#301b29)}
+.host-screen[data-game=murder]::before{background-image:radial-gradient(#f2bacd 1px,transparent 1.5px);background-size:34px 34px;opacity:.2}
 .host-screen .grid{max-width:1000px;margin:20px auto}
 @keyframes backgroundDrift{from{background-position:0 0}to{background-position:100% 100%}}
 @keyframes textureDrift{from{background-position:0 0}to{background-position:84px 42px}}
@@ -155,6 +159,22 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=wits] .wager-choice{border:2px solid #b68b49;border-radius:5px;background:#fff3d4;color:#2c251d}
 .host-screen[data-game=joke] .duel-card .quip,.host-screen[data-game=joke] .ans{border:3px solid #28151b;border-radius:12px;background:#fff0cd;color:#2b1d1e;box-shadow:0 9px 0 #28151b,0 0 0 4px #d6983e}
 .host-screen[data-game=joke] .duel-versus{color:#ffd86a;text-shadow:0 3px 0 #4d2420,0 0 20px #ffc44d}
+.murder-screen{max-width:960px;margin:0 auto;text-align:center}
+.murder-screen h1{color:#ffd6b0;text-shadow:0 4px 18px #ed496766}
+.murder-question{max-width:800px;margin:18px auto;padding:18px 22px;border:1px solid #ffffff3b;border-radius:20px;background:#100e18c9;font-size:clamp(1.3rem,3vw,2rem);font-weight:800;box-shadow:0 12px 40px #0005}
+.murder-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;max-width:850px;margin:18px auto}
+.murder-option{min-height:64px;padding:14px;border:2px solid #ffffff42;border-radius:14px;background:#342632;color:#fff;font-size:1.05rem;font-weight:800;text-align:left;box-shadow:0 5px 0 #090a10}
+button.murder-option{width:100%;cursor:pointer;transition:transform .15s,background .15s}
+button.murder-option:hover{transform:translateY(-3px);background:#593440}
+.murder-option b{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:8px;border-radius:50%;background:#ff747c;color:#1c1219}
+.murder-option.correct{border-color:#9ce7a6;background:#234b3b;box-shadow:0 5px 0 #101c17}
+.murder-meta{opacity:.82}
+.murder-roster{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px auto}
+.murder-player{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:10px 14px;border:1px solid #ffffff35;border-radius:14px;background:#211e2ce8}
+.murder-player.ghost{opacity:.54;filter:grayscale(.55)}
+.murder-player.at-risk{border-color:#ff747c;box-shadow:0 0 16px #ff5d7355}
+.murder-player b{color:#ffd6b0}
+.murder-phone-status{font-size:.82rem;color:#ffd6b0}
 @keyframes promptReveal{from{transform:translateY(-18px) scale(.97);opacity:0}to{opacity:1}}
 @keyframes quipAnswerIn{from{transform:translateY(22px) rotate(-4deg) scale(.94);opacity:0}to{transform:rotate(-1.5deg);opacity:1}}
 @keyframes quipVs{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.04)}}
@@ -221,6 +241,7 @@ const GAMES=[
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
  {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
+ {id:'murder',e:'🕯️',n:'Trivia Murder Party',d:'Answer eerie trivia, survive the Killing Floor, and make a final escape.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
 const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[]};
@@ -269,7 +290,8 @@ function sfx(n){
     job:()=>{tone(mid(96),t,.4,'sine',.08);tone(mid(84),t+.02,.4,'sine',.04)},
     fake:()=>tone(mid(55),t,.5,'sine',.1,mid(61)),
     wits:()=>[60,67,72].forEach((x,i)=>tone(mid(x),t+i*.08,.14,'triangle',.06)),
-    mafia:()=>tone(mid(48),t,.5,'sine',.09,mid(43))
+    mafia:()=>tone(mid(48),t,.5,'sine',.09,mid(43)),
+    murder:()=>{tone(mid(43),t,.55,'sine',.08,mid(36));noise(t,.25,.04,1400)}
   }[S.theme]||(()=>tone(200,t,.35,'sawtooth',.06,900));
   const f={
     go:goT,
@@ -299,7 +321,8 @@ const THEMES={
   job:{ms:150,roots:[50,43,48,43],scale:[0,4,7,11,9,7,4,2],bass:'sine',lead:'triangle',drums:'swing'},
   fake:{ms:190,roots:[45,45,44,43],scale:[0,1,7,0,3,6,3,1],bass:'sawtooth',lead:'sine',drums:'sparse'},
   wits:{ms:145,roots:[43,48,50,45],scale:[0,7,9,12,7,4,9,7],bass:'triangle',lead:'sine',drums:'swing'},
-  mafia:{ms:205,roots:[40,40,43,38],scale:[0,3,7,1,5,3,8,7],bass:'sawtooth',lead:'sine',drums:'sparse'}
+  mafia:{ms:205,roots:[40,40,43,38],scale:[0,3,7,1,5,3,8,7],bass:'sawtooth',lead:'sine',drums:'sparse'},
+  murder:{ms:220,roots:[38,41,36,43],scale:[0,3,7,1,5,3,8,7],bass:'sawtooth',lead:'sine',drums:'sparse'}
 };
 const DR={
   four:{k:[0,4,8,12],s:[4,12],h:[2,6,10,14]},
@@ -328,7 +351,7 @@ function musicStart(){
   loop();
 }
 // ---------- themed backgrounds ----------
-const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],joke:['🤣','💡','🎤','😂'],mafia:['🕵️','🌙','🔎','🗝️','🤫']};
+const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],joke:['🤣','💡','🎤','😂'],mafia:['🕵️','🌙','🔎','🗝️','🤫'],murder:['🕯️','👻','🗝️','🕸️','🌘']};
 function setTheme(t){
   if(!FX[t])t='menu';
   if(S.theme===t&&document.body.dataset.theme===t)return;
@@ -336,7 +359,7 @@ function setTheme(t){
   let fx=$('#fx');if(!fx){fx=h('div',{id:'fx'});document.body.prepend(fx)}
   fx.replaceChildren(...Array.from({length:18},(_,i)=>h('span',{class:'fl',style:`left:${Math.random()*100}vw;font-size:${28+Math.random()*40}px;animation-duration:${12+Math.random()*14}s;animation-delay:-${Math.random()*20}s`},FX[t][i%FX[t].length])));
 }
-const AVS=['😀','😎','🤠','🦄','🐸','🐙','🦊','🤖','👻','🐼','🔥','🍕'];
+const AVS=['😀','😎','🤠','🦄','🐸','🐙','🦊','🤖','👻','🐼','🔥','🍕','😃','😄','😁','😆','😅','😂','🙂','🙃','😉','😊','🥰','🤩','🥳','🤓','🥸','🧐','😇','😈','🤡','👹','👺','💀','☠️','👽','👾','🎃','🧙','🧛','🧟','🧚','🧜','🥷','🦸','🐶','🐱','🐭','🐹','🐰','🦁','🐯','🐻','🐨','🐵','🐧','🦉','🦋','🐢','🐬','🦈','🦖','🦕','🐝','🐞','🐴','🐮','🐷','🐔','🦆','🦜','🐲','🐺','🐘','🦒','🦓','🦛','🦏','🦩','🦔','🦦','🦥','🦧','🦨','🦡','🐠','🐳','🦭','🪼','🦀','🦞','🐊','🦎','🐌','🍉','🍓','🍒','🍍','🥑','🌮','🍟','🍩','🍪','🍰','🍿','🍔','🍦','🥨','🍄','🌈','⭐','🌙','⚽','🏀','🎸','🎤','🚀','🛸','💎','👑','🧸','🧠','🪄','🔮','🎲','🎯','🛹','🚂','🌻','🌵'];
 function confetti(){
   const e=['🎉','⭐','✨','🎊','💥'];
   for(let i=0;i<60;i++){
@@ -444,7 +467,7 @@ function render(){
 }
 
 function avRow(){
-  const row=h('div',{});
+  const row=h('div',{class:'av-picker'});
   const draw=()=>{row.replaceChildren(...AVS.map(a=>h('span',{class:'av'+((S.av||'😀')===a?' on':''),onclick:()=>{S.av=a;draw()}},a)))};
   draw();return row;
 }
@@ -501,6 +524,25 @@ function witsBoard(v,reveal=false){
     h('div',{class:'cd',id:'cd'}),
     strip(v));
 }
+function murderRoster(players=[]){
+  return h('div',{class:'murder-roster'},players.map(p=>h('div',{
+    class:'murder-player'+(p.status==='Ghost'?' ghost':'')+(p.atRisk?' at-risk':'')
+  },h('b',(p.av||'👤')+' '+p.name),h('span',p.status||'Alive'),h('span','⭐ '+p.score),h('span','🛟 '+p.tokens),
+    p.result&&h('span',p.result))));
+}
+function murderHost(v){
+  const revealed=v.screen.endsWith('reveal');
+  return h('div',{class:'c murder-screen'},
+    h('p',{class:'murder-meta'},v.kicker||''),
+    h('h1',v.title),
+    h('div',{class:'murder-question'},v.question),
+    h('div',{class:'murder-options'},v.choices.map((choice,i)=>h('div',{
+      class:'murder-option'+(revealed&&v.correct===i?' correct':'')
+    },h('b',String.fromCharCode(65+i)),choice))),
+    v.sub&&h('p',{class:'murder-meta'},v.sub),
+    h('div',{class:'cd',id:'cd'}),
+    murderRoster(v.players));
+}
 function host(v){
   if(!v||v.screen==='menu'){
     return h('div',{class:'c'},h('h1','Choose a game'),
@@ -532,6 +574,7 @@ function host(v){
       h('div',{class:'duel-arena'},cards),
       !v.reveal&&h('div',{class:'cd',id:'cd'}),!v.reveal&&h('p','Vote on your phone!'),strip(v));
   }
+  if(v.screen.startsWith('murder-'))return murderHost(v);
   if(v.screen==='wager')return witsBoard(v);
   if(v.screen==='witsReveal')return witsBoard(v,true);
   if(v.screen==='answers')return h('div',{class:'c'},h('h1',v.title),
@@ -540,7 +583,8 @@ function host(v){
   if(v.screen==='board'){
     const ps=[...v.players].sort((a,b)=>b.score-a.score);
     return h('div',{class:'c'},h('h1',v.winner|| (v.final?'🏆 Final scores':'Scores')),
-      ps.map((p,i)=>h('div',{class:'rank'},h('span',(i+1)+'. '+p.name),h('span',p.score))),
+      ps.map((p,i)=>h('div',{class:'rank'},h('span',(i+1)+'. '+p.name),
+        h('span',v.game==='murder'?`${p.score} · ${p.status} · 🛟 ${p.tokens}`:p.score))),
       v.roles&&h('div',{class:'card'},h('h2','The secret roles'),v.roles.map(p=>h('p',p.name+': '+p.role))),
       v.final&&h('div',{},h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu')));
   }
@@ -551,7 +595,9 @@ function host(v){
 function player(v){
   if(!v)return h('div',{class:'c p'},h('h2','Connecting…'));
   const leave=()=>{if(confirm('Leave this game?')){send({t:'leave'});save(null);S.role=null;S.view=null;render()}};
-  const top=h('div',{class:'top'},h('b',(v.me.av||'')+' '+v.me.name),h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
+  const top=h('div',{class:'top'},h('b',(v.me.av||'')+' '+v.me.name),
+    v.game==='murder'&&h('span',{class:'murder-phone-status'},(v.status||'Alive')+' · 🛟 '+(v.tokens??0)),
+    h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
   const wrap=(...c)=>h('div',{class:'c p'},top,...c);
   const submit=d=>{if(S.sent)return;send({t:'submit',data:d});S.sent=true;S.autoSubmit=null;sfx('send');render()};
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
@@ -612,6 +658,14 @@ function player(v){
       v.teammates.length>0&&h('div',{class:'card'},h('b','Your Mafia teammate'+(v.teammates.length===1?'':'s')+': '+v.teammates.join(', '))),
       h('p','Keep this secret!'));
     case 'notice':return wrap(h('h2',v.title),h('div',{class:'card'},v.text),h('p','Keep this information private.'));
+    case 'murderTrivia':
+    case 'murderFloor':
+    case 'murderEscape':
+      return wrap(h('p',{class:'murder-meta'},v.kicker),h('h2',v.title),h('div',{class:'murder-question'},v.question),
+        h('div',{class:'murder-options'},v.choices.map((choice,i)=>h('button',{class:'murder-option',onclick:()=>submit(i)},
+          h('b',String.fromCharCode(65+i)),choice))),cd);
+    case 'murderWatch':
+      return wrap(h('h2',v.title),h('p',v.msg),h('p',{class:'murder-meta'},`Status: ${v.status} · Rescue tokens: ${v.tokens}`));
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
     case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{send({t:'vote',i});S.sent=true;sfx('vote');render()}},item(x))),h('p','Tap your favorite'));
