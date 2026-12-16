@@ -829,7 +829,21 @@ wss.on('connection', ws => {
     const room = ws.room; if (!room) return;
     room.last = Date.now();
     if (ws.isHost) {
-      if (m.t === 'pick' && G[m.game] && room.hv.screen === 'menu') pick(room, m.game);
+      if (m.t === 'leave') {
+        clearTimeout(room.timer);
+        room.host = null;
+        room.players.forEach(p => {
+          if (p.ws) {
+            send(p.ws, { t: 'left' });
+            p.ws.room = null;
+            p.ws.close();
+            p.ws = null;
+          }
+        });
+        delete rooms[room.code];
+        ws.room = null; ws.isHost = false; ws.close();
+      }
+      else if (m.t === 'pick' && G[m.game] && room.hv.screen === 'menu') pick(room, m.game);
       else if (m.t === 'menu') menu(room);
       else if (m.t === 'kick' && room.hv.screen === 'lobby') {
         const p = room.players.find(x => x.id === m.id);
