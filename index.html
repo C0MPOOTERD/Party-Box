@@ -242,7 +242,7 @@ const GAMES=[
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
  {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
- {id:'trivia',e:'🧭',n:'Trivia Party',d:'Answer story questions, collect clues, and shape a six-chapter adventure.',min:3},
+ {id:'trivia',e:'🧭',n:'Trivia Party',d:'Play mixed-category trivia, tackle mini-games, and shape a six-chapter adventure.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
 const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[]};
@@ -387,7 +387,10 @@ function cue(o,n){
   }
 }
 document.addEventListener('click',e=>{if(e.target.closest('button,.game,.pick'))sfx('tap')});
-const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+const send=o=>{
+  if(!ws||ws.readyState!==1)return false;
+  try{ws.send(JSON.stringify(o));return true}catch{return false}
+};
 const sess=()=>JSON.parse(sessionStorage.getItem('pb')||'null');
 const save=o=>o?sessionStorage.setItem('pb',JSON.stringify(o)):sessionStorage.removeItem('pb');
 
@@ -609,8 +612,16 @@ function player(v){
   const top=h('div',{class:'top'},h('b',h('span',{class:'avatar-emoji'},v.me.av||''),' ',v.me.name),
     v.game==='trivia'&&h('span',{class:'story-phone-status'},`🔎 ${v.clues??v.me.clues??0} clues · 🔥 ${v.streak??v.me.streak??0}`),
     h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
-  const wrap=(...c)=>h('div',{class:'c p'},top,...c);
-  const submit=d=>{if(S.sent)return;send({t:'submit',data:d});S.sent=true;S.autoSubmit=null;sfx('send');render()};
+  const wrap=(...c)=>h('div',{class:'c p'},top,S.err&&h('div',{class:'err'},S.err),...c);
+  const submit=d=>{
+    if(S.sent)return;
+    if(!send({t:'submit',data:d})){
+      S.err='Connection unavailable. Your answer was not sent—please try again when reconnected.';
+      render();
+      return;
+    }
+    S.sent=true;S.autoSubmit=null;sfx('send');render()
+  };
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
   if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),h('p','Waiting on the others…'));
   switch(v.kind){
@@ -674,7 +685,6 @@ function player(v){
       return wrap(h('p',{class:'story-meta'},v.kicker),
         h('div',{class:'story-scene'},v.scene),
         h('h2',v.title),h('div',{class:'story-question'},v.question),
-        S.err&&h('div',{class:'err'},S.err),
         h('p','Tap one answer below to lock it in.'),
         h('div',{class:'story-options'},v.choices.map((choice,i)=>h('button',{type:'button',class:'story-option',onclick:()=>submit(i)},
           h('b',String.fromCharCode(65+i)),choice))),cd);

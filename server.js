@@ -73,6 +73,7 @@ function setPhase(room, o) {
 function mark(room, p) {
   room.done.add(p.id); push(room, false);
   if ([...room.need].every(id => room.done.has(id))) fire(room);
+  else pushP(room, p);
 }
 function removePlayer(room, p) {
   const i = room.players.indexOf(p);
@@ -271,62 +272,120 @@ const WITSQ = [
   { q: "How many provinces and territories does Canada have in total?", answer: 13 },
   { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
 ];
-const STORY_CHAPTERS = [
+const TRIVIA_QUESTIONS = [
+  { category: 'Games & Cartoons', question: 'What is the name of Mario’s brother?', choices: ['Luigi', 'Wario', 'Toad', 'Yoshi'], answer: 'Luigi' },
+  { category: 'Games & Cartoons', question: 'Which Minecraft creature sneaks up and explodes?', choices: ['Creeper', 'Slime', 'Enderman', 'Villager'], answer: 'Creeper' },
+  { category: 'Games & Cartoons', question: 'What color is Sonic the Hedgehog?', choices: ['Blue', 'Green', 'Purple', 'Orange'], answer: 'Blue' },
+  { category: 'Games & Cartoons', question: 'In Mario Kart, which yellow item can make a racer spin?', choices: ['Banana peel', 'Starfish', 'Lemon slice', 'Rubber duck'], answer: 'Banana peel' },
+  { category: 'Games & Cartoons', question: 'What shape best describes Pac-Man?', choices: ['A yellow circle with a wedge missing', 'A green square', 'A red triangle', 'A blue star'], answer: 'A yellow circle with a wedge missing' },
+  { category: 'Games & Cartoons', question: 'How many sides does a standard 20-sided gaming die have?', choices: ['12', '16', '20', '24'], answer: '20' },
+  { category: 'Food & Drink', question: 'What fruit is the main ingredient in guacamole?', choices: ['Avocado', 'Mango', 'Kiwi', 'Pear'], answer: 'Avocado' },
+  { category: 'Food & Drink', question: 'The chewy pearls in classic bubble tea are usually made from…', choices: ['Tapioca', 'Popcorn', 'Oats', 'Coconut'], answer: 'Tapioca' },
+  { category: 'Food & Drink', question: '“Gelato” is the Italian word for what?', choices: ['Ice cream', 'Pancake', 'Cheese', 'Bread'], answer: 'Ice cream' },
+  { category: 'Food & Drink', question: 'Which spice often gives curry its golden-yellow color?', choices: ['Turmeric', 'Peppercorn', 'Mint', 'Cinnamon'], answer: 'Turmeric' },
+  { category: 'Food & Drink', question: 'What nut is the main ingredient in marzipan?', choices: ['Almond', 'Peanut', 'Pistachio', 'Cashew'], answer: 'Almond' },
+  { category: 'Food & Drink', question: 'Raisins are dried versions of which fruit?', choices: ['Grapes', 'Cherries', 'Plums', 'Blueberries'], answer: 'Grapes' },
+  { category: 'Animal Antics', question: 'Which animal is famous for leaving cube-shaped droppings?', choices: ['Wombat', 'Panda', 'Beaver', 'Meerkat'], answer: 'Wombat' },
+  { category: 'Animal Antics', question: 'Which sea creature has three hearts?', choices: ['Octopus', 'Sea turtle', 'Dolphin', 'Starfish'], answer: 'Octopus' },
+  { category: 'Animal Antics', question: 'Which bird can fly backward?', choices: ['Hummingbird', 'Penguin', 'Ostrich', 'Puffin'], answer: 'Hummingbird' },
+  { category: 'Animal Antics', question: 'A flamboyance is a group of which birds?', choices: ['Flamingos', 'Penguins', 'Swans', 'Peacocks'], answer: 'Flamingos' },
+  { category: 'Animal Antics', question: 'What is a baby goat called?', choices: ['Kid', 'Cub', 'Pup', 'Calf'], answer: 'Kid' },
+  { category: 'Animal Antics', question: 'Which animal is nicknamed the “unicorn of the sea”?', choices: ['Narwhal', 'Manatee', 'Manta ray', 'Sea otter'], answer: 'Narwhal' },
+  { category: 'Places', question: 'Which country is famously shaped like a boot?', choices: ['Italy', 'Portugal', 'Greece', 'Norway'], answer: 'Italy' },
+  { category: 'Places', question: 'Which city is home to the Sydney Opera House?', choices: ['Sydney', 'Melbourne', 'Auckland', 'Perth'], answer: 'Sydney' },
+  { category: 'Places', question: 'What is the capital of Australia?', choices: ['Canberra', 'Sydney', 'Melbourne', 'Brisbane'], answer: 'Canberra' },
+  { category: 'Places', question: 'The ancient city of Petra is in which country?', choices: ['Jordan', 'Egypt', 'Greece', 'Lebanon'], answer: 'Jordan' },
+  { category: 'Places', question: 'Which city is famous for canals and gondolas?', choices: ['Venice', 'Prague', 'Lisbon', 'Dublin'], answer: 'Venice' },
+  { category: 'Places', question: 'What is the name of Japan’s currency?', choices: ['Yen', 'Won', 'Peso', 'Rupee'], answer: 'Yen' },
+  { category: 'Movies & TV', question: 'What is the cowboy toy’s name in Toy Story?', choices: ['Woody', 'Buzz', 'Rex', 'Slinky'], answer: 'Woody' },
+  { category: 'Movies & TV', question: 'What is the name of the snowman in Frozen?', choices: ['Olaf', 'Sven', 'Kristoff', 'Hans'], answer: 'Olaf' },
+  { category: 'Movies & TV', question: 'Which superhero is also known as the Dark Knight?', choices: ['Batman', 'Spider-Man', 'Superman', 'Aquaman'], answer: 'Batman' },
+  { category: 'Movies & TV', question: 'Where does SpongeBob SquarePants live?', choices: ['In a pineapple under the sea', 'In a treehouse', 'On a pirate ship', 'In a city tower'], answer: 'In a pineapple under the sea' },
+  { category: 'Movies & TV', question: 'What color is Kermit the Frog?', choices: ['Green', 'Blue', 'Yellow', 'Red'], answer: 'Green' },
+  { category: 'Movies & TV', question: 'What is the name of the wizarding school in Harry Potter?', choices: ['Hogwarts', 'Narnia', 'Nevermore', 'Camelot'], answer: 'Hogwarts' },
+  { category: 'Music & Sports', question: 'Which sport uses a shuttlecock?', choices: ['Badminton', 'Tennis', 'Squash', 'Volleyball'], answer: 'Badminton' },
+  { category: 'Music & Sports', question: 'In bowling, what do you call knocking down all ten pins on your first roll?', choices: ['A strike', 'A spare', 'A split', 'A gutter ball'], answer: 'A strike' },
+  { category: 'Music & Sports', question: 'Which instrument usually has black and white keys and foot pedals?', choices: ['Piano', 'Trumpet', 'Drum kit', 'Flute'], answer: 'Piano' },
+  { category: 'Music & Sports', question: 'Which brass instrument is played with a sliding tube?', choices: ['Trombone', 'Trumpet', 'Tuba', 'French horn'], answer: 'Trombone' },
+  { category: 'Music & Sports', question: 'In tennis, what does a score of “love” mean?', choices: ['Zero', 'A tie', 'A winning serve', 'Match point'], answer: 'Zero' },
+  { category: 'Music & Sports', question: 'Which sport is played with a puck?', choices: ['Ice hockey', 'Basketball', 'Cricket', 'Rugby'], answer: 'Ice hockey' },
+  { category: 'Everyday Mysteries', question: 'Despite their nickname, what color are most aircraft “black boxes”?', choices: ['Bright orange', 'Matte black', 'Silver', 'Navy blue'], answer: 'Bright orange' },
+  { category: 'Everyday Mysteries', question: 'In a text message, what does “BRB” usually mean?', choices: ['Be right back', 'Bring red balloons', 'Best regards, buddy', 'Break rules boldly'], answer: 'Be right back' },
+  { category: 'Everyday Mysteries', question: 'What household item gets wetter as it dries something else?', choices: ['A towel', 'A hairbrush', 'A lamp', 'A pillow'], answer: 'A towel' },
+  { category: 'Everyday Mysteries', question: 'What do you call a word that reads the same forward and backward?', choices: ['Palindrome', 'Nickname', 'Rhyme', 'Tongue twister'], answer: 'Palindrome' },
+  { category: 'Everyday Mysteries', question: 'The tiny extra pocket on old jeans was originally made to hold what?', choices: ['A pocket watch', 'A sandwich', 'A marble', 'A compass'], answer: 'A pocket watch' },
+  { category: 'Everyday Mysteries', question: 'What is a group of lions called?', choices: ['A pride', 'A parade', 'A committee', 'A band'], answer: 'A pride' },
+  { category: 'Wild Facts', question: 'Which animal has fingerprints that look surprisingly similar to human ones?', choices: ['Koala', 'Giraffe', 'Penguin', 'Crocodile'], answer: 'Koala' },
+  { category: 'Wild Facts', question: 'Which of these mammals lays eggs?', choices: ['Platypus', 'Otter', 'Koala', 'Sloth'], answer: 'Platypus' },
+  { category: 'Wild Facts', question: 'What color is a polar bear’s skin beneath its fur?', choices: ['Black', 'Pink', 'White', 'Blue'], answer: 'Black' },
+  { category: 'Wild Facts', question: 'Which animal is sometimes nicknamed the “sea cow”?', choices: ['Manatee', 'Sea lion', 'Walrus', 'Orca'], answer: 'Manatee' },
+  { category: 'Wild Facts', question: 'What is the largest animal on Earth?', choices: ['Blue whale', 'African elephant', 'Giraffe', 'Whale shark'], answer: 'Blue whale' },
+  { category: 'Wild Facts', question: 'What is a baby puffin sometimes called?', choices: ['Puffling', 'Chicklet', 'Pufflet', 'Flapper'], answer: 'Puffling' }
+];
+const STORY_SCENES = [
   {
     title: 'The Lantern Station',
-    scene: 'A tiny train stops at a station that is missing from every map. A brass needle trembles beside a hand-drawn route.',
-    question: 'At 45° north latitude, about how high above the horizon does Polaris appear?',
-    choices: ['30°', '45°', '60°', '90°'],
-    answer: '45°',
+    scene: 'A tiny train stops at a station that is missing from every map. A hand-drawn route glows faintly on the waiting-room wall.',
     success: 'The needle steadies, and a silver trail appears on the map.',
     detour: 'The map stays blank, but the station keeper remembers an old trail through the woods.'
   },
   {
     title: 'The Shifting Bridge',
-    scene: 'The trail ends at a bridge whose stones shift whenever someone tells the truth about the path they took.',
-    question: 'A right-triangle support has legs 5 m and 12 m. How long is its hypotenuse?',
-    choices: ['11 m', '12 m', '13 m', '17 m'],
-    answer: '13 m',
+    scene: 'The trail ends at a bridge whose stones rearrange themselves whenever the travelers look away.',
     success: 'Three bright stones lock into place, making a safe crossing.',
     detour: 'The bridge rearranges itself into a gentle zigzag and carries everyone across.'
   },
   {
     title: 'The River of Pages',
-    scene: 'On the far bank, a paper boat waits. A folded cloth catches the breeze and guides it toward a floating library.',
-    question: 'An angled sail generates forward force mainly by creating which aerodynamic force?',
-    choices: ['Lift', 'Buoyancy', 'Magnetism', 'Centrifugal force'],
-    answer: 'Lift',
+    scene: 'On the far bank, a paper boat waits beside a floating library. The river carries pages downstream like little sails.',
     success: 'The sail fills, and the boat glides straight to the library doors.',
     detour: 'The boat drifts downstream, where a friendly ferryperson points out the library.'
   },
   {
     title: 'The Floating Library',
-    scene: 'Books orbit a glass observatory. One open page describes a lens for seeing distant stars.',
-    question: 'A telescope forms its image with a concave primary mirror. Which design is it?',
-    choices: ['Refracting', 'Reflecting', 'Radio', 'Solar'],
-    answer: 'Reflecting',
+    scene: 'Books orbit a glass observatory, and a tiny brass bell rings each time someone discovers a hidden shelf.',
     success: 'Through the telescope, the group spots a constellation shaped like a key.',
     detour: 'A librarian finds the same key sketched in the margin of an old atlas.'
   },
   {
     title: 'The Cloud Garden',
-    scene: 'The constellation leads to a garden above the clouds, where cool air turns invisible water vapor into tiny droplets.',
-    question: 'Air cools to its dew point and water vapor forms droplets on the flowers. Which process is this?',
-    choices: ['Condensation', 'Sublimation', 'Transpiration', 'Infiltration'],
-    answer: 'Condensation',
+    scene: 'A winding staircase leads to a garden above the clouds, full of oversized flowers and sleepy blue birds.',
     success: 'The droplets gather into a path of stepping-stone clouds.',
     detour: 'A cloud gardener lends the group a kite and guides them around the mist.'
   },
   {
     title: 'The Homeward Lighthouse',
-    scene: 'At the edge of the sky, a lighthouse rotates once every 24 seconds, and its beam passes three evenly spaced glass lenses.',
-    question: 'The lighthouse rotates once every 24 seconds and flashes at three equally spaced points. How many seconds pass between flashes?',
-    choices: ['6 seconds', '8 seconds', '12 seconds', '24 seconds'],
-    answer: '8 seconds',
+    scene: 'At the edge of the sky, a lighthouse shines across the clouds. Its keeper waves from a balcony above the clouds.',
     success: 'The lighthouse answers. A bridge of light opens all the way home.',
     detour: 'A keeper welcomes the travelers in and shows them a quiet path back home.'
   }
 ];
+const TRIVIA_MINIGAMES = {
+  solo: [
+    { title: 'Slice Count', question: 'A pizza has 8 slices. Three friends each eat 2. How many slices are left?', choices: ['1', '2', '3', '4'], answer: '2' },
+    { title: 'Word Jumble', question: 'Unscramble C-A-T into the small pet that purrs.', choices: ['ACT', 'CAT', 'TAC', 'CAR'], answer: 'CAT' },
+    { title: 'Pun Drop', question: 'What do you call a bear with no teeth?', choices: ['A gummy bear', 'A teddy bear', 'A bare bear', 'A grizzly snack'], answer: 'A gummy bear' },
+    { title: 'Riddle Sprint', question: 'I have a face and two hands, but no arms or legs. What am I?', choices: ['A clock', 'A glove', 'A statue', 'A robot'], answer: 'A clock' },
+    { title: 'Snack Stack', question: 'You have 4 cookies, eat 1, then get 2 more. How many cookies now?', choices: ['4', '5', '6', '7'], answer: '5' },
+    { title: 'Odd Snack Out', question: 'Which one definitely does not belong in a snack bowl?', choices: ['Pretzel', 'Popcorn', 'Cookie', 'Telescope'], answer: 'Telescope' }
+  ],
+  small: [
+    { title: 'Banana Peel Dash', question: 'In Mario Kart, which classic item can make a racer spin?', choices: ['Banana peel', 'A waffle', 'A rubber duck', 'A traffic cone'], answer: 'Banana peel' },
+    { title: 'Cipher Gate', question: 'Move each letter in DBU back one place in the alphabet. What word appears?', choices: ['CAT', 'DOG', 'MAP', 'SUN'], answer: 'CAT' },
+    { title: 'Rebus Relay', question: 'Imagine the word STAND printed directly above the letter I. Which phrase does it suggest?', choices: ['I understand', 'I take a stand', 'Stand in line', 'I overstand'], answer: 'I understand' },
+    { title: 'Riddle Relay', question: 'What has four wheels and flies?', choices: ['A garbage truck', 'A flying car', 'A giant fly', 'A delivery drone'], answer: 'A garbage truck' },
+    { title: 'Sound-Alike Showdown', question: 'What do you call cheese that does not belong to you?', choices: ['Nacho cheese', 'Borrowed cheddar', 'Moo-la', 'The big cheese'], answer: 'Nacho cheese' },
+    { title: 'Caption Clue', question: 'Why did the scarecrow get a prize? Because he was…', choices: ['Outstanding in his field', 'A-maize-ing at math', 'Stuffed with talent', 'A real straw-berry'], answer: 'Outstanding in his field' }
+  ],
+  large: [
+    { title: 'Mystery Box', question: 'What has a neck but no head, and can hold a drink?', choices: ['A bottle', 'A scarf', 'A giraffe', 'A mug'], answer: 'A bottle' },
+    { title: 'Animal Antics', question: 'Which animal is famous for cube-shaped droppings?', choices: ['Wombat', 'Panda', 'Beaver', 'Meerkat'], answer: 'Wombat' },
+    { title: 'Popcorn Count', question: 'Four tubs each hold 3 scoops of popcorn. How many scoops altogether?', choices: ['7', '10', '12', '14'], answer: '12' },
+    { title: 'Game Show Grab', question: 'In regular chess, which piece can hop over the others?', choices: ['Knight', 'Rook', 'Bishop', 'Queen'], answer: 'Knight' },
+    { title: 'Sound FX', question: 'Which bird is famous for a loud honking call?', choices: ['Goose', 'Robin', 'Owl', 'Hummingbird'], answer: 'Goose' },
+    { title: 'Pun Parade', question: 'What do you call a fake noodle?', choices: ['An impasta', 'A pretend-ini', 'A sham-roni', 'A macar-fraud'], answer: 'An impasta' }
+  ]
+};
 // ---------- games ----------
 const G = {};
 
@@ -702,16 +761,25 @@ G.wits = {
   }
 };
 
-// Trivia Party: a six-chapter story that advances with the group's answers.
+// Trivia Party: a six-chapter adventure with a fresh mix of trivia and mini-games.
 G.trivia = {
   min: 3,
   start(room) {
     room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; });
     room.triviaStory = {
-      round: 0, roundLimit: STORY_CHAPTERS.length, chapters: [...STORY_CHAPTERS],
-      clearChapters: 0, lastOutcome: '', answers: {}
+      round: 0, roundLimit: STORY_SCENES.length,
+      scenes: [...STORY_SCENES],
+      questions: this.questionSet(room, STORY_SCENES.length),
+      clearChapters: 0, lastOutcome: '', answers: {},
+      usedMinigames: { solo: [], small: [], large: [] }
     };
     this.nextChapter(room);
+  },
+  questionSet(room, count) {
+    const categories = shuffle([...new Set(TRIVIA_QUESTIONS.map(q => q.category))]).slice(0, count);
+    return shuffle(categories.map(category =>
+      take(room, 'triviaQuestions:' + category, TRIVIA_QUESTIONS.filter(q => q.category === category), 1)[0]
+    ));
   },
   roster(room, results = {}) {
     return room.players.map(p => ({
@@ -723,7 +791,7 @@ G.trivia = {
   nextChapter(room) {
     const story = room.triviaStory;
     if (story.round >= story.roundLimit) return this.finish(room);
-    const chapter = story.chapters[story.round];
+    const chapter = { ...story.scenes[story.round], ...story.questions[story.round] };
     const choices = shuffle(chapter.choices);
     story.round++;
     story.phase = 'question';
@@ -735,12 +803,12 @@ G.trivia = {
     setPhase(room, {
       accept: 'submit', secs: 35,
       hv: {
-        screen: 'story-question', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        screen: 'story-question', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
         title: chapter.title, scene, question: chapter.question, choices,
         playersRequired: room.players.length
       },
       pv: p => ({
-        kind: 'storyQuestion', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        kind: 'storyQuestion', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
         title: chapter.title, scene, question: chapter.question, choices,
         clues: p.storyClues, streak: p.storyStreak
       }),
@@ -773,7 +841,7 @@ G.trivia = {
     setPhase(room, {
       secs: 5,
       hv: {
-        screen: 'story-reveal', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit,
+        screen: 'story-reveal', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + story.current.category,
         title: clearRoute ? 'The path opens' : 'The story takes a detour',
         scene: story.current.scene,
         question: story.current.question, choices: story.choices, correct: story.correct,
@@ -794,37 +862,30 @@ G.trivia = {
   startChallenge(room) {
     const story = room.triviaStory;
     const count = story.challengeIds.length;
-    let title, question, choices, answer;
-    if (count === 1) {
-      title = 'Number Lock';
-      question = 'The lock reads 18 + 7 × 4. Multiply first: what number opens it?';
-      choices = ['46', '100', '52', '28'];
-      answer = '46';
-    } else if (count <= 3) {
-      title = 'Cartographer’s Route';
-      question = 'Start at (2, 4). Walk east 5, south 3, then west 2. Where do you finish?';
-      choices = ['(5, 1)', '(9, 1)', '(5, 7)', '(1, 1)'];
-      answer = '(5, 1)';
-    } else {
-      title = 'Cipher Gate';
-      question = 'Each letter was shifted 5 places forward. Decode “YMJ” by shifting each letter back 5.';
-      choices = ['THE', 'MAP', 'SUN', 'KEY'];
-      answer = 'THE';
+    const tier = count === 1 ? 'solo' : count <= 3 ? 'small' : 'large';
+    const used = story.usedMinigames[tier];
+    let available = TRIVIA_MINIGAMES[tier].filter(game => !used.includes(game.title));
+    if (!available.length) {
+      used.length = 0;
+      available = TRIVIA_MINIGAMES[tier];
     }
+    const game = rnd(available);
+    used.push(game.title);
+    const choices = shuffle(game.choices);
     story.phase = 'challenge';
-    story.challenge = { title, question, choices, correct: choices.indexOf(answer) };
+    story.challenge = { ...game, choices, correct: choices.indexOf(game.answer) };
     story.challengeAnswers = {};
     const challengeIds = new Set(story.challengeIds);
     setPhase(room, {
       accept: 'submit', secs: 30, need: challengeIds,
       hv: {
-        screen: 'story-challenge', kicker: 'Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
-        title, scene: story.lastOutcome, question, choices, playersRequired: count
+        screen: 'story-challenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
+        title: game.title, scene: story.lastOutcome, question: game.question, choices, playersRequired: count
       },
       pv: p => challengeIds.has(p.id)
         ? {
-          kind: 'storyChallenge', kicker: 'Mini-game · ' + title, title,
-          scene: story.lastOutcome, question, choices,
+          kind: 'storyChallenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
+          scene: story.lastOutcome, question: game.question, choices,
           clues: p.storyClues, streak: p.storyStreak
         }
         : {
@@ -855,7 +916,7 @@ G.trivia = {
     setPhase(room, {
       secs: 4,
       hv: {
-        screen: 'story-challenge-reveal', kicker: 'Mini-game · ' + story.challenge.title,
+        screen: 'story-challenge-reveal', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + story.challenge.title,
         title: solved ? 'A clue is uncovered' : 'The adventure continues',
         scene: story.lastOutcome, question: story.challenge.question,
         choices: story.challenge.choices, correct: story.challenge.correct,
