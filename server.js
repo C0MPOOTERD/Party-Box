@@ -40,7 +40,7 @@ function push(room, all = true) {
   const pub = room.players.map(p => ({
     id: p.id, name: p.name, score: p.score, on: !!p.ws, av: p.av,
     done: room.need.has(p.id) && room.done.has(p.id),
-    ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0 } : {})
+    ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0, money: p.triviaMoney || 0, atRisk: !!p.triviaAtRisk, alive: p.triviaAlive !== false } : {})
   }));
   send(room.host, { t: 'view', role: 'host', code: room.code, game: room.game, deadline: room.deadline, players: pub, ...room.hv });
   if (all) room.players.forEach(p => pushP(room, p));
@@ -50,7 +50,7 @@ function pushP(room, p) {
     t: 'view', role: 'player', code: room.code, game: room.game,
     me: {
       id: p.id, name: p.name, score: p.score, av: p.av,
-      ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0 } : {})
+      ...(room.game === 'trivia' ? { clues: p.storyClues || 0, streak: p.storyStreak || 0, money: p.triviaMoney || 0, atRisk: !!p.triviaAtRisk, alive: p.triviaAlive !== false } : {})
     },
     deadline: room.deadline, submitted: room.done.has(p.id), ...room.pv(p)
   });
@@ -360,32 +360,152 @@ const STORY_SCENES = [
     detour: 'A keeper welcomes the travelers in and shows them a quiet path back home.'
   }
 ];
-const TRIVIA_MINIGAMES = {
-  solo: [
-    { title: 'Slice Count', question: 'A pizza has 8 slices. Three friends each eat 2. How many slices are left?', choices: ['1', '2', '3', '4'], answer: '2' },
-    { title: 'Word Jumble', question: 'Unscramble C-A-T into the small pet that purrs.', choices: ['ACT', 'CAT', 'TAC', 'CAR'], answer: 'CAT' },
-    { title: 'Pun Drop', question: 'What do you call a bear with no teeth?', choices: ['A gummy bear', 'A teddy bear', 'A bare bear', 'A grizzly snack'], answer: 'A gummy bear' },
-    { title: 'Riddle Sprint', question: 'I have a face and two hands, but no arms or legs. What am I?', choices: ['A clock', 'A glove', 'A statue', 'A robot'], answer: 'A clock' },
-    { title: 'Snack Stack', question: 'You have 4 cookies, eat 1, then get 2 more. How many cookies now?', choices: ['4', '5', '6', '7'], answer: '5' },
-    { title: 'Odd Snack Out', question: 'Which one definitely does not belong in a snack bowl?', choices: ['Pretzel', 'Popcorn', 'Cookie', 'Telescope'], answer: 'Telescope' }
-  ],
-  small: [
-    { title: 'Banana Peel Dash', question: 'In Mario Kart, which classic item can make a racer spin?', choices: ['Banana peel', 'A waffle', 'A rubber duck', 'A traffic cone'], answer: 'Banana peel' },
-    { title: 'Cipher Gate', question: 'Move each letter in DBU back one place in the alphabet. What word appears?', choices: ['CAT', 'DOG', 'MAP', 'SUN'], answer: 'CAT' },
-    { title: 'Rebus Relay', question: 'Imagine the word STAND printed directly above the letter I. Which phrase does it suggest?', choices: ['I understand', 'I take a stand', 'Stand in line', 'I overstand'], answer: 'I understand' },
-    { title: 'Riddle Relay', question: 'What has four wheels and flies?', choices: ['A garbage truck', 'A flying car', 'A giant fly', 'A delivery drone'], answer: 'A garbage truck' },
-    { title: 'Sound-Alike Showdown', question: 'What do you call cheese that does not belong to you?', choices: ['Nacho cheese', 'Borrowed cheddar', 'Moo-la', 'The big cheese'], answer: 'Nacho cheese' },
-    { title: 'Caption Clue', question: 'Why did the scarecrow get a prize? Because he was…', choices: ['Outstanding in his field', 'A-maize-ing at math', 'Stuffed with talent', 'A real straw-berry'], answer: 'Outstanding in his field' }
-  ],
-  large: [
-    { title: 'Mystery Box', question: 'What has a neck but no head, and can hold a drink?', choices: ['A bottle', 'A scarf', 'A giraffe', 'A mug'], answer: 'A bottle' },
-    { title: 'Animal Antics', question: 'Which animal is famous for cube-shaped droppings?', choices: ['Wombat', 'Panda', 'Beaver', 'Meerkat'], answer: 'Wombat' },
-    { title: 'Popcorn Count', question: 'Four tubs each hold 3 scoops of popcorn. How many scoops altogether?', choices: ['7', '10', '12', '14'], answer: '12' },
-    { title: 'Game Show Grab', question: 'In regular chess, which piece can hop over the others?', choices: ['Knight', 'Rook', 'Bishop', 'Queen'], answer: 'Knight' },
-    { title: 'Sound FX', question: 'Which bird is famous for a loud honking call?', choices: ['Goose', 'Robin', 'Owl', 'Hummingbird'], answer: 'Goose' },
-    { title: 'Pun Parade', question: 'What do you call a fake noodle?', choices: ['An impasta', 'A pretend-ini', 'A sham-roni', 'A macar-fraud'], answer: 'An impasta' }
-  ]
+const TRIVIA_MINIGAME_LIBRARY = [
+  ['Arena', 'At-risk players choose attack, defend, or grab cash.'],
+  ['Chalices', 'Safe players poison cups; at-risk players choose a cup.'],
+  ['Counting', 'Guess the final falling-eyeball count.'],
+  ['Decisions Decisions', 'Secretly take or abstain from the central cash pile.'],
+  ['Dice', 'Safe players set the threshold; at-risk players roll.'],
+  ['Dictation', 'Race to type matching words from the host passage.'],
+  ['Donations', 'Secretly donate cash to another at-risk player.'],
+  ['Drawn & Quartered', 'Draw the prompt and vote for the worst drawing.'],
+  ['Dumb Waiters', 'Choose a side; the heavier split side crashes.'],
+  ['Fingers', 'Sever a finger to disable one numbered answer.'],
+  ['Gifts', 'Open mystery boxes and receive their effects.'],
+  ['Greed', 'Secretly choose an amount; high and low extremes die.'],
+  ['High Rollers', 'Roll dice and avoid the highest total.'],
+  ['Lock & Key', 'Find the one working key in the shared pool.'],
+  ['Loser Wheel', 'Spin the five-death, one-life wheel.'],
+  ['Math', 'Solve rapid arithmetic; wrong answers stun.'],
+  ['Memory', 'Recreate the briefly shown tile pattern.'],
+  ['Mind Meld', 'Avoid matching another player\'s category answer.'],
+  ['Mirror', 'Safe players provide decoys; at-risk players identify Mildred\'s word.'],
+  ['Password', 'Guess a secret word with Wordle-style feedback.'],
+  ['Patterns', 'Memorize and recall card colors or icons.'],
+  ['Pegs', 'Safe players hide skulls; at-risk players drop chips.'],
+  ['Pits', 'Secretly choose fewer sleeping bags than at-risk players.'],
+  ['Pouring', 'Pour to 100% without overflowing or scoring below a safe player.'],
+  ['Quiplash', 'Write funny answers and vote head-to-head.'],
+  ['Roasted', 'Cook to the target shade before it vanishes.'],
+  ['Rules', 'Solve logic puzzles using the displayed conditional rules.'],
+  ['Skewers', 'Safe players place traps; at-risk players hide.'],
+  ['Skull Dice', 'Build a score to 21 without busting.'],
+  ['Words', 'Spell the longest word from a random letter pool.'],
+  ['Worst Answer', 'Write answers; the room votes for the worst one.']
+].map(([title, mechanic]) => ({
+  title,
+  mechanic,
+  question: mechanic + ' In this compatible round, choose the marked safe option.',
+  choices: ['Safe option', 'Risky option', 'Hold cash', 'Skip'],
+  answer: 'Safe option'
+}));
+
+const TRIVIA_SAFE_GAMES = new Set(['Chalices', 'Dice', 'Pegs', 'Skewers', 'Mirror', 'Password']);
+const TRIVIA_RULES = {
+  Arena: { prompt: 'Attack, defend, or grab cash.', actions: ['Attack', 'Defend', 'Grab cash'] },
+  Chalices: { prompt: 'Safe players poison chalices; at-risk players choose a cup.' },
+  Counting: { prompt: 'Guess the final eyeball count.' },
+  'Decisions Decisions': { prompt: 'Take $2,000 or abstain?' },
+  Dice: { prompt: 'Roll three dice and beat the safe player’s threshold.' },
+  Dictation: { prompt: 'Type the matching passage word.' },
+  Donations: { prompt: 'Give up to $500 secretly.' },
+  'Drawn & Quartered': { prompt: 'Draw and submit the prompt.' },
+  'Dumb Waiters': { prompt: 'Choose the left or right side.' },
+  Fingers: { prompt: 'Sever one numbered finger.' },
+  Gifts: { prompt: 'Open one mystery box.' },
+  Greed: { prompt: 'Secretly choose a dollar amount from $0–$1,000.' },
+  'High Rollers': { prompt: 'Roll all three dice.' },
+  'Lock & Key': { prompt: 'Choose a key from the shared pool.' },
+  'Loser Wheel': { prompt: 'Spin the wheel.' },
+  Math: { prompt: 'Solve the arithmetic problem.' },
+  Memory: { prompt: 'Recreate the tile pattern.' },
+  'Mind Meld': { prompt: 'Name one answer for the category.' },
+  Mirror: { prompt: 'Identify Mildred’s secret word.' },
+  Password: { prompt: 'Type a guess for the at-risk player’s secret word.' },
+  Patterns: { prompt: 'Recall the shown sequence.' },
+  Pegs: { prompt: 'Drop a chip into the Plinko board.' },
+  Pits: { prompt: 'Choose a sleeping bag.' },
+  Pouring: { prompt: 'Pour blood to 95–100%.' },
+  Quiplash: { prompt: 'Write a funny response.' },
+  Roasted: { prompt: 'Set your marshmallow cooking shade.' },
+  Rules: { prompt: 'Follow the conditional logic rule.' },
+  Skewers: { prompt: 'Hide on a tile.' },
+  'Skull Dice': { prompt: 'Roll or bank your score.' },
+  Words: { prompt: 'Spell the longest word you can.' },
+  'Worst Answer': { prompt: 'Write the worst answer.' }
 };
+
+const TRIVIA_MINIGAMES = {
+  solo: TRIVIA_MINIGAME_LIBRARY.slice(0, 11),
+  small: TRIVIA_MINIGAME_LIBRARY.slice(11, 22),
+  large: TRIVIA_MINIGAME_LIBRARY.slice(22)
+};
+
+function triviaChallengeSucceeded(game, answer, safeAnswers, room) {
+  if (answer == null) return false;
+  const text = typeof answer === 'object' ? answer.text : answer;
+  const action = typeof answer === 'object' ? answer.action : answer;
+  const value = typeof answer === 'object' && answer.value != null ? Number(answer.value) : NaN;
+  const safeValues = Object.values(safeAnswers || {});
+  switch (game.title) {
+    case 'Arena': return action === 'Defend';
+    case 'Chalices': {
+      const poison = safeValues.map(x => typeof x === 'object' ? x.action : x)[0];
+      return Number(action) !== Number(poison);
+    }
+    case 'Counting': return Number.isFinite(value) && Math.abs(value - game.number) <= 8;
+    case 'Decisions Decisions': return action === 'Abstain';
+    case 'Dice': return Number.isFinite(value) && value >= game.threshold;
+    case 'Dictation': return typeof text === 'string' && text.toLowerCase().trim().split(/\s+/).length >= 8;
+    case 'Donations': return typeof answer === 'object' && value <= 500;
+    case 'Drawn & Quartered': return typeof text === 'string' && text.trim().length >= 3;
+    case 'Dumb Waiters': return action === game.target;
+    case 'Fingers': return Number(action) >= 1 && Number(action) <= 4;
+    case 'Gifts': return action !== 'Cursed heirloom';
+    case 'Greed': {
+      const amounts = room.players.map(p => {
+        const a = storyChallengeAnswer(room.triviaStory.challengeAnswers[p.id]);
+        return Number.isFinite(a) ? a : 500;
+      }).filter(Number.isFinite);
+      if (!amounts.length) return true;
+      const mine = storyChallengeAnswer(answer);
+      return amounts.filter(a => a === Math.max(...amounts) || a === Math.min(...amounts)).indexOf(mine) === -1;
+    }
+    case 'High Rollers': return Number.isFinite(value) && value < 16;
+    case 'Lock & Key': return Number(action) === game.key;
+    case 'Loser Wheel': return action === 'Life';
+    case 'Math': return Number(action) === 42;
+    case 'Memory': return Array.isArray(answer) && answer.join(',') === game.sequence.join(',');
+    case 'Mind Meld': {
+      const answers = Object.values(room.triviaStory.challengeAnswers).map(storyChallengeAnswer);
+      return typeof text === 'string' && text.trim() && answers.filter(v => v.toLowerCase() === text.toLowerCase()).length === 1;
+    }
+    case 'Mirror': return String(text).toUpperCase() === game.secretWord;
+    case 'Password': return typeof text === 'string' && text.trim().length >= 4;
+    case 'Patterns': return Array.isArray(answer) && answer.join(',') === game.sequence.join(',');
+    case 'Pegs': return !game.skullSlots.includes(Number(action));
+    case 'Pits': return Number(action) >= 1;
+    case 'Pouring': return value >= 95 && value <= 100;
+    case 'Quiplash': return typeof text === 'string' && text.trim().length >= 8;
+    case 'Roasted': return value >= 45 && value <= 55;
+    case 'Rules': return action === 'If even, choose blue';
+    case 'Skewers': return !game.traps.includes(Number(action));
+    case 'Skull Dice': return typeof answer === 'object' && value <= 21;
+    case 'Words': return typeof text === 'string' && /^[a-z]{4,}$/i.test(text.trim());
+    case 'Worst Answer': return typeof text === 'string' && text.trim().length >= 3;
+  }
+  return answer === game.correct;
+}
+
+function storyChallengeAnswer(answer) {
+  if (typeof answer === 'object' && answer !== null) {
+    if (answer.value != null) return Number(answer.value);
+    if (typeof answer.action === 'string' && /^\d+$/.test(answer.action)) return Number(answer.action);
+    if (typeof answer.text === 'string') return answer.text;
+  }
+  return typeof answer === 'string' ? answer : answer;
+}
+
 // ---------- games ----------
 const G = {};
 
@@ -765,7 +885,7 @@ G.wits = {
 G.trivia = {
   min: 3,
   start(room) {
-    room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; });
+    room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; p.triviaMoney = 1000; p.triviaAtRisk = false; p.triviaAlive = true; });
     room.triviaStory = {
       round: 0, roundLimit: STORY_SCENES.length,
       scenes: [...STORY_SCENES],
@@ -785,6 +905,7 @@ G.trivia = {
     return room.players.map(p => ({
       id: p.id, name: p.name, av: p.av, score: p.score,
       clues: p.storyClues || 0, streak: p.storyStreak || 0,
+      money: p.triviaMoney || 0, atRisk: !!p.triviaAtRisk, alive: p.triviaAlive !== false,
       done: room.need.has(p.id) && room.done.has(p.id), result: results[p.id] || ''
     }));
   },
@@ -820,22 +941,30 @@ G.trivia = {
     const results = {};
     let correctCount = 0;
     room.players.forEach(p => {
+      if (p.triviaAlive === false) {
+        results[p.id] = 'Eliminated';
+        return;
+      }
       if (story.answers[p.id] === story.correct) {
         p.storyStreak++;
         p.storyClues++;
         const points = 100 + Math.min(4, p.storyStreak - 1) * 25;
         p.score += points;
+        p.triviaMoney = (p.triviaMoney || 0) + 250;
+        p.triviaAtRisk = false;
+        p.triviaAlive = true;
         correctCount++;
-        results[p.id] = 'Correct · +' + points + ' · clue found';
+        results[p.id] = 'Correct · +' + points + ' · +$250 · clue found';
       } else {
         p.storyStreak = 0;
-        results[p.id] = 'Missed this clue';
+        p.triviaAtRisk = true;
+        results[p.id] = 'Missed this clue · AT RISK';
       }
     });
     const clearRoute = correctCount >= Math.ceil(room.players.length / 2);
     if (clearRoute) story.clearChapters++;
     story.lastOutcome = clearRoute ? story.current.success : story.current.detour;
-    const missed = room.players.filter(p => story.answers[p.id] !== story.correct).map(p => p.id);
+    const missed = room.players.filter(p => story.answers[p.id] !== story.correct && p.triviaAlive !== false).map(p => p.id);
     story.challengeIds = missed.length ? missed : room.players.map(p => p.id);
     story.challengeBonus = missed.length === 0;
     setPhase(room, {
@@ -862,6 +991,11 @@ G.trivia = {
   startChallenge(room) {
     const story = room.triviaStory;
     const count = story.challengeIds.length;
+    if (!story.challengeBonus && count === 0) return this.nextChapter(room);
+    if (story.challengeBonus) {
+      room.players.forEach(p => { p.triviaMoney = (p.triviaMoney || 0) + 100; });
+      return this.nextChapter(room);
+    }
     const tier = count === 1 ? 'solo' : count <= 3 ? 'small' : 'large';
     const used = story.usedMinigames[tier];
     let available = TRIVIA_MINIGAMES[tier].filter(game => !used.includes(game.title));
@@ -873,21 +1007,43 @@ G.trivia = {
     used.push(game.title);
     const choices = shuffle(game.choices);
     story.phase = 'challenge';
-    story.challenge = { ...game, choices, correct: choices.indexOf(game.answer) };
+    const rule = TRIVIA_RULES[game.title] || { prompt: game.mechanic };
+    story.challenge = {
+      ...game, choices, correct: choices.indexOf(game.answer), rule,
+      target: rnd(['left', 'right', 'red', 'blue']),
+      number: 35 + (Math.random() * 31 | 0),
+      threshold: 8 + (Math.random() * 7 | 0),
+      key: 1 + (Math.random() * 5 | 0),
+      sequence: shuffle([1, 2, 3, 4]).slice(0, 3),
+      poison: 1 + (Math.random() * 3 | 0),
+      skullSlots: shuffle([0, 1, 2, 3]).slice(0, 2),
+      traps: shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2),
+      secretWord: rnd(['ORBIT', 'MAPLE', 'CLOCK', 'RIVER', 'PIANO'])
+    };
     story.challengeAnswers = {};
+    story.safeAnswers = {};
     const challengeIds = new Set(story.challengeIds);
+    const safeIds = TRIVIA_SAFE_GAMES.has(game.title)
+      ? new Set(room.players.filter(p => !challengeIds.has(p.id) && p.triviaAlive !== false).map(p => p.id))
+      : new Set();
+    const need = new Set([...challengeIds, ...safeIds]);
     setPhase(room, {
-      accept: 'submit', secs: 30, need: challengeIds,
+      accept: 'submit', secs: 45, need,
       hv: {
         screen: 'story-challenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
-        title: game.title, scene: story.lastOutcome, question: game.question, choices, playersRequired: count
+        title: game.title, scene: story.lastOutcome, question: rule.prompt, choices, playersRequired: count,
+        mechanic: game.mechanic
       },
       pv: p => challengeIds.has(p.id)
         ? {
-          kind: 'storyChallenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
-          scene: story.lastOutcome, question: game.question, choices,
+          kind: 'triviaMinigame', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
+          scene: story.lastOutcome, question: rule.prompt, choices, mechanic: game.mechanic,
+          target: story.challenge.target, number: story.challenge.number, threshold: story.challenge.threshold,
+          key: story.challenge.key, sequence: story.challenge.sequence, secretWord: story.challenge.secretWord,
           clues: p.storyClues, streak: p.storyStreak
         }
+        : safeIds.has(p.id)
+        ? { kind: 'triviaSafeMinigame', title: game.title, mechanic: game.mechanic, clues: p.storyClues, streak: p.storyStreak }
         : {
           kind: 'storyWait', title: 'The mini-game is underway',
           story: story.lastOutcome, msg: 'Your teammates are solving a bonus puzzle.',
@@ -903,12 +1059,19 @@ G.trivia = {
     story.challengeIds.forEach(id => {
       const p = room.players.find(x => x.id === id);
       if (!p) return;
-      if (story.challengeAnswers[id] === story.challenge.correct) {
+      const answer = story.challengeAnswers[id];
+      if (triviaChallengeSucceeded(story.challenge, answer, story.safeAnswers, room)) {
         p.score += 75;
         p.storyClues++;
+        p.triviaMoney = (p.triviaMoney || 0) + 500;
+        p.triviaAtRisk = false;
+        p.triviaAlive = true;
         solved++;
-        results[id] = 'Puzzle solved · +75 · clue found';
-      } else results[id] = 'Puzzle not solved';
+        results[id] = 'Puzzle solved · safe · +75 · +$500 · clue found';
+      } else {
+        p.triviaAlive = false;
+        results[id] = 'Puzzle not solved · eliminated';
+      }
     });
     const storyText = solved
       ? 'The puzzle releases a new clue for the journey.'
@@ -933,8 +1096,10 @@ G.trivia = {
   },
   finish(room) {
     const story = room.triviaStory;
-    const high = Math.max(0, ...room.players.map(p => p.score));
-    const winners = room.players.filter(p => p.score === high);
+    const safePlayers = room.players.filter(p => p.triviaAlive !== false && !p.triviaAtRisk);
+    const finalists = safePlayers.length ? safePlayers : room.players.filter(p => p.triviaAlive !== false);
+    const high = Math.max(0, ...finalists.map(p => p.triviaMoney || 0));
+    const winners = finalists.filter(p => (p.triviaMoney || 0) === high);
     const winnerNames = winners.map(p => p.name).join(' & ') || 'No players';
     const brightEnding = story.clearChapters >= 4;
     setPhase(room, {
@@ -943,19 +1108,27 @@ G.trivia = {
         story: brightEnding
           ? 'The group follows the bright route through the chapters, opens the Homeward Lighthouse, and returns with a map full of new places to explore.'
           : 'The detours lead to a hidden valley where the travelers decide to build a new home base for their next adventure.',
-        winner: winners.length > 1 ? 'Story stars: ' + winnerNames : winnerNames + ' is the Story Star!',
+        winner: winners.length > 1 ? 'Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!',
         players: this.roster(room)
       },
-      pv: waitPv(winners.length > 1 ? 'The adventure is complete. Story stars: ' + winnerNames : winnerNames + ' is the Story Star!')
+      pv: waitPv(winners.length > 1 ? 'The adventure is complete. Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!')
     });
   },
   submit(room, p, data) {
     const story = room.triviaStory;
-    if (!story || room.accept !== 'submit' || !Number.isInteger(data)) return 'Tap one of the answer buttons to submit your choice.';
-    const choices = story.phase === 'question' ? story.choices : story.phase === 'challenge' ? story.challenge.choices : null;
-    const answers = story.phase === 'question' ? story.answers : story.phase === 'challenge' ? story.challengeAnswers : null;
-    if (!choices || !answers || data < 0 || data >= choices.length) return 'That answer is not available. Choose one shown on screen.';
-    answers[p.id] = data;
+    if (!story || room.accept !== 'submit') return 'This round is not accepting answers.';
+    if (story.phase === 'challenge') {
+      if (TRIVIA_SAFE_GAMES.has(story.challenge.title) && !story.challengeIds.includes(p.id)) {
+        story.safeAnswers[p.id] = data;
+      } else {
+        story.challengeAnswers[p.id] = data;
+      }
+      return true;
+    }
+    if (!Number.isInteger(data)) return 'Tap one of the answer buttons to submit your choice.';
+    const choices = story.choices;
+    if (!choices || data < 0 || data >= choices.length) return 'That answer is not available. Choose one shown on screen.';
+    story.answers[p.id] = data;
     return true;
   }
 };
