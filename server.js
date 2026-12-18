@@ -273,13 +273,13 @@ const WITSQ = [
   { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
 ];
 const TRIVIA_QUESTIONS = [
-  { category: 'Games & Cartoons', question: 'What is the name of Mario’s brother?', choices: ['Luigi', 'Wario', 'Toad', 'Yoshi'], answer: 'Luigi' },
+  { category: 'Games & Cartoons', question: 'Which Resident Evil protagonist is the brother of Albert Wesker in the series’ lore?', choices: ['Alex Wesker', 'No canonical sibling', 'Jack Baker', 'Sergei Vladimir'], answer: 'No canonical sibling' },
   { category: 'Games & Cartoons', question: 'Which Minecraft creature sneaks up and explodes?', choices: ['Creeper', 'Slime', 'Enderman', 'Villager'], answer: 'Creeper' },
-  { category: 'Games & Cartoons', question: 'What color is Sonic the Hedgehog?', choices: ['Blue', 'Green', 'Purple', 'Orange'], answer: 'Blue' },
+  { category: 'Games & Cartoons', question: 'Which Final Fantasy VII materia summons the Bahamut variant named Bahamut ZERO?', choices: ['Neo Bahamut', 'Bahamut materia', 'Chocobo & Mog', 'Kujata'], answer: 'Neo Bahamut' },
   { category: 'Games & Cartoons', question: 'In Mario Kart, which yellow item can make a racer spin?', choices: ['Banana peel', 'Starfish', 'Lemon slice', 'Rubber duck'], answer: 'Banana peel' },
   { category: 'Games & Cartoons', question: 'What shape best describes Pac-Man?', choices: ['A yellow circle with a wedge missing', 'A green square', 'A red triangle', 'A blue star'], answer: 'A yellow circle with a wedge missing' },
   { category: 'Games & Cartoons', question: 'How many sides does a standard 20-sided gaming die have?', choices: ['12', '16', '20', '24'], answer: '20' },
-  { category: 'Food & Drink', question: 'What fruit is the main ingredient in guacamole?', choices: ['Avocado', 'Mango', 'Kiwi', 'Pear'], answer: 'Avocado' },
+  { category: 'Food & Drink', question: 'Which Japanese fermentation process leaves katsuobushi especially dry and mold-cured?', choices: ['Shinkansen aging', 'Karebushi', 'Tsukemono', 'Nukazuke'], answer: 'Karebushi' },
   { category: 'Food & Drink', question: 'The chewy pearls in classic bubble tea are usually made from…', choices: ['Tapioca', 'Popcorn', 'Oats', 'Coconut'], answer: 'Tapioca' },
   { category: 'Food & Drink', question: '“Gelato” is the Italian word for what?', choices: ['Ice cream', 'Pancake', 'Cheese', 'Bread'], answer: 'Ice cream' },
   { category: 'Food & Drink', question: 'Which spice often gives curry its golden-yellow color?', choices: ['Turmeric', 'Peppercorn', 'Mint', 'Cinnamon'], answer: 'Turmeric' },
@@ -297,11 +297,11 @@ const TRIVIA_QUESTIONS = [
   { category: 'Places', question: 'The ancient city of Petra is in which country?', choices: ['Jordan', 'Egypt', 'Greece', 'Lebanon'], answer: 'Jordan' },
   { category: 'Places', question: 'Which city is famous for canals and gondolas?', choices: ['Venice', 'Prague', 'Lisbon', 'Dublin'], answer: 'Venice' },
   { category: 'Places', question: 'What is the name of Japan’s currency?', choices: ['Yen', 'Won', 'Peso', 'Rupee'], answer: 'Yen' },
-  { category: 'Movies & TV', question: 'What is the cowboy toy’s name in Toy Story?', choices: ['Woody', 'Buzz', 'Rex', 'Slinky'], answer: 'Woody' },
-  { category: 'Movies & TV', question: 'What is the name of the snowman in Frozen?', choices: ['Olaf', 'Sven', 'Kristoff', 'Hans'], answer: 'Olaf' },
+  { category: 'Movies & TV', question: 'In Blade Runner, which replicant is introduced as a unit being “hunted” in the opening police-file context?', choices: ['Roy Batty', 'Zhora', 'Pris', 'Leon'], answer: 'Roy Batty' },
+  { category: 'Movies & TV', question: 'Which 1979 Ridley Scott film’s ship is the Nostromo?', choices: ['Alien', 'The Black Hole', 'Starcrash', 'Moonraker'], answer: 'Alien' },
   { category: 'Movies & TV', question: 'Which superhero is also known as the Dark Knight?', choices: ['Batman', 'Spider-Man', 'Superman', 'Aquaman'], answer: 'Batman' },
   { category: 'Movies & TV', question: 'Where does SpongeBob SquarePants live?', choices: ['In a pineapple under the sea', 'In a treehouse', 'On a pirate ship', 'In a city tower'], answer: 'In a pineapple under the sea' },
-  { category: 'Movies & TV', question: 'What color is Kermit the Frog?', choices: ['Green', 'Blue', 'Yellow', 'Red'], answer: 'Green' },
+  { category: 'Movies & TV', question: 'Which filmmaker directed both “The French Dispatch” and “The Grand Budapest Hotel”?', choices: ['Wes Anderson', 'Noah Baumbach', 'Paul Thomas Anderson', 'Alexander Payne'], answer: 'Wes Anderson' },
   { category: 'Movies & TV', question: 'What is the name of the wizarding school in Harry Potter?', choices: ['Hogwarts', 'Narnia', 'Nevermore', 'Camelot'], answer: 'Hogwarts' },
   { category: 'Music & Sports', question: 'Which sport uses a shuttlecock?', choices: ['Badminton', 'Tennis', 'Squash', 'Volleyball'], answer: 'Badminton' },
   { category: 'Music & Sports', question: 'In bowling, what do you call knocking down all ten pins on your first roll?', choices: ['A strike', 'A spare', 'A split', 'A gutter ball'], answer: 'A strike' },
@@ -310,7 +310,7 @@ const TRIVIA_QUESTIONS = [
   { category: 'Music & Sports', question: 'In tennis, what does a score of “love” mean?', choices: ['Zero', 'A tie', 'A winning serve', 'Match point'], answer: 'Zero' },
   { category: 'Music & Sports', question: 'Which sport is played with a puck?', choices: ['Ice hockey', 'Basketball', 'Cricket', 'Rugby'], answer: 'Ice hockey' },
   { category: 'Everyday Mysteries', question: 'Despite their nickname, what color are most aircraft “black boxes”?', choices: ['Bright orange', 'Matte black', 'Silver', 'Navy blue'], answer: 'Bright orange' },
-  { category: 'Everyday Mysteries', question: 'In a text message, what does “BRB” usually mean?', choices: ['Be right back', 'Bring red balloons', 'Best regards, buddy', 'Break rules boldly'], answer: 'Be right back' },
+  { category: 'Everyday Mysteries', question: 'The original protocol nickname “BRB” became common because of which early 1990s IRC-era need?', choices: ['Temporary away-status shorthand', 'Billing response signaling', 'A radio Q-code', 'A Unix shell operator'], answer: 'Temporary away-status shorthand' },
   { category: 'Everyday Mysteries', question: 'What household item gets wetter as it dries something else?', choices: ['A towel', 'A hairbrush', 'A lamp', 'A pillow'], answer: 'A towel' },
   { category: 'Everyday Mysteries', question: 'What do you call a word that reads the same forward and backward?', choices: ['Palindrome', 'Nickname', 'Rhyme', 'Tongue twister'], answer: 'Palindrome' },
   { category: 'Everyday Mysteries', question: 'The tiny extra pocket on old jeans was originally made to hold what?', choices: ['A pocket watch', 'A sandwich', 'A marble', 'A compass'], answer: 'A pocket watch' },
@@ -881,15 +881,14 @@ G.wits = {
   }
 };
 
-// Trivia Party: a six-chapter adventure with a fresh mix of trivia and mini-games.
+// Trivia Party: rounds of trivia followed by randomly selected mini-games.
 G.trivia = {
   min: 3,
   start(room) {
     room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; p.triviaMoney = 1000; p.triviaAtRisk = false; p.triviaAlive = true; });
     room.triviaStory = {
-      round: 0, roundLimit: STORY_SCENES.length,
-      scenes: [...STORY_SCENES],
-      questions: this.questionSet(room, STORY_SCENES.length),
+      round: 0, roundLimit: 6,
+      questions: this.questionSet(room, 6),
       clearChapters: 0, lastOutcome: '', answers: {},
       usedMinigames: { solo: [], small: [], large: [] }
     };
@@ -912,7 +911,7 @@ G.trivia = {
   nextChapter(room) {
     const story = room.triviaStory;
     if (story.round >= story.roundLimit) return this.finish(room);
-    const chapter = { ...story.scenes[story.round], ...story.questions[story.round] };
+    const chapter = story.questions[story.round];
     const choices = shuffle(chapter.choices);
     story.round++;
     story.phase = 'question';
@@ -920,17 +919,16 @@ G.trivia = {
     story.choices = choices;
     story.correct = choices.indexOf(chapter.answer);
     story.answers = {};
-    const scene = [story.lastOutcome, chapter.scene].filter(Boolean).join('\n\n');
     setPhase(room, {
       accept: 'submit', secs: 35,
       hv: {
-        screen: 'story-question', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
-        title: chapter.title, scene, question: chapter.question, choices,
+        screen: 'trivia-question', kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
+        title: 'Trivia', question: chapter.question, choices,
         playersRequired: room.players.length
       },
       pv: p => ({
-        kind: 'storyQuestion', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
-        title: chapter.title, scene, question: chapter.question, choices,
+        kind: 'triviaQuestion', kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
+        title: 'Trivia', question: chapter.question, choices,
         clues: p.storyClues, streak: p.storyStreak
       }),
       cb: () => this.resolveChapter(room)
@@ -961,30 +959,39 @@ G.trivia = {
         results[p.id] = 'Missed this clue · AT RISK';
       }
     });
-    const clearRoute = correctCount >= Math.ceil(room.players.length / 2);
-    if (clearRoute) story.clearChapters++;
-    story.lastOutcome = clearRoute ? story.current.success : story.current.detour;
     const missed = room.players.filter(p => story.answers[p.id] !== story.correct && p.triviaAlive !== false).map(p => p.id);
     story.challengeIds = missed.length ? missed : room.players.map(p => p.id);
     story.challengeBonus = missed.length === 0;
     setPhase(room, {
-      secs: 5,
+      secs: 7,
       hv: {
-        screen: 'story-reveal', kicker: 'Chapter ' + story.round + ' of ' + story.roundLimit + ' · ' + story.current.category,
-        title: clearRoute ? 'The path opens' : 'The story takes a detour',
-        scene: story.current.scene,
+        screen: 'trivia-standings', kicker: 'Round ' + story.round + ' standings',
+        title: 'Standings',
         question: story.current.question, choices: story.choices, correct: story.correct,
-        story: story.lastOutcome,
-        sub: correctCount + ' of ' + room.players.length + ' players found the clue. ' +
-          (story.challengeBonus ? 'Bonus mini-game for everyone next.' : 'Players who missed it face a mini-game next.'),
+        sub: correctCount + ' of ' + room.players.length + ' answered correctly.',
         players: this.roster(room, results)
       },
       pv: p => ({
-        kind: 'storyWait', title: clearRoute ? 'The path opens' : 'The story takes a detour',
-        story: story.lastOutcome,
+        kind: 'storyWait', title: 'Standings',
         msg: results[p.id] || 'The chapter is complete. A mini-game is next.',
         clues: p.storyClues, streak: p.storyStreak
       }),
+      cb: () => this.challengeTransition(room)
+    });
+  },
+  challengeTransition(room) {
+    const story = room.triviaStory;
+    const atRisk = story.challengeIds.length;
+    setPhase(room, {
+      secs: 4,
+      hv: {
+        screen: 'story-transition',
+        kicker: 'Trivia round complete',
+        title: atRisk ? 'At-risk players enter the mini-game' : 'A bonus challenge approaches',
+        scene: atRisk ? `${atRisk} at-risk player${atRisk === 1 ? '' : 's'} must face the next challenge.` : 'Everyone answered correctly.',
+        players: this.roster(room)
+      },
+      pv: p => ({ kind: 'storyWait', title: 'The scene is changing', story: 'A random mini-game is about to begin…', msg: 'Look at the big screen.' }),
       cb: () => this.startChallenge(room)
     });
   },
@@ -992,10 +999,6 @@ G.trivia = {
     const story = room.triviaStory;
     const count = story.challengeIds.length;
     if (!story.challengeBonus && count === 0) return this.nextChapter(room);
-    if (story.challengeBonus) {
-      room.players.forEach(p => { p.triviaMoney = (p.triviaMoney || 0) + 100; });
-      return this.nextChapter(room);
-    }
     const tier = count === 1 ? 'solo' : count <= 3 ? 'small' : 'large';
     const used = story.usedMinigames[tier];
     let available = TRIVIA_MINIGAMES[tier].filter(game => !used.includes(game.title));
@@ -1081,6 +1084,8 @@ G.trivia = {
       hv: {
         screen: 'story-challenge-reveal', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + story.challenge.title,
         title: solved ? 'A clue is uncovered' : 'The adventure continues',
+        challengeTitle: story.challenge.title,
+        mechanic: story.challenge.mechanic,
         scene: story.lastOutcome, question: story.challenge.question,
         choices: story.challenge.choices, correct: story.challenge.correct,
         story: storyText, sub: solved + ' player' + (solved === 1 ? '' : 's') + ' solved the puzzle.',
@@ -1104,10 +1109,8 @@ G.trivia = {
     const brightEnding = story.clearChapters >= 4;
     setPhase(room, {
       hv: {
-        screen: 'story-ending', title: brightEnding ? 'The map leads everyone home' : 'A surprising new beginning',
-        story: brightEnding
-          ? 'The group follows the bright route through the chapters, opens the Homeward Lighthouse, and returns with a map full of new places to explore.'
-          : 'The detours lead to a hidden valley where the travelers decide to build a new home base for their next adventure.',
+        screen: 'trivia-ending', title: 'Final standings',
+        story: 'Trivia Party is complete.',
         winner: winners.length > 1 ? 'Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!',
         players: this.roster(room)
       },

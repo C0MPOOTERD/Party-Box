@@ -175,7 +175,56 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .story-player{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:10px 14px;border:1px solid #ffffff35;border-radius:14px;background:#172634e8}
 .story-player.answered{border-color:#9ce7a6;box-shadow:0 0 14px #9ce7a655}
 .story-player b{color:#ffe5a6}
+.story-player.eliminated{filter:grayscale(1);opacity:.48}
+.trivia-standings-screen{max-width:800px}
+.trivia-answer-reveal{margin:12px auto 24px;padding:16px;border:1px solid #ffffff35;border-radius:18px;background:#101b27cc}
+.standings-list{display:grid;gap:9px}
+.standing-row{display:grid;grid-template-columns:32px 48px 1fr auto auto;align-items:center;gap:10px;padding:12px 16px;border:1px solid #ffffff35;border-radius:14px;background:#172634ee;text-align:left}
+.standing-row.at-risk{border-color:#ff8f9e;box-shadow:0 0 18px #ff5d7344}
+.standing-row.eliminated{filter:grayscale(1);opacity:.5}
+.standing-avatar{font-size:2rem}
+.standing-status{font-size:.85rem}
+.standing-row strong{color:#ffd166;font-size:1.25rem}
 .story-phone-status{font-size:.82rem;color:#ffe5a6}
+.story-transition{min-height:74vh;display:grid;place-content:center;overflow:hidden}
+.transition-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#ffd16655 0 8%,transparent 55%);animation:transitionFlash 1.2s ease-out infinite}
+.transition-door{position:relative;width:min(680px,92vw);height:180px;margin:18px auto;overflow:hidden;border:5px solid #17131f;border-radius:18px;background:#080913;box-shadow:0 0 70px #ff5d7377}
+.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#391846,#170e24);border:2px solid #ffcf66;z-index:2}
+.door-left{left:0;transform-origin:left;animation:doorOpenLeft 3.8s .2s ease-in-out both}
+.door-right{right:0;transform-origin:right;animation:doorOpenRight 3.8s .2s ease-in-out both}
+.transition-warning{position:absolute;inset:0;display:grid;place-items:center;z-index:1;color:#ffdf78;font-size:clamp(2rem,7vw,5rem);font-weight:1000;letter-spacing:.18em;text-shadow:0 0 28px #ff5d73}
+.minigame-screen{max-width:1100px;animation:minigameEnter .7s cubic-bezier(.2,.8,.2,1) both}
+.minigame-title-card{padding:12px 20px;border:3px solid #ffcf66;border-radius:18px;background:#241029dd;box-shadow:8px 8px 0 #09070d,0 0 40px #ff5d7355}
+.minigame-title-card h1{margin:.15em 0;color:#fff;text-transform:uppercase;letter-spacing:.08em}
+.minigame-mechanic{max-width:760px;margin:0 auto 8px;font-weight:700;color:#ffd9df}
+.minigame-stage{position:relative;height:270px;margin:20px auto 12px;overflow:hidden;border:4px solid #17131f;border-radius:28px;background:radial-gradient(circle at 50% 28%,#ffcf6655,transparent 28%),linear-gradient(155deg,#43204d,#101725 65%,#241039);box-shadow:8px 12px 0 #08070d,0 0 55px #ff5d7355}
+.stage-backdrop{position:absolute;inset:0;opacity:.36;background-image:linear-gradient(30deg,#fff2 12%,transparent 12%),linear-gradient(-30deg,#fff1 12%,transparent 12%);background-size:42px 42px;animation:stageScroll 7s linear infinite}
+.stage-props{position:absolute;inset:0;display:grid;place-items:center;font-size:5.5rem;text-shadow:0 12px 18px #0009;animation:stagePulse 1.8s ease-in-out infinite alternate}
+.stage-props .prop{position:absolute;font-size:2.8rem}
+.prop-a{left:12%;bottom:20%;animation:propFloat 2.1s ease-in-out infinite alternate}
+.prop-b{right:14%;top:18%;animation:propFloat 1.6s .3s ease-in-out infinite alternate-reverse}
+.prop-c{left:25%;top:13%;font-size:1.8rem!important;animation:propSpin 3s linear infinite}
+.minigame-location{margin:8px 0 4px;color:#ffcf66;text-transform:uppercase;letter-spacing:.12em}
+.minigame-instruction{max-width:760px;margin:12px auto;padding:12px 18px;border-radius:14px;background:#ffffff18;font-weight:800}
+.minigame-answer-count{font-weight:900;color:#9ce7a6}
+.minigame-chalices .minigame-stage{background:radial-gradient(circle at 50% 70%,#9f263f55,transparent 35%),linear-gradient(145deg,#2a1018,#0c1724)}
+.minigame-counting .stage-props,.minigame-memory .stage-props,.minigame-patterns .stage-props{animation:stagePulse .7s steps(2) infinite alternate}
+.minigame-loser-wheel .stage-props{animation:wheelSpin 2.8s linear infinite}
+.minigame-dice .stage-props,.minigame-skull-dice .stage-props,.minigame-high-rollers .stage-props{animation:diceTumble 1.1s ease-in-out infinite alternate}
+.minigame-pegs .stage-props,.minigame-pits .stage-props{animation:propDrop 1.7s ease-in infinite}
+.minigame-pouring .stage-props{animation:pourSway 1.3s ease-in-out infinite alternate}
+@keyframes transitionFlash{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(2)}}
+@keyframes doorOpenLeft{0%,18%{transform:perspective(500px) rotateY(0)}70%,100%{transform:perspective(500px) rotateY(-92deg)}}
+@keyframes doorOpenRight{0%,18%{transform:perspective(500px) rotateY(0)}70%,100%{transform:perspective(500px) rotateY(92deg)}}
+@keyframes minigameEnter{from{transform:scale(.86) translateY(30px);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+@keyframes stageScroll{to{background-position:42px 42px}}
+@keyframes stagePulse{from{transform:scale(.92) translateY(5px)}to{transform:scale(1.05) translateY(-7px)}}
+@keyframes propFloat{to{transform:translateY(-24px) rotate(12deg)}}
+@keyframes propSpin{to{transform:rotate(360deg)}}
+@keyframes wheelSpin{to{transform:rotate(360deg)}}
+@keyframes diceTumble{from{transform:rotate(-12deg) translateY(-3px)}to{transform:rotate(14deg) translateY(8px)}}
+@keyframes propDrop{0%{transform:translateY(-80px);opacity:0}25%{opacity:1}100%{transform:translateY(100px);opacity:.2}}
+@keyframes pourSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes promptReveal{from{transform:translateY(-18px) scale(.97);opacity:0}to{opacity:1}}
 @keyframes quipAnswerIn{from{transform:translateY(22px) rotate(-4deg) scale(.94);opacity:0}to{transform:rotate(-1.5deg);opacity:1}}
 @keyframes quipVs{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(7deg) scale(1.04)}}
@@ -242,7 +291,7 @@ const GAMES=[
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
  {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
- {id:'trivia',e:'🧭',n:'Trivia Party',d:'Play mixed-category trivia, tackle mini-games, and shape a six-chapter adventure.',min:3},
+ {id:'trivia',e:'🧭',n:'Trivia Party',d:'Answer mixed-category trivia, face random mini-games, and outlast the room.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
 const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[]};
@@ -532,19 +581,47 @@ function witsBoard(v,reveal=false){
 }
 function storyRoster(players=[]){
   return h('div',{class:'story-roster'},players.map(p=>h('div',{
-    class:'story-player'+(p.done?' answered':'')
-  },h('b',h('span',{class:'avatar-emoji'},p.av||'👤'),' ',p.name),h('span',`⭐ ${p.score}`),h('span',`🔎 ${p.clues} clues`),
+    class:'story-player'+(p.done?' answered':'')+(p.alive===false?' eliminated':'')
+  },h('b',h('span',{class:'avatar-emoji'},p.av||'👤'),' ',p.name),h('span',p.alive===false?'💀 Eliminated':(p.atRisk?'⚠️ At risk':'Safe')),
+    h('span',`💰 $${p.money||0}`),h('span',`⭐ ${p.score}`),
     h('span',p.result|| (p.done?'Answered':'Choosing…')))));
 }
 function storyHost(v){
   const revealed=v.screen.endsWith('reveal');
-  if(v.screen==='story-ending')return h('div',{class:'c story-screen'},
-    h('p',{class:'story-meta'},'The last chapter'),
+  if(v.screen==='trivia-ending')return h('div',{class:'c story-screen'},
+    h('p',{class:'story-meta'},'Final round'),
     h('h1',v.title),
     h('div',{class:'story-scene'},v.story),
     h('h2',v.winner),
     storyRoster(v.players),
     h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu'));
+  if(v.screen==='trivia-standings')return h('div',{class:'c story-screen trivia-standings-screen'},
+    h('p',{class:'story-meta'},v.kicker),
+    h('h1',v.title),
+    h('div',{class:'trivia-answer-reveal'},h('p',v.question),
+      h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'+(v.correct===i?' correct':'')},h('b',String.fromCharCode(65+i)),choice))),
+      h('p',v.sub)),
+    h('h2','Money standings'),
+    h('div',{class:'standings-list'},[...v.players].sort((a,b)=>(b.money||0)-(a.money||0)||b.score-a.score).map((p,i)=>h('div',{
+      class:'standing-row'+(p.alive===false?' eliminated':'')+(p.atRisk?' at-risk':'')
+    },h('b',i+1),h('span',{class:'standing-avatar avatar-emoji'},p.av||'👤'),h('b',p.name),
+      h('span',{class:'standing-status'},p.alive===false?'💀 Dead':(p.atRisk?'⚠️ At risk':'Safe')),
+      h('strong',`$${p.money||0}`)))));
+  if(v.screen==='trivia-question')return h('div',{class:'c story-screen'},
+    h('p',{class:'story-meta'},v.kicker),h('h1',v.title),
+    h('h2',{class:'story-question'},v.question),
+    h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'},h('b',String.fromCharCode(65+i)),choice))),
+    h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
+    h('div',{class:'cd',id:'cd'}),storyRoster(v.players));
+  if(v.screen==='story-transition')return h('div',{class:'c story-screen story-transition'},
+    h('div',{class:'transition-flash'}),
+    h('p',{class:'story-meta'},v.kicker),
+    h('h1',v.title),
+    h('div',{class:'transition-door'},h('div',{class:'door door-left'}),h('div',{class:'transition-warning'},'MINI-GAME'),h('div',{class:'door door-right'})),
+    h('div',{class:'story-scene'},v.scene),
+    h('div',{class:'cd',id:'cd'}),
+    storyRoster(v.players));
+  if(v.screen==='story-challenge'||v.screen==='story-challenge-reveal')return triviaMinigameHost(v);
   return h('div',{class:'c story-screen'},
     h('p',{class:'story-meta'},v.kicker),
     h('h1',v.title),
@@ -558,6 +635,62 @@ function storyHost(v){
     !revealed&&h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length} · players answer on their phones`),
     h('div',{class:'cd',id:'cd'}),
     storyRoster(v.players));
+}
+const TRIVIA_MINIGAME_SCENES={
+  Arena:['⚔️','A brutal arena'],
+  Chalices:['🍷','Poisoned chalice hall'],
+  Counting:['👁️','The falling-eyeball chamber'],
+  'Decisions Decisions':['💰','The central cash vault'],
+  Dice:['🎲','The dice altar'],
+  Dictation:['📜','The rapid-read library'],
+  Donations:['🫱','The donation exchange'],
+  'Drawn & Quartered':['🖌️','The worst-drawing gallery'],
+  'Dumb Waiters':['🛗','The split elevator shaft'],
+  Fingers:['☝️','The numbered lock'],
+  Gifts:['🎁','The cursed gift room'],
+  Greed:['💵','The greed vault'],
+  'High Rollers':['🎲','The high-roller table'],
+  'Lock & Key':['🔑','The rising-water lock'],
+  'Loser Wheel':['🎡','The death wheel'],
+  Math:['➗','The arithmetic gauntlet'],
+  Memory:['🧠','The memory grid'],
+  'Mind Meld':['💭','The category void'],
+  Mirror:['🪞','Aunt Mildred’s mirror'],
+  Password:['🔤','The secret-word cipher'],
+  Patterns:['🃏','The pattern vault'],
+  Pegs:['⚫','The lethal Plinko board'],
+  Pits:['🛌','The collapsing sleeping-bag pits'],
+  Pouring:['🩸','The measuring chamber'],
+  Quiplash:['🎤','The head-to-head comedy stage'],
+  Roasted:['🔥','The campfire marshal'],
+  Rules:['📐','The conditional logic forge'],
+  Skewers:['🗡️','The hiding-grid arena'],
+  'Skull Dice':['💀','The skull dice table'],
+  Words:['🔤','The letter-tile scramble'],
+  'Worst Answer':['🗳️','The worst-answer courtroom']
+};
+function triviaMinigameHost(v){
+  const title=v.challengeTitle||v.title;
+  const scene=TRIVIA_MINIGAME_SCENES[title]||['🎲','The challenge chamber'];
+  const revealed=v.screen==='story-challenge-reveal';
+  return h('div',{class:'c story-screen minigame-screen minigame-'+String(title).toLowerCase().replace(/[^a-z0-9]+/g,'-')},
+    h('div',{class:'minigame-title-card'},
+      h('p',{class:'story-meta'},v.kicker),
+      h('h1',title),
+      h('div',{class:'minigame-mechanic'},v.mechanic||v.question)),
+    h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},
+      h('div',{class:'stage-backdrop'}),
+      h('div',{class:'stage-props'},scene[0],
+        h('span',{class:'prop prop-a'},scene[0]),
+        h('span',{class:'prop prop-b'},scene[0]),
+        h('span',{class:'prop prop-c'},scene[0]))),
+    h('h2',{class:'minigame-location'},scene[1]),
+    !revealed&&h('p',{class:'minigame-instruction'},v.question),
+    revealed&&h('div',{class:'story-scene'},v.story),
+    revealed&&v.sub&&h('p',{class:'story-meta'},v.sub),
+    !revealed&&h('div',{class:'minigame-answer-count'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
+    !revealed&&h('div',{class:'cd',id:'cd'}),
+    storyRoster(v.players||[]));
 }
 function host(v){
   if(!v||v.screen==='menu'){
@@ -760,6 +893,7 @@ function player(v){
       v.teammates.length>0&&h('div',{class:'card'},h('b','Your Mafia teammate'+(v.teammates.length===1?'':'s')+': '+v.teammates.join(', '))),
       h('p','Keep this secret!'));
     case 'notice':return wrap(h('h2',v.title),h('div',{class:'card'},v.text),h('p','Keep this information private.'));
+    case 'triviaQuestion':
     case 'storyQuestion':
     case 'storyChallenge':
       return wrap(h('p',{class:'story-meta'},v.kicker),
