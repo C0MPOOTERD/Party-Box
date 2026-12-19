@@ -177,6 +177,8 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .story-player b{color:#ffe5a6}
 .story-player.eliminated{filter:grayscale(1);opacity:.48}
 .trivia-standings-screen{max-width:800px}
+.trivia-rule-card{max-width:760px;margin:12px auto;padding:12px 18px;border:2px solid #ffd166;border-radius:16px;background:#ffd16618;text-align:left}
+.trivia-rule-card p{margin:5px 0 0}
 .trivia-answer-reveal{margin:12px auto 24px;padding:16px;border:1px solid #ffffff35;border-radius:18px;background:#101b27cc}
 .standings-list{display:grid;gap:9px}
 .standing-row{display:grid;grid-template-columns:32px 48px 1fr auto auto;align-items:center;gap:10px;padding:12px 16px;border:1px solid #ffffff35;border-radius:14px;background:#172634ee;text-align:left}
@@ -200,6 +202,13 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .minigame-stage{position:relative;height:270px;margin:20px auto 12px;overflow:hidden;border:4px solid #17131f;border-radius:28px;background:radial-gradient(circle at 50% 28%,#ffcf6655,transparent 28%),linear-gradient(155deg,#43204d,#101725 65%,#241039);box-shadow:8px 12px 0 #08070d,0 0 55px #ff5d7355}
 .stage-backdrop{position:absolute;inset:0;opacity:.36;background-image:linear-gradient(30deg,#fff2 12%,transparent 12%),linear-gradient(-30deg,#fff1 12%,transparent 12%);background-size:42px 42px;animation:stageScroll 7s linear infinite}
 .stage-props{position:absolute;inset:0;display:grid;place-items:center;font-size:5.5rem;text-shadow:0 12px 18px #0009;animation:stagePulse 1.8s ease-in-out infinite alternate}
+.stage-motion{position:absolute;z-index:2;font-size:3rem;opacity:.75;filter:drop-shadow(0 8px 8px #000)}
+.stage-motion-left{left:-20px;bottom:18px;animation:stageMotionLeft 4.5s linear infinite}
+.stage-motion-right{right:-20px;top:30px;animation:stageMotionRight 5.5s linear infinite}
+.stage-sparks{position:absolute;z-index:3;inset:0;display:flex;justify-content:space-around;align-items:center;color:#ffe46d;font-size:1.7rem;opacity:.45;animation:sparkDrift 2.2s ease-in-out infinite alternate}
+.phone-dice{display:flex;justify-content:center;gap:12px;margin:18px 0}
+.phone-dice b{display:grid;place-items:center;width:64px;height:64px;border:3px solid #f6cb65;border-radius:14px;background:#fff;color:#24152f;font-size:2rem;box-shadow:0 7px 0 #09070d}
+.phone-dice.rolling b{animation:dicePhoneRoll .14s linear infinite alternate}
 .stage-props .prop{position:absolute;font-size:2.8rem}
 .prop-a{left:12%;bottom:20%;animation:propFloat 2.1s ease-in-out infinite alternate}
 .prop-b{right:14%;top:18%;animation:propFloat 1.6s .3s ease-in-out infinite alternate-reverse}
@@ -219,6 +228,10 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes minigameEnter{from{transform:scale(.86) translateY(30px);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
 @keyframes stageScroll{to{background-position:42px 42px}}
 @keyframes stagePulse{from{transform:scale(.92) translateY(5px)}to{transform:scale(1.05) translateY(-7px)}}
+@keyframes stageMotionLeft{0%{transform:translateX(-80px) rotate(-12deg)}50%{transform:translateX(520px) rotate(12deg)}100%{transform:translateX(980px) rotate(-12deg)}}
+@keyframes stageMotionRight{0%{transform:translateX(80px) rotate(12deg)}50%{transform:translateX(-520px) rotate(-12deg)}100%{transform:translateX(-980px) rotate(12deg)}}
+@keyframes sparkDrift{from{transform:translateY(-18px) scale(.8);letter-spacing:1.2em}to{transform:translateY(18px) scale(1.1);letter-spacing:.35em}}
+@keyframes dicePhoneRoll{from{transform:rotate(-18deg) translateY(-5px)}to{transform:rotate(18deg) translateY(5px)}}
 @keyframes propFloat{to{transform:translateY(-24px) rotate(12deg)}}
 @keyframes propSpin{to{transform:rotate(360deg)}}
 @keyframes wheelSpin{to{transform:rotate(360deg)}}
@@ -417,7 +430,41 @@ function confetti(){
     document.body.append(c);setTimeout(()=>c.remove(),6500);
   }
 }
+let announcerEnabled=true;
+function announce(text){
+  if(!announcerEnabled||S.role!=='host'||!('speechSynthesis' in window)||!text)return;
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const voices=speechSynthesis.getVoices();
+  const preferred=voices.find(v=>/male/i.test(v.name))||
+    voices.find(v=>/(daniel|david|alex|fred|google us english)/i.test(v.name))||
+    voices.find(v=>/^en/i.test(v.lang))||voices[0];
+  if(preferred)utterance.voice=preferred;
+  utterance.rate=.92;utterance.pitch=.82;utterance.volume=.92;
+  speechSynthesis.speak(utterance);
+}
+function hostAnnouncer(n,o){
+  if(!n||n.game!=='trivia')return;
+  if(o&&o.screen===n.screen)return;
+  if(n.screen==='trivia-question'){
+    announce(`Trivia round ${n.round||''}. Answer on your phones. Correct answers earn money and keep you safe. Miss it and you are at risk.`);
+  }else if(n.screen==='trivia-standings'){
+    const sorted=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(b.money||0)-(a.money||0));
+    const last=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(a.money||0)-(b.money||0))[0];
+    announce(`Standings. ${sorted[0]?.name||'Nobody'} leads with ${sorted[0]?.money||0} dollars. ${last?last.name+' is bringing up the rear.':''} Correct answers are safe. Misses are at risk.`);
+  }else if(n.screen==='story-transition'){
+    announce('The mini-game is next. At-risk players must survive. Safe players may have control in some challenges. Read the rules on screen.');
+  }else if(n.screen==='story-challenge'){
+    const explanation=TRIVIA_MINIGAME_EXPLANATIONS[n.title];
+    announce(`${n.title}. ${explanation||n.mechanic||n.question||''}`);
+  }else if(n.screen==='story-challenge-reveal'){
+    announce(`The ${n.challengeTitle||n.title||'mini-game'} results are in.`);
+  }else if(n.screen==='trivia-ending'){
+    announce(`Final standings. ${n.winner||'We have a winner'}.`);
+  }
+}
 function cue(o,n){
+  if(S.role==='host')hostAnnouncer(n,o);
   const ok=o&&(o.screen||o.kind),nk=n.screen||n.kind;
   if(S.role==='host'){
     if(nk==='lobby'&&ok==='lobby'&&n.players.length>o.players.length)sfx('join');
@@ -609,6 +656,7 @@ function storyHost(v){
       h('strong',`$${p.money||0}`)))));
   if(v.screen==='trivia-question')return h('div',{class:'c story-screen'},
     h('p',{class:'story-meta'},v.kicker),h('h1',v.title),
+    h('div',{class:'trivia-rule-card'},h('strong','How this round works'),h('p','Answer A–D on your phone. A correct answer earns $250 and keeps you safe. A miss puts you at risk and sends you to the next mini-game.')),
     h('h2',{class:'story-question'},v.question),
     h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'},h('b',String.fromCharCode(65+i)),choice))),
     h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
@@ -619,6 +667,7 @@ function storyHost(v){
     h('h1',v.title),
     h('div',{class:'transition-door'},h('div',{class:'door door-left'}),h('div',{class:'transition-warning'},'MINI-GAME'),h('div',{class:'door door-right'})),
     h('div',{class:'story-scene'},v.scene),
+    h('div',{class:'trivia-rule-card'},h('strong','Mini-game rules'),h('p','At-risk players play. Safe players only take supporting roles in games that call for them. The host and phones will explain the specific controls.')),
     h('div',{class:'cd',id:'cd'}),
     storyRoster(v.players));
   if(v.screen==='story-challenge'||v.screen==='story-challenge-reveal')return triviaMinigameHost(v);
@@ -669,6 +718,39 @@ const TRIVIA_MINIGAME_SCENES={
   Words:['🔤','The letter-tile scramble'],
   'Worst Answer':['🗳️','The worst-answer courtroom']
 };
+const TRIVIA_MINIGAME_EXPLANATIONS={
+  Arena:'At-risk players secretly choose Attack, Defend, or Grab Cash. An attacker kills an undefended target. A blocked attack kills the attacker if nobody else dies. An undefended defender dies if nobody attacks them. If everyone grabs cash, everyone dies. Safe players watch and, as in the other arena rules, should pay attention to the secret choices.',
+  Chalices:'Safe players secretly poison one or more cups, while at-risk players choose a cup and drink. An at-risk player who avoids the poisoned cup survives. Safe players have the power to choose where danger goes, so hide your intentions and remember that no one should reveal a plan before the choices lock.',
+  Counting:'Eyeballs will fall into the container faster and faster. Watch the full motion, account for eyeballs that bounce out, and type your final-count estimate. At-risk players lose if their estimate is farther from the real count than any safe player’s estimate.',
+  'Decisions Decisions':'Two or more at-risk players secretly choose Take or Abstain for a central two-thousand-dollar pile. If nobody takes it, all survive. If everyone takes it, all die. If the group splits, takers divide the cash and abstainers die. It is therefore a bluffing and coordination challenge.',
+  Dice:'A safe player sets or chooses the target threshold. Each at-risk player rolls three dice and compares the total to that threshold. Anyone who fails to meet or beat it is eliminated. Dice values should be checked carefully before the roll is submitted.',
+  Dictation:'The host rapidly reads and types a passage. At-risk players race to type as many matching words as possible. Safe players are not the fastest-pass target, but an at-risk player who is beaten by a safe player or finishes last can be eliminated depending on the round result.',
+  Donations:'Each at-risk player receives five hundred dollars and secretly chooses an amount and a victim. The player holding the most money may die unless the high-cash flip threshold of eight hundred or one thousand is reached. Then everyone who donated to the threshold recipient is eliminated instead.',
+  'Drawn & Quartered':'At-risk players draw the prompt on their devices. Their drawings are shown or submitted to the room, and the rest of the room votes for the worst drawing. The player whose drawing receives the most worst-drawing votes is eliminated. Make it recognizable unless making it terrible is part of the strategy.',
+  'Dumb Waiters':'Three or more at-risk players secretly choose left or right, representing elevators or canoes. Everyone lives if everyone picks the same side. If the group splits, the heavier side crashes and everyone on that side dies. With even sides, a weighted dummy is used to break the tie.',
+  Fingers:'At-risk players choose one of the four numbered fingers to sever for thirty-three dollars. That permanently disables the matching multiple-choice answer button until that player dies and becomes a ghost. Choose strategically, because losing a button can remove a future answer option.',
+  Gifts:'At-risk players open mystery boxes. Everyone normally receives fifty dollars except one player, who receives a cursed family heirloom. The heirloom changes that player’s trivia rules and triggers a special survival question at the end. Remember who opened the cursed gift.',
+  Greed:'At-risk players secretly enter a dollar amount from zero to one thousand. The highest and lowest amounts, including ties, are eliminated. Do not assume safe extremes will save you, and do not copy a likely popular number unless you are confident.',
+  'High Rollers':'At-risk players begin with three dice, plus any bonus dice assigned by safe players. Everyone rolls and the highest total is eliminated. High totals are dangerous here, so watch both your own result and the full table before assuming you are safe.',
+  'Lock & Key':'This is the multiplayer sudden-death finale. Players in rising-water tanks take turns selecting keys from a shared pool. Only one key works. A player who picks the wrong key drowns, and turns continue until the working key is found or the round’s survival rules resolve.',
+  'Loser Wheel':'One at-risk player spins a wheel containing five Death wedges and one Life wedge. There is a one-in-six chance of survival. Once the wheel is spun, the result is final unless a special rule or bonus specifically changes it.',
+  Math:'Players solve rapid-fire arithmetic problems. Wrong answers cause a brief stun. At-risk players are compared for the lowest score, and an at-risk player who is beaten by a safe player may be eliminated. Answer quickly, but avoid a string of stunned mistakes.',
+  Memory:'Players briefly view a grid of red tiles, then recreate the pattern on their screens. Accuracy is scored. The least accurate at-risk player is eliminated, and an at-risk player beaten by a safe player may also be eliminated.',
+  'Mind Meld':'Players receive a category prompt, sometimes with a letter restriction. Type a fitting answer. An at-risk player who matches another player’s answer dies. Obvious answers are easy to match, so try for a valid answer that others are less likely to choose.',
+  Mirror:'Ghost Aunt Mildred writes a sample word and then a secret word on the mirror. Safe players submit decoys while at-risk players try to type Mildred’s word. If an at-risk player chooses a decoy or the wrong word, they are eliminated.',
+  Password:'At-risk players choose a secret four- or five-letter English word. Safe players and ghosts submit guesses and receive Wordle-style letter feedback. If a player’s secret word is guessed, that player dies, so choose a hard word and interpret feedback carefully.',
+  Patterns:'Players memorize a sequence of four to six cards, then recall either the colors or weapon icons in order. Accuracy and completion time decide the lowest scorers. A low scorer or at-risk player beaten by a safe player is eliminated.',
+  Pegs:'Safe players place at least three lethal skulls in slots at the bottom of the Plinko board. At-risk players choose a drop zone and release their chip. If the chip lands on a skull or other loss route, the player is eliminated.',
+  Pits:'One fewer sleeping bag than the number of at-risk players is placed for the round. At-risk players secretly choose a bag. If two or more choose the same bag, that bag collapses into a pit and everyone sharing it dies.',
+  Pouring:'Players inspect a partially filled glass and hold one button to pour blood into a measuring cup. Aim to finish as close to one hundred percent as possible without overflowing. An at-risk player is also eliminated if a safe player scores better than them.',
+  Quiplash:'Two at-risk players receive the same prompt and type funny responses. Safe players and the audience vote head-to-head. The response with fewer votes loses and that at-risk player is eliminated.',
+  Roasted:'Players hold a button to toast marshmallows to match a target shade. The target vanishes once cooking begins, so remember the shade and watch the cooking carefully. At-risk players beaten by a safe player’s closest match are eliminated.',
+  Rules:'Players solve rapid logic puzzles by following the displayed conditional rules. Speed and accuracy determine the score. The lowest-scoring at-risk player is eliminated, or anyone beaten by a safe player under the standard comparison rule.',
+  Skewers:'At-risk players choose a tile to hide on. Safe players place straight swords or Tetris-shaped bombs. An at-risk player impaled or caught in an explosion is eliminated. Safe players should spread threats, while at-risk players hide unpredictably.',
+  'Skull Dice':'At-risk players repeatedly roll to build a score toward twenty-one without busting. Safe players can roll skull dice, adding one to every victim’s total for each skull. Anyone over twenty-one or finishing with the lowest score dies.',
+  Words:'Each player receives a pool of twenty-five random letters and taps tiles to spell the longest valid English word. Shortest words are eliminated, and an at-risk player beaten by a safe player may also be eliminated.',
+  'Worst Answer':'Two or more at-risk players write answers to a prompt. The rest of the room votes for the answer they hate most. The author of the answer receiving the most hate votes is eliminated.'
+};
 function triviaMinigameHost(v){
   const title=v.challengeTitle||v.title;
   const scene=TRIVIA_MINIGAME_SCENES[title]||['🎲','The challenge chamber'];
@@ -678,8 +760,12 @@ function triviaMinigameHost(v){
       h('p',{class:'story-meta'},v.kicker),
       h('h1',title),
       h('div',{class:'minigame-mechanic'},v.mechanic||v.question)),
+    h('div',{class:'trivia-rule-card minigame-explanation'},h('strong','How to play'),h('p',TRIVIA_MINIGAME_EXPLANATIONS[title]||v.mechanic||v.question)),
     h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},
       h('div',{class:'stage-backdrop'}),
+      h('div',{class:'stage-motion stage-motion-left'},scene[0]),
+      h('div',{class:'stage-motion stage-motion-right'},scene[0]),
+      h('div',{class:'stage-sparks'},'✦ ✦ ✦'),
       h('div',{class:'stage-props'},scene[0],
         h('span',{class:'prop prop-a'},scene[0]),
         h('span',{class:'prop prop-b'},scene[0]),
@@ -723,17 +809,17 @@ function host(v){
       h('div',{class:'duel-arena'},cards),
       !v.reveal&&h('div',{class:'cd',id:'cd'}),!v.reveal&&h('p','Vote on your phone!'),strip(v));
   }
-  if(v.screen.startsWith('story-'))return storyHost(v);
+  if(v.screen.startsWith('story-')||v.screen.startsWith('trivia-'))return storyHost(v);
   if(v.screen==='wager')return witsBoard(v);
   if(v.screen==='witsReveal')return witsBoard(v,true);
   if(v.screen==='answers')return h('div',{class:'c'},h('h1',v.title),
     v.subtitle&&h('h2',v.subtitle),
     h('div',{class:'row'},v.list.map(a=>h('div',{class:'ans'},a.name,h('b',a.val)))),h('div',{class:'cd',id:'cd'}));
   if(v.screen==='board'){
-    const ps=[...v.players].sort((a,b)=>b.score-a.score);
+    const ps=[...v.players].sort((a,b)=>(v.game==='trivia'?(b.money||0)-(a.money||0):b.score-a.score));
     return h('div',{class:'c'},h('h1',v.winner|| (v.final?'🏆 Final scores':'Scores')),
-      ps.map((p,i)=>h('div',{class:'rank'},h('span',(i+1)+'. '+p.name),
-        h('span',v.game==='trivia'?`${p.score} · 🔎 ${p.clues} clues`:p.score))),
+      ps.map((p,i)=>h('div',{class:'rank'+(p.alive===false?' eliminated':'')},h('span',(i+1)+'. '+(p.av||'')+' '+p.name+(p.alive===false?' 💀':'')+(p.atRisk?' ⚠️':'')),
+        h('span',v.game==='trivia'?`$${p.money||0} · ${p.score} pts`:`${p.score}`))),
       v.roles&&h('div',{class:'card'},h('h2','The secret roles'),v.roles.map(p=>h('p',p.name+': '+p.role))),
       v.final&&h('div',{},h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu')));
   }
@@ -765,8 +851,20 @@ function triviaMinigameUI(v,submit,wrap,cd){
     case 'Roasted': return number(title==='Greed'?'Lock amount':'Lock value',title==='Greed'?0:0,title==='Greed'?1000:120);
     case 'Decisions Decisions': return buttons(['Take','Abstain']);
     case 'Dice': {
-      const roll=h('button',{class:'btn',onclick:()=>submit({value:3+Math.floor(Math.random()*16)})},'Roll three dice');
-      return wrap(h('h3',title),h('p',v.question),roll,cd);
+      const dice=[h('b','?'),h('b','?'),h('b','?')];
+      const display=h('div',{class:'phone-dice'},...dice);
+      const roll=h('button',{class:'btn',onclick:e=>{
+        e.currentTarget.disabled=true;display.classList.add('rolling');
+        let ticks=0;
+        const timer=setInterval(()=>{
+          const shown=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+          display.replaceChildren(...shown.map(n=>h('b',n)));
+          if(++ticks>=8){clearInterval(timer);display.classList.remove('rolling');
+            submit({value:shown.reduce((a,b)=>a+b,0)});
+          }
+        },70);
+      }},'Roll three dice');
+      return wrap(h('h3',title),h('p',v.question),display,roll,cd);
     }
     case 'Dictation':
     case 'Mirror':
@@ -781,8 +879,20 @@ function triviaMinigameUI(v,submit,wrap,cd){
     case 'Fingers': return buttons(['1','2','3','4']);
     case 'Gifts': return buttons(['Box 1','Box 2','Cursed heirloom']);
     case 'High Rollers': {
-      const roll=h('button',{class:'btn',onclick:()=>submit({value:3+Math.floor(Math.random()*16)})},'Roll dice');
-      return wrap(h('h3',title),h('p',v.question),roll,cd);
+      const dice=[h('b','?'),h('b','?'),h('b','?')];
+      const display=h('div',{class:'phone-dice'},...dice);
+      const roll=h('button',{class:'btn',onclick:e=>{
+        e.currentTarget.disabled=true;display.classList.add('rolling');
+        let ticks=0;
+        const timer=setInterval(()=>{
+          const shown=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+          display.replaceChildren(...shown.map(n=>h('b',n)));
+          if(++ticks>=8){clearInterval(timer);display.classList.remove('rolling');
+            submit({value:shown.reduce((a,b)=>a+b,0)});
+          }
+        },70);
+      }},'Roll dice');
+      return wrap(h('h3',title),h('p',v.question),display,roll,cd);
     }
     case 'Lock & Key': return buttons(['1','2','3','4','5','6'],x=>({action:Number(x)}));
     case 'Loser Wheel': {

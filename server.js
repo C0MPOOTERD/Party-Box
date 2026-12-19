@@ -922,7 +922,7 @@ G.trivia = {
     setPhase(room, {
       accept: 'submit', secs: 35,
       hv: {
-        screen: 'trivia-question', kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
+        screen: 'trivia-question', round: story.round, kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
         title: 'Trivia', question: chapter.question, choices,
         playersRequired: room.players.length
       },
