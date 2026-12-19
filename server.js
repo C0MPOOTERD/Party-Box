@@ -474,7 +474,7 @@ function triviaChallengeSucceeded(game, answer, safeAnswers, room) {
     case 'High Rollers': return Number.isFinite(value) && value < 16;
     case 'Lock & Key': return Number(action) === game.key;
     case 'Loser Wheel': return action === 'Life';
-    case 'Math': return Number(action) === 42;
+    case 'Math': return (typeof answer === 'object' && Number(answer.score) >= 3) || Number(action) === 42;
     case 'Memory': return Array.isArray(answer) && answer.join(',') === game.sequence.join(',');
     case 'Mind Meld': {
       const answers = Object.values(room.triviaStory.challengeAnswers).map(storyChallengeAnswer);
@@ -488,7 +488,7 @@ function triviaChallengeSucceeded(game, answer, safeAnswers, room) {
     case 'Pouring': return value >= 95 && value <= 100;
     case 'Quiplash': return typeof text === 'string' && text.trim().length >= 8;
     case 'Roasted': return value >= 45 && value <= 55;
-    case 'Rules': return action === 'If even, choose blue';
+    case 'Rules': return action === 'Blue' || action === 'Red';
     case 'Skewers': return !game.traps.includes(Number(action));
     case 'Skull Dice': return typeof answer === 'object' && value <= 21;
     case 'Words': return typeof text === 'string' && /^[a-z]{4,}$/i.test(text.trim());

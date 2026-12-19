@@ -209,6 +209,11 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .phone-dice{display:flex;justify-content:center;gap:12px;margin:18px 0}
 .phone-dice b{display:grid;place-items:center;width:64px;height:64px;border:3px solid #f6cb65;border-radius:14px;background:#fff;color:#24152f;font-size:2rem;box-shadow:0 7px 0 #09070d}
 .phone-dice.rolling b{animation:dicePhoneRoll .14s linear infinite alternate}
+.loser-wheel{display:grid;place-items:center;width:220px;height:220px;margin:18px auto;border:12px solid #f6cb65;border-radius:50%;background:conic-gradient(#ff5d73 0 300deg,#4fd1c5 300deg 360deg);color:#fff;font-weight:1000;text-align:center;transform:rotate(var(--wheel-turn,-45deg));box-shadow:0 12px 0 #09070d,0 0 40px #ff5d7355}
+.loser-wheel.spinning{animation:wheelPhoneSpin .9s cubic-bezier(.12,.72,.18,1) both}
+.pour-meter{height:180px;width:88px;margin:16px auto;border:5px solid #fff;border-radius:12px 12px 30px 30px;overflow:hidden;display:flex;align-items:flex-end;background:#ffffff22}
+.pour-fill{width:100%;height:0;background:linear-gradient(#b73e50,#7e1f32);transition:height .05s linear}
+.trivia-mini-status{font-weight:900;color:#ffe5a6}
 .stage-props .prop{position:absolute;font-size:2.8rem}
 .prop-a{left:12%;bottom:20%;animation:propFloat 2.1s ease-in-out infinite alternate}
 .prop-b{right:14%;top:18%;animation:propFloat 1.6s .3s ease-in-out infinite alternate-reverse}
@@ -232,6 +237,7 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes stageMotionRight{0%{transform:translateX(80px) rotate(12deg)}50%{transform:translateX(-520px) rotate(-12deg)}100%{transform:translateX(-980px) rotate(12deg)}}
 @keyframes sparkDrift{from{transform:translateY(-18px) scale(.8);letter-spacing:1.2em}to{transform:translateY(18px) scale(1.1);letter-spacing:.35em}}
 @keyframes dicePhoneRoll{from{transform:rotate(-18deg) translateY(-5px)}to{transform:rotate(18deg) translateY(5px)}}
+@keyframes wheelPhoneSpin{to{transform:rotate(1800deg)}}
 @keyframes propFloat{to{transform:translateY(-24px) rotate(12deg)}}
 @keyframes propSpin{to{transform:rotate(360deg)}}
 @keyframes wheelSpin{to{transform:rotate(360deg)}}
@@ -862,91 +868,132 @@ function host(v){
 // ---------- player phone ----------
 function triviaMinigameUI(v,submit,wrap,cd){
   const title=v.title;
-  const buttons=(items,payload=x=>({action:x}))=>wrap(h('h3',title),h('p',v.question),
-    h('div',{class:'story-options'},items.map(x=>h('button',{class:'story-option',onclick:()=>submit(payload(x))},x))),cd);
-  const text=(label,placeholder)=>{
+  const explanation=TRIVIA_MINIGAME_EXPLANATIONS[title];
+  const buttons=(prompt,items,payload=x=>({action:x}))=>wrap(h('h3',title),h('p',prompt||v.question),
+    h('div',{class:'story-options'},items.map(x=>h('button',{class:'story-option',onclick:()=>submit(payload(x))},x))),cd,
+    h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+  const text=(prompt,label,placeholder)=>{
     const input=h('input',{class:'in',placeholder});
-    return wrap(h('h3',title),h('p',v.question),input,h('button',{class:'btn',onclick:()=>submit({text:input.value})},label),cd);
+    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({text:input.value})},label),cd,
+      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
   };
-  const number=(label,min=0,max=1000)=>{
+  const number=(prompt,label,min=0,max=1000)=>{
     const input=h('input',{class:'in',type:'number',min,max,value:''});
-    return wrap(h('h3',title),h('p',v.question),input,h('button',{class:'btn',onclick:()=>submit({value:Number(input.value)})},label),cd);
+    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({value:Number(input.value)})},label),cd,
+      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+  };
+  const rollDice=(count=3)=>{
+    const display=h('div',{class:'phone-dice'},...Array.from({length:count},()=>h('b','?')));
+    let final=[];
+    const roll=h('button',{class:'btn',onclick:e=>{
+      e.currentTarget.disabled=true;display.classList.add('rolling');
+      let ticks=0;
+      const timer=setInterval(()=>{
+        final=Array.from({length:count},()=>1+Math.floor(Math.random()*6));
+        display.replaceChildren(...final.map(n=>h('b',n)));
+        if(++ticks>=9){clearInterval(timer);display.classList.remove('rolling');submit({value:final.reduce((a,b)=>a+b,0),dice:final});}
+      },70);
+    }},count===3?'Roll three dice':'Roll dice');
+    return wrap(h('h3',title),h('p',v.question),display,roll,cd,
+      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
   };
   switch(title){
-    case 'Arena': return buttons(['Attack','Defend','Grab cash']);
-    case 'Chalices':
-    case 'Pegs':
-    case 'Pits':
-    case 'Skewers': return buttons(['1','2','3','4','5','6'],x=>({action:Number(x)}));
-    case 'Counting':
-    case 'Greed':
-    case 'Pouring':
-    case 'Roasted': return number(title==='Greed'?'Lock amount':'Lock value',title==='Greed'?0:0,title==='Greed'?1000:120);
-    case 'Decisions Decisions': return buttons(['Take','Abstain']);
-    case 'Dice': {
-      const dice=[h('b','?'),h('b','?'),h('b','?')];
-      const display=h('div',{class:'phone-dice'},...dice);
-      const roll=h('button',{class:'btn',onclick:e=>{
-        e.currentTarget.disabled=true;display.classList.add('rolling');
-        let ticks=0;
-        const timer=setInterval(()=>{
-          const shown=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
-          display.replaceChildren(...shown.map(n=>h('b',n)));
-          if(++ticks>=8){clearInterval(timer);display.classList.remove('rolling');
-            submit({value:shown.reduce((a,b)=>a+b,0)});
-          }
-        },70);
-      }},'Roll three dice');
-      return wrap(h('h3',title),h('p',v.question),display,roll,cd);
+    case 'Arena': {
+      let action=null,target=null;
+      const status=h('p',{class:'trivia-mini-status'},'1. Choose action  2. Choose target');
+      const actions=h('div',{class:'story-options'},['Attack','Defend','Grab cash'].map(x=>h('button',{class:'story-option',onclick:()=>{action=x;status.textContent='Action locked: '+x+(x==='Attack'?' — choose a target.':' — lock in.');}},x)));
+      const targets=h('div',{class:'story-options'},['Player 1','Player 2','Player 3'].map(x=>h('button',{class:'story-option',onclick:()=>{target=x;status.textContent='Locked: '+action+' '+(target?'=> '+target:'');}},x)));
+      return wrap(h('h3',title),h('p','Secretly choose an action and, for Attack, a target.'),status,actions,targets,h('button',{class:'btn',onclick:()=>submit({action,target})},'Lock secret choice'),cd);
     }
+    case 'Chalices': return buttons('Choose one unpoisoned chalice, or guess incorrectly and meet the cup.',['Cup 1','Cup 2','Cup 3','Cup 4'],x=>({action:x}));
+    case 'Counting': return number('Eyeballs bounced and fell. Type your final estimate.', 'Lock estimate',0,500);
+    case 'Decisions Decisions': return buttons('The $2,000 pile is on the table. Choose without discussing?',['Take','Abstain'],x=>({action:x}));
+    case 'Dice': return rollDice(3);
     case 'Dictation':
-    case 'Mirror':
-    case 'Mind Meld':
-    case 'Password':
-    case 'Words':
-    case 'Drawn & Quartered':
-    case 'Quiplash':
-    case 'Worst Answer': return text('Submit','Type here…');
-    case 'Donations': return number('Donate',0,500);
-    case 'Dumb Waiters': return buttons(['left','right']);
-    case 'Fingers': return buttons(['1','2','3','4']);
-    case 'Gifts': return buttons(['Box 1','Box 2','Cursed heirloom']);
-    case 'High Rollers': {
-      const dice=[h('b','?'),h('b','?'),h('b','?')];
-      const display=h('div',{class:'phone-dice'},...dice);
-      const roll=h('button',{class:'btn',onclick:e=>{
-        e.currentTarget.disabled=true;display.classList.add('rolling');
-        let ticks=0;
-        const timer=setInterval(()=>{
-          const shown=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
-          display.replaceChildren(...shown.map(n=>h('b',n)));
-          if(++ticks>=8){clearInterval(timer);display.classList.remove('rolling');
-            submit({value:shown.reduce((a,b)=>a+b,0)});
-          }
-        },70);
-      }},'Roll dice');
-      return wrap(h('h3',title),h('p',v.question),display,roll,cd);
+      return text('Type as many exact matching passage words as you can.','Submit passage','Words from the host passage');
+    case 'Donations': {
+      const amount=h('input',{class:'in',type:'number',min:0,max:500,value:250});
+      const recipient=h('select',{class:'in'},h('option',{value:''},'Choose a victim'),h('option',{value:'Player 1'},'Player 1'),h('option',{value:'Player 2'},'Player 2'),h('option',{value:'Player 3'},'Player 3'));
+      return wrap(h('h3',title),h('p','Give from your $500 and choose one victim secretly.'),amount,recipient,h('button',{class:'btn',onclick:()=>submit({value:Number(amount.value),recipient:recipient.value})},'Donate'),cd);
     }
-    case 'Lock & Key': return buttons(['1','2','3','4','5','6'],x=>({action:Number(x)}));
+    case 'Drawn & Quartered': {
+      const prompt=h('div',{class:'story-scene'},'Your prompt: draw the strangest “worst” interpretation that still looks intentional.');
+      const drawing=h('textarea',{class:'in',placeholder:'Describe the drawing you would submit…',rows:4});
+      return wrap(h('h3',title),prompt,drawing,h('button',{class:'btn',onclick:()=>submit({text:drawing.value})},'Submit drawing'),cd);
+    }
+    case 'Dumb Waiters': return buttons('Choose a side. Everyone choosing the same side lives.',['Left','Right'],x=>({action:x}));
+    case 'Fingers': return buttons('Spend $33 to permanently disable one answer number.',['Finger 1','Finger 2','Finger 3','Finger 4'],x=>({action:x}));
+    case 'Gifts': return buttons('Open exactly one box. The cursed box changes trivia rules.',['Box 1','Box 2','Box 3','Cursed box'],x=>({action:x}));
+    case 'Greed': return number('Secretly enter $0–$1,000. Ties count.','Lock amount',0,1000);
+    case 'High Rollers': return rollDice(3);
+    case 'Lock & Key': return buttons('Choose from the shared key pool. Only one key works.',['Key 1','Key 2','Key 3','Key 4','Key 5','Key 6'],x=>({action:x}));
     case 'Loser Wheel': {
-      const spin=h('button',{class:'btn',onclick:()=>submit({action:Math.floor(Math.random()*6)===0?'Life':'Death'})},'Spin');
-      return wrap(h('h3',title),h('p','Five Death wedges and one Life wedge.'),spin,cd);
+      const wheel=h('div',{class:'loser-wheel',style:'--wheel-turn:-45deg'},'1 LIFE / 5 DEATH');
+      const spin=h('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;wheel.style.setProperty('--wheel-turn',`${720+Math.floor(Math.random()*1080)}deg`);wheel.classList.add('spinning');setTimeout(()=>submit({action:Math.floor(Math.random()*6)===0?'Life':'Death'}),900)}},'Spin');
+      return wrap(h('h3',title),h('p','Five Death wedges, one Life wedge.'),wheel,spin,cd);
     }
     case 'Math': {
+      const problems=['6 × 7','48 ÷ 6','15 + 27','81 − 34'];
+      const answers=[42,8,42,47];
+      let i=0,score=0,done=h('p',{class:'trivia-mini-status'},'Problem 1 of 4');
       const input=h('input',{class:'in',type:'number'});
-      return wrap(h('h3',title),h('div',{class:'trivia-big'},'6 × 7 = ?'),input,h('button',{class:'btn',onclick:()=>submit({action:Number(input.value)})},'Answer'),cd);
+      const question=h('div',{class:'trivia-big'},problems[i]);
+      const next=h('button',{class:'btn',onclick:()=>{
+        if(Number(input.value)===answers[i])score++;
+        i++;
+        if(i>=problems.length){submit({action:score,value:score,score});return}
+        question.textContent=problems[i];done.textContent=`Problem ${i+1} of ${problems.length} · score ${score}`;input.value='';
+      }},'Submit & next');
+      return wrap(h('h3',title),done,question,input,next,cd);
     }
     case 'Memory':
     case 'Patterns': {
-      const seq=v.sequence||[1,3,2], recall=[], recalled=h('div',{},'Your recall:');
-      const pad=h('div',{class:'story-options'},[1,2,3,4].map(n=>h('button',{class:'story-option',onclick:()=>{recall.push(n);recalled.textContent='Your recall: '+recall.join(' ') }},n)));
-      return wrap(h('h3',title),h('p','Memorize:'),h('div',{class:'trivia-pattern'},seq.map(n=>h('b',n))),recalled,pad,
-        h('button',{class:'btn',onclick:()=>submit(recall)},'Lock recall'),cd);
+      const seq=(v.sequence||[1,3,2,4]).slice(0, title==='Patterns'?6:5);
+      const pattern=h('div',{class:'trivia-pattern'},seq.map(n=>h('b',n)));
+      const recall=[],recalled=h('div',{class:'trivia-mini-status'},'Your recall:');
+      const pad=h('div',{class:'story-options'},[1,2,3,4,5,6].map(n=>h('button',{class:'story-option',onclick:()=>{recall.push(n);recalled.textContent='Your recall: '+recall.join(' ') }},n)));
+      const timer=h('p',{class:'trivia-mini-status'},'Memorize now — this pattern hides shortly.');
+      setTimeout(()=>pattern.hidden=true,3500);
+      return wrap(h('h3',title),timer,h('p','Memorize:'),pattern,recalled,pad,h('button',{class:'btn',onclick:()=>submit(recall)},'Lock recall'),cd);
     }
-    case 'Rules': return buttons(['If even, choose blue','If odd, choose red','Choose either']);
-    case 'Skull Dice': return number('Bank score',0,21);
+    case 'Mind Meld': return text('Name one fitting category answer. The most obvious answers are likely to match.','Lock answer','Category answer');
+    case 'Mirror': return text('Type Mildred’s secret word, not a safe-player decoy.','Lock word','Secret word');
+    case 'Password': return text('At-risk player: enter a 4–5 letter secret word.','Lock secret word','Four or five letters');
+    case 'Pegs': return buttons('Choose a drop zone.',['Slot 1','Slot 2','Slot 3','Slot 4'],x=>({action:x}));
+    case 'Pits': return buttons('Choose one sleeping bag secretly.',['Bag 1','Bag 2','Bag 3','Bag 4'],x=>({action:x}));
+    case 'Pouring': {
+      let percent=0,holding=false,timer;
+      const meter=h('div',{class:'pour-meter'},h('div',{class:'pour-fill'}));
+      const fill=meter.firstElementChild;
+      const down=()=>{
+        if(holding)return;holding=true;
+        timer=setInterval(()=>{percent=Math.min(120,percent+2);fill.style.height=percent+'%';},50);
+      };
+      const up=()=>{holding=false;clearInterval(timer);submit({value:percent});};
+      const pour=h('button',{class:'btn',onmousedown:down,onmouseup:up,onmouseleave:()=>{if(holding)up()},ontouchstart:down,ontouchend:up},'Hold to pour');
+      return wrap(h('h3',title),h('p','Release between 95% and 100%.'),meter,pour,cd);
+    }
+    case 'Quiplash': return text('Write the funniest answer to the prompt shown on screen.','Submit answer','Funny response');
+    case 'Roasted': {
+      let shade=50,timer;
+      const meter=h('div',{class:'pour-meter'},h('div',{class:'pour-fill',style:'height:50%'}));
+      const fill=meter.firstElementChild;
+      const start=()=>{timer=setInterval(()=>{shade=Math.min(100,shade+(Math.random()<.5?1:2));fill.style.height=shade+'%'},90)};
+      const stop=()=>{clearInterval(timer);submit({value:shade})};
+      return wrap(h('h3',title),h('p','Start cooking, watch the hidden target, and stop near the target shade.'),meter,h('button',{class:'btn',onclick:()=>{start();}},'Start'),h('button',{class:'btn alt',onclick:stop},'Stop'),cd);
+    }
+    case 'Rules': return buttons('If the number is even choose blue; if odd choose red.',['Blue','Red'],x=>({action:x}));
+    case 'Skewers': return buttons('Choose a tile to hide on.',['Tile 1','Tile 2','Tile 3','Tile 4','Tile 5','Tile 6'],x=>({action:x}));
+    case 'Skull Dice': {
+      let total=0;
+      const status=h('p',{class:'trivia-mini-status'},'Score: 0');
+      const roll=h('button',{class:'btn',onclick:()=>{const die=1+Math.floor(Math.random()*6);total+=die;status.textContent=`Score: ${total} · rolled ${die}${total>21?' — busted!':''}`}},'Roll');
+      return wrap(h('h3',title),h('p','Roll toward 21, but do not bust.'),status,roll,h('button',{class:'btn alt',onclick:()=>submit({value:total})},'Bank score'),cd);
+    }
+    case 'Words': return text('Use the random letter pool shown on screen to make your longest valid word.','Submit word','Longest word');
+    case 'Worst Answer': return text('Write an answer to the prompt. The room votes for the one it hates most.','Submit answer','Your answer');
   }
-  return text('Submit','Type here…');
+  return text('Complete the prompt.','Submit','Type here…');
 }
 
 function triviaSafeMinigameUI(v,submit,wrap,cd){
