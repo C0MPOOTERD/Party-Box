@@ -1330,6 +1330,10 @@ wss.on('connection', ws => {
     const room = ws.room; if (!room) return;
     room.last = Date.now();
     if (ws.isHost) {
+      if (m.t === 'skip') {
+        fire(room);
+        return;
+      }
       if (m.t === 'leave') {
         clearTimeout(room.timer);
         room.host = null;

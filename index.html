@@ -250,6 +250,8 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes dividerPulse{from{filter:drop-shadow(0 0 5px #65dfff) drop-shadow(0 0 10px #f55b76)}to{filter:drop-shadow(0 0 12px #a5f8ff) drop-shadow(0 0 22px #ff7080)}}
 .host-quit{position:absolute;top:14px;left:14px;z-index:5;padding:10px 17px;border:1px solid #ffffff66;border-radius:999px;background:#10121dcc;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0005;transition:background .15s,transform .15s}
 .host-quit:hover{background:#ff5360;transform:translateY(-2px)}
+.host-skip{position:absolute;top:14px;right:76px;z-index:5;padding:10px 17px;border:1px solid #ffffff66;border-radius:999px;background:#10121dcc;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0005}
+.announcer-toggle{position:fixed;right:64px;top:10px;z-index:12;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;background:#10121dde;color:#fff;font-weight:800;cursor:pointer}
 .quit-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#05030acc;backdrop-filter:blur(8px)}
 .quit-dialog{width:min(440px,100%);padding:28px;border:1px solid #ffffff44;border-radius:24px;background:linear-gradient(145deg,#302052,#151122);box-shadow:0 24px 80px #000b;text-align:center;animation:pop .25s both}
 .quit-dialog h2{font-size:1.8rem}
@@ -430,7 +432,21 @@ function confetti(){
     document.body.append(c);setTimeout(()=>c.remove(),6500);
   }
 }
-let announcerEnabled=true;
+let announcerEnabled=false;
+function enableAnnouncer(){
+  if(!('speechSynthesis' in window)){alert('Voice announcements are not supported by this browser.');return}
+  announcerEnabled=true;
+  unlock();
+  speechSynthesis.cancel();
+  const test=new SpeechSynthesisUtterance('Announcer is ready.');
+  const voices=speechSynthesis.getVoices();
+  test.voice=voices.find(v=>/male/i.test(v.name))||
+    voices.find(v=>/(daniel|david|alex|fred|google us english)/i.test(v.name))||
+    voices.find(v=>/^en/i.test(v.lang))||voices[0]||null;
+  test.rate=.92;test.pitch=.82;test.volume=.92;
+  speechSynthesis.speak(test);
+  render();
+}
 function announce(text){
   if(!announcerEnabled||S.role!=='host'||!('speechSynthesis' in window)||!text)return;
   speechSynthesis.cancel();
@@ -443,24 +459,37 @@ function announce(text){
   utterance.rate=.92;utterance.pitch=.82;utterance.volume=.92;
   speechSynthesis.speak(utterance);
 }
+const GAME_EXPLANATIONS={
+  quip:'Quip Clash is a head-to-head writing and voting game. Each player writes funny answers to prompts, then everyone votes for the answer they prefer in each matchup. The authors of winning answers score, and the final score screen shows the leaderboard.',
+  tko:'Shirt Showdown asks players to create slogans and drawings, combine them into shirts, and vote through head-to-head shirt matchups. Follow the phone prompts for writing, drawing, designing, and voting. The host will reveal match winners and the final scores.',
+  job:'Job Jam is an interview-answer game built from players’ word banks. Follow the host prompt, combine the allowed words into convincing or funny answers, and submit before the timer ends. Players vote or the final scoring phase ranks the answers.',
+  fake:'Fake Out gives most players the real question while one player is secretly the faker and cannot see it. Everyone gives a 1–5 response, then the group tries to identify the faker. Blend in if you are the faker; notice unusual answers if you are not.',
+  wits:'Wits & Wagers has two phases: estimate the host question, then wager chips on the guess you think is closest. Choose a target guess and a wager, lock in before time expires, and watch the reveal. Closest estimate and successful wagers earn points.',
+  joke:'Joke-tastic is a writing and voting game. Build joke questions and punchlines in the banks, compose joke pairs, then vote in the head-to-head rounds. Follow the prompts on the host and phone; unusual pairings are allowed unless the rules say otherwise.',
+  trivia:'Trivia Party alternates trivia rounds and random at-risk mini-games. Answer correctly to earn money and stay safe. Miss and become at-risk for the next mini-game. Mini-game winners can become safe; eliminations are marked and the final winner is the highest-cash player among surviving safe players.',
+  mafia:'Mafia is a social-deduction game with secret roles. Mafia act at night, while detective and doctor roles have protective or investigative actions. During the day, discuss, accuse, and vote to eliminate one suspect. The win condition is explained on the final role/round screens.'
+};
 function hostAnnouncer(n,o){
-  if(!n||n.game!=='trivia')return;
-  if(o&&o.screen===n.screen)return;
-  if(n.screen==='trivia-question'){
+  if(o&&o.screen===n.screen&&o.title===n.title&&o.round===n.round)return;
+  if(n.game==='trivia'&&n.screen==='trivia-question'){
     announce(`Trivia round ${n.round||''}. Answer on your phones. Correct answers earn money and keep you safe. Miss it and you are at risk.`);
-  }else if(n.screen==='trivia-standings'){
+  }else if(n.game==='trivia'&&n.screen==='trivia-standings'){
     const sorted=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(b.money||0)-(a.money||0));
     const last=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(a.money||0)-(b.money||0))[0];
     announce(`Standings. ${sorted[0]?.name||'Nobody'} leads with ${sorted[0]?.money||0} dollars. ${last?last.name+' is bringing up the rear.':''} Correct answers are safe. Misses are at risk.`);
-  }else if(n.screen==='story-transition'){
+  }else if(n.game==='trivia'&&n.screen==='story-transition'){
     announce('The mini-game is next. At-risk players must survive. Safe players may have control in some challenges. Read the rules on screen.');
-  }else if(n.screen==='story-challenge'){
+  }else if(n.game==='trivia'&&n.screen==='story-challenge'){
     const explanation=TRIVIA_MINIGAME_EXPLANATIONS[n.title];
     announce(`${n.title}. ${explanation||n.mechanic||n.question||''}`);
-  }else if(n.screen==='story-challenge-reveal'){
+  }else if(n.game==='trivia'&&n.screen==='story-challenge-reveal'){
     announce(`The ${n.challengeTitle||n.title||'mini-game'} results are in.`);
-  }else if(n.screen==='trivia-ending'){
+  }else if(n.game==='trivia'&&n.screen==='trivia-ending'){
     announce(`Final standings. ${n.winner||'We have a winner'}.`);
+  }else{
+    const title=n.title?n.title+'. ':'';
+    const sub=n.sub?n.sub+' ':'';
+    announce(`${title}${sub}${GAME_EXPLANATIONS[n.game]||''}`);
   }
 }
 function cue(o,n){
@@ -553,6 +582,8 @@ function render(){
   a.replaceChildren();
   document.querySelectorAll('.mute').forEach(x=>x.remove());
   document.body.append(h('button',{class:'mute',title:'Sound on/off',onclick:()=>{muted=!muted;localStorage.setItem('pbmute',muted?'1':'0');unlock();render()}},muted?'🔇':'🔊'));
+  document.querySelectorAll('.announcer-toggle').forEach(x=>x.remove());
+  if(S.role==='host')document.body.append(h('button',{class:'announcer-toggle',title:'Enable spoken announcer',onclick:enableAnnouncer},announcerEnabled?'🎙️ Announcer on':'🎙️ Enable voice'));
   if(!S.role)return a.append(landing());
   if(S.role==='host'){
     const screen=host(S.view);
@@ -562,6 +593,7 @@ function render(){
     if(fx)screen.prepend(fx);
     if(S.view?.game&&S.view.screen!=='menu'){
       screen.append(h('button',{class:'host-quit',onclick:()=>{S.quitConfirm=true;render()}},'✕ Quit'));
+      if(S.view.screen!=='lobby')screen.append(h('button',{class:'host-skip',onclick:()=>send({t:'skip'})},'⏭ Skip'));
     }
     a.append(screen);
     if(S.quitConfirm)a.append(quitDialog());
@@ -789,6 +821,7 @@ function host(v){
   if(v.screen==='lobby'){
     const g=GAMES.find(x=>x.id===v.game);
     return h('div',{class:'c'},h('h2',g.e+' '+g.n),
+      h('div',{class:'trivia-rule-card host-game-explanation'},h('strong','How to play'),h('p',GAME_EXPLANATIONS[v.game]||g.d)),
       h('p','Scan to join, or go to ',h('b',location.host),' and enter the code:'),
       h('img',{class:'qr',src:'/qr.png?code='+encodeURIComponent(v.code),alt:'QR code to join room '+v.code}),
       h('div',{class:'code'},v.code),strip(v,true),h('p',v.players.length+' joined'),
