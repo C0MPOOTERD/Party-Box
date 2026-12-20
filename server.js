@@ -1035,7 +1035,12 @@ G.trivia = {
       hv: {
         screen: 'story-challenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
         title: game.title, scene: story.lastOutcome, question: rule.prompt, choices, playersRequired: count,
-        mechanic: game.mechanic
+        mechanic: game.mechanic,
+        challengeVisual: {
+          skullSlots: story.challenge.skullSlots,
+          poison: [],
+          choices: []
+        }
       },
       pv: p => challengeIds.has(p.id)
         ? {
@@ -1121,11 +1126,30 @@ G.trivia = {
     const story = room.triviaStory;
     if (!story || room.accept !== 'submit') return 'This round is not accepting answers.';
     if (story.phase === 'challenge') {
+      const actionValue = answer => {
+        if (typeof answer === 'object' && answer !== null) {
+          if (answer.action != null) return answer.action;
+          if (answer.value != null) return answer.value;
+        }
+        return answer;
+      };
       if (TRIVIA_SAFE_GAMES.has(story.challenge.title) && !story.challengeIds.includes(p.id)) {
         story.safeAnswers[p.id] = data;
+        if (story.challenge.title === 'Pegs') {
+          const slots = Object.values(story.safeAnswers).map(actionValue).map(Number).filter(Number.isFinite);
+          if (slots.length) story.challenge.skullSlots = [...new Set(slots)];
+        }
       } else {
         story.challengeAnswers[p.id] = data;
       }
+      room.hv.challengeVisual = {
+        skullSlots: story.challenge.skullSlots || [],
+        poison: Object.values(story.safeAnswers).map(actionValue),
+        choices: Object.entries(story.challengeAnswers).map(([id, answer]) => ({
+          name: nm(room, id),
+          action: actionValue(answer)
+        }))
+      };
       return true;
     }
     if (!Number.isInteger(data)) return 'Tap one of the answer buttons to submit your choice.';

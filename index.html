@@ -257,7 +257,83 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-quit{position:absolute;top:14px;left:14px;z-index:5;padding:10px 17px;border:1px solid #ffffff66;border-radius:999px;background:#10121dcc;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0005;transition:background .15s,transform .15s}
 .host-quit:hover{background:#ff5360;transform:translateY(-2px)}
 .host-skip{position:absolute;top:14px;right:76px;z-index:5;padding:10px 17px;border:1px solid #ffffff66;border-radius:999px;background:#10121dcc;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0005}
-.announcer-toggle{position:fixed;right:64px;top:10px;z-index:12;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;background:#10121dde;color:#fff;font-weight:800;cursor:pointer}
+.host-word-guide{max-width:980px;margin:0 auto 18px;padding:10px 16px;border:1px solid #ffffff55;border-radius:14px;background:#10121dcc;text-align:left;box-shadow:0 8px 24px #0005}
+.host-word-guide strong{color:var(--ac)}
+.host-word-guide p{display:inline;margin:0 0 0 8px}
+.trivia-visual{position:absolute;inset:16px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px)}
+.trivia-visual-grid{display:grid;grid-template-columns:repeat(4,46px);gap:10px}
+.trivia-visual-grid i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f5dc9b;color:#24152f;font-style:normal;font-weight:1000}
+.plinko-board{width:min(620px,94%);height:230px;position:relative;border:3px solid #f6cb65;border-radius:18px 18px 8px 8px;background:linear-gradient(#24334d,#151a2a)}
+.plinko-board .pegs{position:absolute;inset:20px 24px 58px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr);align-items:center;justify-items:center}
+.plinko-board .peg{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+.plinko-slots{position:absolute;left:20px;right:20px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.plinko-slot{height:48px;display:grid;place-items:center;border:2px solid #f6cb65;border-radius:8px;background:#26344a;font-weight:900}
+.plinko-slot.danger{background:#7d2638}
+.plinko-chip{position:absolute;top:-8px;width:26px;height:26px;border-radius:50%;background:#ffd166;border:3px solid #fff;z-index:3;transition:top 1.2s cubic-bezier(.2,.8,.3,1),left 1.2s cubic-bezier(.2,.8,.3,1)}
+.chalice-row{display:flex;gap:clamp(18px,5vw,52px);align-items:flex-end}
+.chalice{width:78px;height:105px;text-align:center}
+.chalice .cup{display:block;width:78px;height:54px;border-radius:8px 8px 30px 30px;background:linear-gradient(90deg,#d6d2ad,#fff1bb,#9d9a78);border:3px solid #5c4a34;box-shadow:0 8px 12px #0008}
+.chalice .stem{display:block;width:10px;height:38px;margin:-2px auto 0;background:#b9b18b}
+.chalice .base{display:block;width:58px;height:8px;margin:0 auto;border-radius:50%;background:#b9b18b}
+.chalice.poison .cup{background:linear-gradient(90deg,#8f2945,#d75a78,#652038)}
+.chalice.selected .cup{outline:4px solid #ffd166}
+.visual-token{min-width:76px;padding:16px 10px;border:3px solid #ffffff88;border-radius:16px;background:#ffffff18;font-size:2.2rem}
+.visual-choice-list{max-width:520px;margin:10px auto 0}
+.visual-choice-list span{display:inline-block;margin:4px;padding:5px 9px;border-radius:999px;background:#ffffff22}
+.trivia-visual{position:absolute;inset:14px;display:flex;align-items:center;justify-content:center;gap:14px}
+.scene-arena{width:min(760px,96%);height:220px;display:flex;align-items:center;justify-content:space-around;border:3px solid #f6cb65;border-radius:50% 50% 12px 12px;background:radial-gradient(circle,#a63b4d 0 18%,#2a1831 19% 65%,#17131e)}
+.scene-fighter{width:88px;height:130px;display:grid;place-items:end center;padding:12px;border-radius:45% 45% 12px 12px;background:#d9b08c;color:#24152f;font-size:3.2rem}
+.scene-cash{padding:12px 18px;border:3px dashed #7bc67b;border-radius:12px;background:#1f5a43;font-weight:1000}
+.scene-eyeballs{display:grid;grid-template-columns:repeat(6,44px);gap:8px;padding:18px;border:3px solid #f6cb65;border-radius:18px;background:#152a3e}
+.scene-eye{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:#151515;font-size:1.8rem}
+.scene-dice-row{display:flex;gap:16px}
+.scene-die{display:grid;place-items:center;width:74px;height:74px;border:4px solid #24152f;border-radius:16px;background:#fff;font-size:3.2rem;box-shadow:0 9px 0 #09070d}
+.scene-page{width:min(660px,90%);height:190px;padding:24px 40px;border-radius:8px;background:#fff4cf;color:#2b2632;font-family:Georgia,serif;font-size:1.25rem;text-align:left;transform:rotate(-1deg);box-shadow:12px 12px 0 #09070d66}
+.scene-envelopes{display:flex;gap:18px}
+.scene-envelope{width:95px;height:62px;display:grid;place-items:center;border:3px solid #24152f;background:#f1cf73;color:#24152f;clip-path:polygon(0 0,100% 0,50% 58%)}
+.scene-drawing{width:120px;height:120px;display:grid;place-items:center;border:5px solid #fff;background:#6c86a8;font-size:3.2rem;transform:rotate(-3deg)}
+.scene-elevators{display:flex;gap:36px}
+.scene-elevator{width:100px;height:130px;display:grid;place-items:center;border:5px solid #f6cb65;background:#26344a;font-size:2.2rem}
+.scene-fingers{display:flex;align-items:end;gap:10px}
+.scene-finger{width:58px;height:100px;border:3px solid #f6cb65;border-radius:30px 30px 10px 10px;background:#d9b08c}
+.scene-gifts{display:flex;gap:22px}
+.scene-gift{width:86px;height:86px;display:grid;place-items:center;border:4px solid #fff;background:#9e3c66;color:#fff;font-size:2.2rem}
+.scene-gift.cursed{background:#2d1938}
+.scene-meter{width:min(650px,92%);padding:22px;border:3px solid #f6cb65;border-radius:18px;background:#15233a}
+.scene-meter .bar{height:28px;border-radius:16px;background:linear-gradient(90deg,#4fd1c5,#ffd166,#ff5d73)}
+.scene-keys{display:flex;gap:12px}
+.scene-key{width:74px;height:74px;display:grid;place-items:center;border-radius:50%;background:#d6b75b;color:#24152f;font-size:2.2rem;border:4px solid #fff}
+.scene-wheel{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;border:10px solid #f6cb65;background:conic-gradient(#ff5d73 0 300deg,#4fd1c5 300deg);font-weight:1000}
+.scene-math{display:grid;grid-template-columns:repeat(2,150px);gap:12px}
+.scene-math b{padding:18px;border:3px solid #f6cb65;border-radius:12px;background:#25334d;font-size:1.5rem}
+.scene-memory{display:grid;grid-template-columns:repeat(4,52px);gap:8px}
+.scene-memory i{width:52px;height:52px;border-radius:8px;background:#153d52;border:3px solid #73c7c3}
+.scene-memory i.on{background:#ff5d73;box-shadow:0 0 18px #ff5d73}
+.scene-bubbles{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.scene-bubble{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#f6cb65;color:#24152f;font-weight:1000}
+.scene-mirror{width:230px;height:170px;display:grid;place-items:center;border:12px solid #d7cdb5;border-radius:50% 50% 8px 8px;background:linear-gradient(135deg,#bde1df,#5f798f);font-size:3.2rem}
+.scene-password{display:flex;gap:8px}
+.scene-letter{width:58px;height:58px;display:grid;place-items:center;border:3px solid #fff;background:#4d5d79;font-size:2rem;font-weight:1000}
+.scene-letter.correct{background:#4caf50}.scene-letter.present{background:#c9a227}.scene-letter.absent{background:#55465b}
+.scene-cards{display:flex;gap:12px}
+.scene-card{width:82px;height:112px;display:grid;place-items:center;border:4px solid #24152f;border-radius:10px;background:#fff;color:#24152f;font-size:2.1rem}
+.scene-pits{display:flex;gap:22px}
+.scene-pit{width:110px;height:48px;border-radius:50%;background:#09070d;border:5px solid #f6cb65;box-shadow:0 18px 0 #5a3b2d inset}
+.scene-pour{display:flex;align-items:end;gap:38px}
+.scene-glass{width:92px;height:150px;border:5px solid #fff;border-bottom-width:10px;border-radius:8px 8px 28px 28px;display:flex;align-items:end;overflow:hidden;background:#ffffff22}
+.scene-glass i{display:block;width:100%;height:72%;background:#7e1f32}
+.scene-podium{display:flex;gap:30px;align-items:end}
+.scene-podium b{display:grid;place-items:center;width:150px;height:90px;border:4px solid #fff;border-radius:12px;background:#3d315c}
+.scene-marshmallow{font-size:5.5rem;filter:saturate(.7)}
+.scene-rule-flow{display:flex;align-items:center;gap:12px}
+.scene-rule-flow b{padding:16px;border:3px solid #f6cb65;border-radius:12px;background:#25334d}
+.scene-grid{display:grid;grid-template-columns:repeat(6,48px);gap:7px}
+.scene-grid i{width:48px;height:48px;border:2px solid #f6cb65;background:#26344a}
+.scene-grid i.trap{background:#a83b4d}
+.scene-words{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:520px}
+.scene-word{width:54px;height:54px;display:grid;place-items:center;border:3px solid #fff;border-radius:8px;background:#c49a54;color:#24152f;font-size:1.7rem;font-weight:1000}
+.scene-ballots{display:grid;grid-template-columns:repeat(3,130px);gap:12px}
+.scene-ballot{padding:16px 10px;border:3px solid #fff;border-radius:10px;background:#26344a}
 .quit-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#05030acc;backdrop-filter:blur(8px)}
 .quit-dialog{width:min(440px,100%);padding:28px;border:1px solid #ffffff44;border-radius:24px;background:linear-gradient(145deg,#302052,#151122);box-shadow:0 24px 80px #000b;text-align:center;animation:pop .25s both}
 .quit-dialog h2{font-size:1.8rem}
@@ -438,33 +514,6 @@ function confetti(){
     document.body.append(c);setTimeout(()=>c.remove(),6500);
   }
 }
-let announcerEnabled=false;
-function enableAnnouncer(){
-  if(!('speechSynthesis' in window)){alert('Voice announcements are not supported by this browser.');return}
-  announcerEnabled=true;
-  unlock();
-  speechSynthesis.cancel();
-  const test=new SpeechSynthesisUtterance('Announcer is ready.');
-  const voices=speechSynthesis.getVoices();
-  test.voice=voices.find(v=>/male/i.test(v.name))||
-    voices.find(v=>/(daniel|david|alex|fred|google us english)/i.test(v.name))||
-    voices.find(v=>/^en/i.test(v.lang))||voices[0]||null;
-  test.rate=.92;test.pitch=.82;test.volume=.92;
-  speechSynthesis.speak(test);
-  render();
-}
-function announce(text){
-  if(!announcerEnabled||S.role!=='host'||!('speechSynthesis' in window)||!text)return;
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  const voices=speechSynthesis.getVoices();
-  const preferred=voices.find(v=>/male/i.test(v.name))||
-    voices.find(v=>/(daniel|david|alex|fred|google us english)/i.test(v.name))||
-    voices.find(v=>/^en/i.test(v.lang))||voices[0];
-  if(preferred)utterance.voice=preferred;
-  utterance.rate=.92;utterance.pitch=.82;utterance.volume=.92;
-  speechSynthesis.speak(utterance);
-}
 const GAME_EXPLANATIONS={
   quip:'Quip Clash is a head-to-head writing and voting game. Each player writes funny answers to prompts, then everyone votes for the answer they prefer in each matchup. The authors of winning answers score, and the final score screen shows the leaderboard.',
   tko:'Shirt Showdown asks players to create slogans and drawings, combine them into shirts, and vote through head-to-head shirt matchups. Follow the phone prompts for writing, drawing, designing, and voting. The host will reveal match winners and the final scores.',
@@ -475,31 +524,7 @@ const GAME_EXPLANATIONS={
   trivia:'Trivia Party alternates trivia rounds and random at-risk mini-games. Answer correctly to earn money and stay safe. Miss and become at-risk for the next mini-game. Mini-game winners can become safe; eliminations are marked and the final winner is the highest-cash player among surviving safe players.',
   mafia:'Mafia is a social-deduction game with secret roles. Mafia act at night, while detective and doctor roles have protective or investigative actions. During the day, discuss, accuse, and vote to eliminate one suspect. The win condition is explained on the final role/round screens.'
 };
-function hostAnnouncer(n,o){
-  if(o&&o.screen===n.screen&&o.title===n.title&&o.round===n.round)return;
-  if(n.game==='trivia'&&n.screen==='trivia-question'){
-    announce(`Trivia round ${n.round||''}. Answer on your phones. Correct answers earn money and keep you safe. Miss it and you are at risk.`);
-  }else if(n.game==='trivia'&&n.screen==='trivia-standings'){
-    const sorted=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(b.money||0)-(a.money||0));
-    const last=[...(n.players||[])].filter(p=>p.alive!==false).sort((a,b)=>(a.money||0)-(b.money||0))[0];
-    announce(`Standings. ${sorted[0]?.name||'Nobody'} leads with ${sorted[0]?.money||0} dollars. ${last?last.name+' is bringing up the rear.':''} Correct answers are safe. Misses are at risk.`);
-  }else if(n.game==='trivia'&&n.screen==='story-transition'){
-    announce('The mini-game is next. At-risk players must survive. Safe players may have control in some challenges. Read the rules on screen.');
-  }else if(n.game==='trivia'&&n.screen==='story-challenge'){
-    const explanation=TRIVIA_MINIGAME_EXPLANATIONS[n.title];
-    announce(`${n.title}. ${explanation||n.mechanic||n.question||''}`);
-  }else if(n.game==='trivia'&&n.screen==='story-challenge-reveal'){
-    announce(`The ${n.challengeTitle||n.title||'mini-game'} results are in.`);
-  }else if(n.game==='trivia'&&n.screen==='trivia-ending'){
-    announce(`Final standings. ${n.winner||'We have a winner'}.`);
-  }else{
-    const title=n.title?n.title+'. ':'';
-    const sub=n.sub?n.sub+' ':'';
-    announce(`${title}${sub}${GAME_EXPLANATIONS[n.game]||''}`);
-  }
-}
 function cue(o,n){
-  if(S.role==='host')hostAnnouncer(n,o);
   const ok=o&&(o.screen||o.kind),nk=n.screen||n.kind;
   if(S.role==='host'){
     if(nk==='lobby'&&ok==='lobby'&&n.players.length>o.players.length)sfx('join');
@@ -588,8 +613,6 @@ function render(){
   a.replaceChildren();
   document.querySelectorAll('.mute').forEach(x=>x.remove());
   document.body.append(h('button',{class:'mute',title:'Sound on/off',onclick:()=>{muted=!muted;localStorage.setItem('pbmute',muted?'1':'0');unlock();render()}},muted?'🔇':'🔊'));
-  document.querySelectorAll('.announcer-toggle').forEach(x=>x.remove());
-  if(S.role==='host')document.body.append(h('button',{class:'announcer-toggle',title:'Enable spoken announcer',onclick:enableAnnouncer},announcerEnabled?'🎙️ Announcer on':'🎙️ Enable voice'));
   if(!S.role)return a.append(landing());
   if(S.role==='host'){
     const screen=host(S.view);
@@ -597,6 +620,11 @@ function render(){
     screen.dataset.game=S.view?.game||'menu';
     const fx=$('#fx');
     if(fx)screen.prepend(fx);
+    if(S.view?.game&&S.view.screen!=='menu'){
+      const guide=h('div',{class:'host-word-guide'},h('strong','How to play:'),h('p',GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the instructions on screen.'));
+      const firstContent=fx&&fx.nextSibling;
+      screen.insertBefore(guide,firstContent||screen.firstChild);
+    }
     if(S.view?.game&&S.view.screen!=='menu'){
       screen.append(h('button',{class:'host-quit',onclick:()=>{S.quitConfirm=true;render()}},'✕ Quit'));
       if(S.view.screen!=='lobby')screen.append(h('button',{class:'host-skip',onclick:()=>send({t:'skip'})},'⏭ Skip'));
@@ -789,6 +817,72 @@ const TRIVIA_MINIGAME_EXPLANATIONS={
   Words:'Each player receives a pool of twenty-five random letters and taps tiles to spell the longest valid English word. Shortest words are eliminated, and an at-risk player beaten by a safe player may also be eliminated.',
   'Worst Answer':'Two or more at-risk players write answers to a prompt. The rest of the room votes for the answer they hate most. The author of the answer receiving the most hate votes is eliminated.'
 };
+function triviaMinigameVisual(title,v){
+  const visual=v.challengeVisual||{};
+  const choices=visual.choices||[];
+  const tokens=(items,cls='visual-token-row')=>h('div',{class:cls},...items.map((x,i)=>h('span',{class:'visual-token'},x)));
+  const namedChoices=()=>h('div',{class:'visual-choice-list'},choices.map(x=>h('span',(x.name||'Player')+': '+(x.action??'?'))));
+  if(title==='Pegs'){
+    const danger=new Set((visual.skullSlots||[]).map(Number));
+    const board=h('div',{class:'plinko-board'},
+      h('div',{class:'pegs'},Array.from({length:35},(_,i)=>h('i',{class:'peg'}))),
+      h('div',{class:'plinko-slots'},Array.from({length:4},(_,i)=>h('div',{class:'plinko-slot'+(danger.has(i)?' danger':'')},danger.has(i)?'☠️ Skull':'Safe'))));
+    (visual.choices||[]).forEach((choice,i)=>{
+      const zone=Number(choice.action);
+      if(Number.isFinite(zone)){
+        const chip=h('div',{class:'plinko-chip',title:choice.name||'Player',style:`left:${22+(zone+.5)*23}%`},'●');
+        board.append(chip);
+      }
+    });
+    board.append(h('button',{class:'btn',disabled:choices.length<(v.playersRequired||1),style:'position:absolute;left:50%;bottom:-58px;transform:translateX(-50%)',onclick:e=>{
+      e.currentTarget.disabled=true;
+      board.querySelectorAll('.plinko-chip').forEach((chip,i)=>setTimeout(()=>{chip.style.top='155px';chip.style.transform=`rotate(${i*55}deg)`},i*180));
+    }},choices.length<(v.playersRequired||1)?'Waiting for everyone':'Drop selected chips'));
+    return h('div',{class:'trivia-visual'},board);
+  }
+  if(title==='Chalices'){
+    const poison=new Set((visual.poison||[]).map(x=>Number(typeof x==='object'?x.action:x)));
+    const selected=new Set(choices.map(x=>Number(typeof x.action==='string'&&/^Cup /.test(x.action)?x.action.replace('Cup ',''):x.action)));
+    return h('div',{class:'trivia-visual chalice-row'},...Array.from({length:4},(_,i)=>{
+      const n=i+1;
+      return h('div',{class:'chalice'+(poison.has(n)?' poison':'')+(selected.has(n)?' selected':'')},
+        h('span',{class:'cup'},poison.has(n)?'☠️':''),
+        h('span',{class:'stem'}),h('span',{class:'base'}),h('b','Cup '+n));
+    }));
+  }
+  if(title==='Arena')return h('div',{class:'trivia-visual'},h('div',{class:'scene-arena'},
+    h('div',{class:'scene-fighter'},'⚔'),h('div',{class:'scene-cash'},'$2,000'),h('div',{class:'scene-fighter'},'🛡')),namedChoices());
+  if(title==='Counting')return h('div',{class:'trivia-visual'},h('div',{class:'scene-eyeballs'},...Array.from({length:18},(_,i)=>h('i',{class:'scene-eye'},i%3?'👁':'◉'))),namedChoices());
+  if(title==='Decisions Decisions')return h('div',{class:'trivia-visual'},h('div',{class:'scene-cash',style:'font-size:2.2rem'},'$2,000'),h('div',{class:'scene-arena',style:'height:150px;width:420px'},h('b','TAKE'),h('b','ABSTAIN')),namedChoices());
+  if(title==='Dice'||title==='High Rollers'||title==='Skull Dice'){
+    const dice=title==='Skull Dice'?['💀','⚄','⚅']:['⚃','⚄','⚂'];
+    return h('div',{class:'trivia-visual'},h('div',{class:'scene-dice-row'},...dice.map(x=>h('div',{class:'scene-die'},x))),namedChoices());
+  }
+  if(title==='Dictation')return h('div',{class:'trivia-visual'},h('div',{class:'scene-page'},'THE QUICK FOX JUMPS OVER THE GOLDEN HILL AND FINDS THE SECRET MAP BEFORE NIGHTFALL'));
+  if(title==='Donations')return h('div',{class:'trivia-visual'},h('div',{class:'scene-envelopes'},...['$500','$250','$100'].map(x=>h('div',{class:'scene-envelope'},x))),namedChoices());
+  if(title==='Drawn & Quartered')return h('div',{class:'trivia-visual'},...['🖌️','🎨','✏️'].map(x=>h('div',{class:'scene-drawing'},x)),namedChoices());
+  if(title==='Dumb Waiters')return h('div',{class:'trivia-visual'},h('div',{class:'scene-elevators'},h('div',{class:'scene-elevator'},'L'),h('div',{class:'scene-elevator'},'R')),namedChoices());
+  if(title==='Fingers')return h('div',{class:'trivia-visual'},h('div',{class:'scene-fingers'},...['1','2','3','4'].map(n=>h('div',{class:'scene-finger'},n))),namedChoices());
+  if(title==='Gifts')return h('div',{class:'trivia-visual'},h('div',{class:'scene-gifts'},...['🎁','🎁','🎁','☠'].map((x,i)=>h('div',{class:'scene-gift'+(i===3?' cursed':'')},x))),namedChoices());
+  if(title==='Greed')return h('div',{class:'trivia-visual'},h('div',{class:'scene-meter'},h('h3','$0  —  $1,000'),h('div',{class:'bar'})),namedChoices());
+  if(title==='Lock & Key')return h('div',{class:'trivia-visual'},h('div',{class:'scene-keys'},...['1','2','3','4','5','6'].map(n=>h('div',{class:'scene-key'},'🔑'+n))),namedChoices());
+  if(title==='Loser Wheel')return h('div',{class:'trivia-visual'},h('div',{class:'scene-wheel'},'5 DEATH / 1 LIFE'),namedChoices());
+  if(title==='Math')return h('div',{class:'trivia-visual'},h('div',{class:'scene-math'},...['6 × 7','48 ÷ 6','15 + 27','81 − 34'].map(x=>h('b',x))),namedChoices());
+  if(title==='Memory')return h('div',{class:'trivia-visual'},h('div',{class:'scene-memory'},...Array.from({length:16},(_,i)=>h('i',{class:i===1||i===6||i===11?'on':''}))),namedChoices());
+  if(title==='Mind Meld')return h('div',{class:'trivia-visual'},h('div',{class:'scene-bubbles'},...['CATEGORY','ANSWER','MELD','GUESS'].map(x=>h('div',{class:'scene-bubble'},x))),namedChoices());
+  if(title==='Mirror')return h('div',{class:'trivia-visual'},h('div',{class:'scene-mirror'},'Aunt Mildred'),namedChoices());
+  if(title==='Password')return h('div',{class:'trivia-visual'},h('div',{class:'scene-password'},...['O','R','B','I','T'].map((x,i)=>h('div',{class:'scene-letter '+['correct','present','absent','present','correct'][i]},x))),namedChoices());
+  if(title==='Patterns')return h('div',{class:'trivia-visual'},h('div',{class:'scene-cards'},...['◆','●','▲','■','★','◆'].map(x=>h('div',{class:'scene-card'},x))),namedChoices());
+  if(title==='Pits')return h('div',{class:'trivia-visual'},h('div',{class:'scene-pits'},...['1','2','3','4'].map(n=>h('div',{class:'scene-pit'},n))),namedChoices());
+  if(title==='Pouring')return h('div',{class:'trivia-visual'},h('div',{class:'scene-pour'},h('div',{class:'scene-glass'},h('i')),h('h2','95–100%')),namedChoices());
+  if(title==='Quiplash')return h('div',{class:'trivia-visual'},h('div',{class:'scene-podium'},h('b','PLAYER A'),h('b','PLAYER B')),namedChoices());
+  if(title==='Roasted')return h('div',{class:'trivia-visual'},h('div',{class:'scene-marshmallow'},'🔥☁️'),h('div',{class:'scene-meter'},h('div',{class:'bar'})),namedChoices());
+  if(title==='Rules')return h('div',{class:'trivia-visual'},h('div',{class:'scene-rule-flow'},h('b','EVEN'),h('b','→'),h('b','BLUE'),h('b','ODD'),h('b','→'),h('b','RED')),namedChoices());
+  if(title==='Skewers')return h('div',{class:'trivia-visual'},h('div',{class:'scene-grid'},...Array.from({length:30},(_,i)=>h('i',{class:(visual.traps||[]).includes(i)?'trap':''}))),namedChoices());
+  if(title==='Words')return h('div',{class:'trivia-visual'},h('div',{class:'scene-words'},...['A','R','T','C','L','E','S','P','O','W'].map(x=>h('div',{class:'scene-word'},x))),namedChoices());
+  if(title==='Worst Answer')return h('div',{class:'trivia-visual'},h('div',{class:'scene-ballots'},...['Answer A','Answer B','Answer C'].map(x=>h('div',{class:'scene-ballot'},x+' 🗳'))),namedChoices());
+  return h('div',{class:'trivia-visual'},h('div',{class:'visual-token'},'🎲'),h('h2',title),namedChoices());
+}
 function triviaMinigameHost(v){
   const title=v.challengeTitle||v.title;
   const scene=TRIVIA_MINIGAME_SCENES[title]||['🎲','The challenge chamber'];
@@ -799,15 +893,7 @@ function triviaMinigameHost(v){
       h('h1',title),
       h('div',{class:'minigame-mechanic'},v.mechanic||v.question)),
     h('div',{class:'trivia-rule-card minigame-explanation'},h('strong','How to play'),h('p',TRIVIA_MINIGAME_EXPLANATIONS[title]||v.mechanic||v.question)),
-    h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},
-      h('div',{class:'stage-backdrop'}),
-      h('div',{class:'stage-motion stage-motion-left'},scene[0]),
-      h('div',{class:'stage-motion stage-motion-right'},scene[0]),
-      h('div',{class:'stage-sparks'},'✦ ✦ ✦'),
-      h('div',{class:'stage-props'},scene[0],
-        h('span',{class:'prop prop-a'},scene[0]),
-        h('span',{class:'prop prop-b'},scene[0]),
-        h('span',{class:'prop prop-c'},scene[0]))),
+    h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},triviaMinigameVisual(title,v)),
     h('h2',{class:'minigame-location'},scene[1]),
     !revealed&&h('p',{class:'minigame-instruction'},v.question),
     revealed&&h('div',{class:'story-scene'},v.story),
@@ -905,7 +991,7 @@ function triviaMinigameUI(v,submit,wrap,cd){
       const targets=h('div',{class:'story-options'},['Player 1','Player 2','Player 3'].map(x=>h('button',{class:'story-option',onclick:()=>{target=x;status.textContent='Locked: '+action+' '+(target?'=> '+target:'');}},x)));
       return wrap(h('h3',title),h('p','Secretly choose an action and, for Attack, a target.'),status,actions,targets,h('button',{class:'btn',onclick:()=>submit({action,target})},'Lock secret choice'),cd);
     }
-    case 'Chalices': return buttons('Choose one unpoisoned chalice, or guess incorrectly and meet the cup.',['Cup 1','Cup 2','Cup 3','Cup 4'],x=>({action:x}));
+    case 'Chalices': return buttons('Choose one unpoisoned chalice, or guess incorrectly and meet the cup.',['Cup 1','Cup 2','Cup 3','Cup 4'],x=>({action:Number(x.replace('Cup ',''))}));
     case 'Counting': return number('Eyeballs bounced and fell. Type your final estimate.', 'Lock estimate',0,500);
     case 'Decisions Decisions': return buttons('The $2,000 pile is on the table. Choose without discussing?',['Take','Abstain'],x=>({action:x}));
     case 'Dice': return rollDice(3);
@@ -959,7 +1045,7 @@ function triviaMinigameUI(v,submit,wrap,cd){
     case 'Mind Meld': return text('Name one fitting category answer. The most obvious answers are likely to match.','Lock answer','Category answer');
     case 'Mirror': return text('Type Mildred’s secret word, not a safe-player decoy.','Lock word','Secret word');
     case 'Password': return text('At-risk player: enter a 4–5 letter secret word.','Lock secret word','Four or five letters');
-    case 'Pegs': return buttons('Choose a drop zone.',['Slot 1','Slot 2','Slot 3','Slot 4'],x=>({action:x}));
+    case 'Pegs': return buttons('Choose a drop zone.',['Slot 1','Slot 2','Slot 3','Slot 4'],x=>({action:Number(x.replace('Slot ',''))-1}));
     case 'Pits': return buttons('Choose one sleeping bag secretly.',['Bag 1','Bag 2','Bag 3','Bag 4'],x=>({action:x}));
     case 'Pouring': {
       let percent=0,holding=false,timer;
@@ -1001,7 +1087,7 @@ function triviaSafeMinigameUI(v,submit,wrap,cd){
   if(['Chalices','Pegs','Skewers'].includes(title)){
     const count=title==='Chalices'?4:title==='Pegs'?4:6;
     return wrap(h('h3',title+' · Safe role'),h('p',v.mechanic),
-      h('div',{class:'story-options'},Array.from({length:count},(_,i)=>h('button',{class:'story-option',onclick:()=>submit({action:i+1})},title+' '+(i+1)))),cd);
+      h('div',{class:'story-options'},Array.from({length:count},(_,i)=>h('button',{class:'story-option',onclick:()=>submit({action:title==='Pegs'?i:i+1})},title+' '+(i+1)))),cd);
   }
   const input=h('input',{class:'in',placeholder:title==='Dice'?'Threshold':'Type here…'});
   const label=title==='Dice'?'Set threshold':'Submit';
