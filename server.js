@@ -976,7 +976,7 @@ G.trivia = {
       },
       pv: p => ({
         kind: 'storyWait', title: 'Standings',
-        msg: results[p.id] || 'The chapter is complete. A mini-game is next.',
+        msg: results[p.id] || 'The round is complete. A mini-game is next.',
         clues: p.storyClues, streak: p.storyStreak
       }),
       cb: () => this.challengeTransition(room)
@@ -1036,7 +1036,7 @@ G.trivia = {
     setPhase(room, {
       accept: 'submit', secs: 45, need,
       hv: {
-        screen: 'story-challenge', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
+        screen: 'story-challenge', kicker: 'Round ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
         title: game.title, scene: story.lastOutcome, question: rule.prompt, choices, playersRequired: count,
         mechanic: game.mechanic,
         challengeVisual: {
@@ -1047,7 +1047,7 @@ G.trivia = {
       },
       pv: p => challengeIds.has(p.id)
         ? {
-          kind: 'triviaMinigame', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
+          kind: 'triviaMinigame', kicker: 'Round ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
           scene: story.lastOutcome, question: rule.prompt, choices, mechanic: game.mechanic,
           target: story.challenge.target, number: story.challenge.number, threshold: story.challenge.threshold,
           key: story.challenge.key, sequence: story.challenge.sequence, secretWord: story.challenge.secretWord,
@@ -1085,13 +1085,13 @@ G.trivia = {
       }
     });
     const storyText = solved
-      ? 'The puzzle releases a new clue for the journey.'
-      : 'The group studies the puzzle and continues along the trail.';
+      ? 'The mini-game has a surviving winner.'
+      : 'The mini-game is complete.';
     setPhase(room, {
       secs: 8,
       hv: {
-        screen: 'story-challenge-reveal', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + story.challenge.title,
-        title: solved ? 'A clue is uncovered' : 'The adventure continues',
+        screen: 'story-challenge-reveal', kicker: 'Round ' + story.round + ' · Mini-game · ' + story.challenge.title,
+        title: solved ? 'Mini-game solved' : 'Mini-game complete',
         challengeTitle: story.challenge.title,
         mechanic: story.challenge.mechanic,
         scene: story.lastOutcome, question: story.challenge.question,
@@ -1100,7 +1100,7 @@ G.trivia = {
         players: this.roster(room, results)
       },
       pv: p => ({
-        kind: 'storyWait', title: solved ? 'A clue is uncovered' : 'The adventure continues',
+        kind: 'storyWait', title: solved ? 'Mini-game solved' : 'Mini-game complete',
         story: storyText, msg: results[p.id] || 'The mini-game is complete.',
         clues: p.storyClues, streak: p.storyStreak
       }),
@@ -1122,7 +1122,7 @@ G.trivia = {
         winner: winners.length > 1 ? 'Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!',
         players: this.roster(room)
       },
-      pv: waitPv(winners.length > 1 ? 'The adventure is complete. Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!')
+      pv: waitPv(winners.length > 1 ? 'Trivia Party complete. Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!')
     });
   },
   submit(room, p, data) {

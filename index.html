@@ -747,7 +747,7 @@ const TUTORIALS={
   fake:['Most players see the real question; the faker does not.','Give a response that fits the round.','The room identifies the faker and scores the round.'],
   wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
   joke:['Players fill joke question and punchline banks.','Combine prompts into original jokes.','Vote in the head-to-head rounds and follow the final board.'],
-  trivia:['Answer A–D trivia on your phone.','Correct answers earn money and remain safe; misses become at-risk.','At-risk players face a randomized mini-game before the next chapter.'],
+  trivia:['Answer A–D trivia on your phone.','Correct answers earn money and remain safe; misses become at-risk.','At-risk players face a randomized mini-game before the next round.'],
   mafia:['Keep your role secret and follow its night or day instruction.','Discuss and accuse during the day.','Vote to eliminate a suspect; role win conditions determine the winner.']
 };
 function tutorialDialog(){
@@ -805,9 +805,7 @@ function storyRoster(players=[]){
 function storyHost(v){
   const revealed=v.screen.endsWith('reveal');
   if(v.screen==='trivia-ending')return h('div',{class:'c story-screen'},
-    h('p',{class:'story-meta'},'Final round'),
     h('h1',v.title),
-    h('div',{class:'story-scene'},v.story),
     h('h2',v.winner),
     storyRoster(v.players),
     h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu'));
@@ -824,31 +822,24 @@ function storyHost(v){
       h('span',{class:'standing-status'},p.alive===false?'💀 Dead':(p.atRisk?'⚠️ At risk':'Safe')),
       h('strong',`$${p.money||0}`)))));
   if(v.screen==='trivia-question')return h('div',{class:'c story-screen'},
-    h('p',{class:'story-meta'},v.kicker),h('h1',v.title),
-    h('div',{class:'trivia-rule-card'},h('strong','How this round works'),h('p','Answer A–D on your phone. A correct answer earns $250 and keeps you safe. A miss puts you at risk and sends you to the next mini-game.')),
+    h('h1',v.title),
     h('h2',{class:'story-question'},v.question),
     h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'},h('b',String.fromCharCode(65+i)),choice))),
     h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
     h('div',{class:'cd',id:'cd'}),storyRoster(v.players));
   if(v.screen==='story-transition')return h('div',{class:'c story-screen story-transition'},
     h('div',{class:'transition-flash'}),
-    h('p',{class:'story-meta'},v.kicker),
     h('h1',v.title),
     h('div',{class:'transition-door'},h('div',{class:'door door-left'}),h('div',{class:'transition-warning'},'MINI-GAME'),h('div',{class:'door door-right'})),
-    h('div',{class:'story-scene'},v.scene),
-    h('div',{class:'trivia-rule-card'},h('strong','Mini-game rules'),h('p','At-risk players play. Safe players only take supporting roles in games that call for them. The host and phones will explain the specific controls.')),
     h('div',{class:'cd',id:'cd'}),
     storyRoster(v.players));
   if(v.screen==='story-challenge'||v.screen==='story-challenge-reveal')return triviaMinigameHost(v);
   return h('div',{class:'c story-screen'},
-    h('p',{class:'story-meta'},v.kicker),
     h('h1',v.title),
-    h('div',{class:'story-scene'},v.scene),
     h('h2',{class:'story-question'},v.question),
     h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{
       class:'story-option'+(revealed&&v.correct===i?' correct':'')
     },h('b',String.fromCharCode(65+i)),choice))),
-    v.story&&h('div',{class:'story-scene'},v.story),
     v.sub&&h('p',{class:'story-meta'},v.sub),
     !revealed&&h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length} · players answer on their phones`),
     h('div',{class:'cd',id:'cd'}),
@@ -1010,7 +1001,6 @@ function triviaMinigameHost(v){
           h('span',p.result|| (p.alive===false?'Eliminated':'Complete')));
       })),
       h('p',v.sub||v.story)),
-    h('h2',{class:'minigame-location'},scene[1]),
     !revealed&&h('p',{class:'minigame-instruction'},v.question),
     !revealed&&h('div',{class:'minigame-answer-count'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
     !revealed&&h('div',{class:'cd',id:'cd'}),
@@ -1289,9 +1279,7 @@ function player(v){
     case 'triviaQuestion':
     case 'storyQuestion':
     case 'storyChallenge':
-      return wrap(h('p',{class:'story-meta'},v.kicker),
-        h('div',{class:'story-scene'},v.scene),
-        h('h2',v.title),h('div',{class:'story-question'},v.question),
+      return wrap(h('h2',v.title),h('div',{class:'story-question'},v.question),
         h('p','Tap one answer below to lock it in.'),
         h('div',{class:'story-options'},v.choices.map((choice,i)=>h('button',{type:'button',class:'story-option',onclick:()=>submit(i)},
           h('b',String.fromCharCode(65+i)),choice))),cd);
@@ -1300,7 +1288,7 @@ function player(v){
     case 'triviaSafeMinigame':
       return triviaSafeMinigameUI(v,submit,wrap,cd);
     case 'storyWait':
-      return wrap(h('h2',v.title),v.story&&h('div',{class:'story-scene'},v.story),h('p',v.msg));
+      return wrap(h('h2',v.title),h('p',v.msg));
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
     case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{send({t:'vote',i});S.sent=true;sfx('vote');render()}},item(x))),h('p','Tap your favorite'));
