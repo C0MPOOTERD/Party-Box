@@ -281,6 +281,18 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .phone-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .phone-choice-grid .story-option{min-height:72px;display:grid;place-items:center;text-align:center}
 .phone-choice-grid .story-option.selected{border-color:#f6cb65;background:#f6cb6533;box-shadow:0 0 18px #f6cb6555}
+.minigame-screen{width:min(1180px,96vw)!important;margin-left:auto!important;margin-right:auto!important;text-align:center}
+.minigame-screen>*{margin-left:auto!important;margin-right:auto!important}
+.minigame-stage{height:390px!important;width:min(900px,92vw)}
+.trivia-visual{inset:8px!important}
+.minigame-results{width:min(900px,92vw);margin:18px auto;padding:16px;border:2px solid #f6cb65;border-radius:18px;background:#09070dd9;box-shadow:0 12px 35px #0008}
+.minigame-results h2{margin:0 0 12px;color:#f6cb65}
+.minigame-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.minigame-result{padding:12px;border:1px solid #ffffff33;border-radius:12px;background:#ffffff10}
+.minigame-result.success{border-color:#9ce7a6;background:#17382dcc}
+.minigame-result.failure{border-color:#ff8fa3;background:#54202dcc}
+.minigame-result strong{display:block;font-size:1.05rem}
+.minigame-result span{display:block;margin-top:5px;color:#fff;font-weight:800}
 .trivia-visual{position:absolute;inset:16px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px)}
 .trivia-visual-grid{display:grid;grid-template-columns:repeat(4,46px);gap:10px}
 .trivia-visual-grid i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f5dc9b;color:#24152f;font-style:normal;font-weight:1000}
@@ -788,7 +800,7 @@ function storyRoster(players=[]){
     class:'story-player'+(p.done?' answered':'')+(p.alive===false?' eliminated':'')
   },h('b',h('span',{class:'avatar-emoji'},p.av||'👤'),' ',p.name),h('span',p.alive===false?'💀 Eliminated':(p.atRisk?'⚠️ At risk':'Safe')),
     h('span',`💰 $${p.money||0}`),h('span',`⭐ ${p.score}`),
-    h('span',p.result|| (p.done?'Answered':'Choosing…')))));
+    h('span',p.result||(p.done?'Answered':'Choosing…')))));
 }
 function storyHost(v){
   const revealed=v.screen.endsWith('reveal');
@@ -989,10 +1001,17 @@ function triviaMinigameHost(v){
       h('div',{class:'choice-recap'},(v.challengeVisual?.choices||[]).map(choice=>h('div',{class:'choice-recap-card'},
         h('strong',choice.name||'Player'),h('b',choice.action??choice.value??'?')))),
       !(v.challengeVisual?.choices||[]).length&&h('p','Choices will appear here as players lock them in.')),
+    revealed&&h('div',{class:'minigame-results'},
+      h('h2','Mini-game results'),
+      h('div',{class:'minigame-result-grid'},(v.players||[]).map(p=>{
+        const success=/safe|solved|success|surv/i.test(p.result||'');
+        return h('div',{class:'minigame-result '+(success?'success':'failure')},
+          h('strong',(p.av||'')+' '+p.name),
+          h('span',p.result|| (p.alive===false?'Eliminated':'Complete')));
+      })),
+      h('p',v.sub||v.story)),
     h('h2',{class:'minigame-location'},scene[1]),
     !revealed&&h('p',{class:'minigame-instruction'},v.question),
-    revealed&&h('div',{class:'story-scene'},v.story),
-    revealed&&v.sub&&h('p',{class:'story-meta'},v.sub),
     !revealed&&h('div',{class:'minigame-answer-count'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
     !revealed&&h('div',{class:'cd',id:'cd'}),
     storyRoster(v.players||[]));
