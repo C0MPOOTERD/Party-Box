@@ -1392,7 +1392,7 @@ function drawUI(v,submit,wrap,cd){
         return sendText(title==='Worst Answer'?'Submit answer':title==='Quiplash'?'Submit punchline':'Submit drawing description','Describe or draw your prompt…');
       case 'Dumb Waiters': return sendButtons(['left','right']);
       case 'Fingers': return sendButtons(['1','2','3','4'],x=>({action:x}));
-      case 'Gifts': return sendButtons(['Box 1','Box 2','Cursed heirloom']);
+      case 'Gifts': return sendButtons(['Box 1','Box 2','Cursed box']);
       case 'Greed': return numberField('Lock amount',0,1000);
       case 'High Rollers': {
         const roll=h('button',{class:'btn',onclick:()=>submit({value:3+Math.floor(Math.random()*16)})},'Roll dice');

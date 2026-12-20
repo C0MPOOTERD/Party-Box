@@ -461,7 +461,7 @@ function triviaChallengeSucceeded(game, answer, safeAnswers, room) {
     case 'Drawn & Quartered': return typeof text === 'string' && text.trim().length >= 3;
     case 'Dumb Waiters': return action === game.target;
     case 'Fingers': return Number(action) >= 1 && Number(action) <= 4;
-    case 'Gifts': return action !== 'Cursed heirloom';
+    case 'Gifts': return action !== 'Cursed box';
     case 'Greed': {
       const amounts = room.players.map(p => {
         const a = storyChallengeAnswer(room.triviaStory.challengeAnswers[p.id]);
