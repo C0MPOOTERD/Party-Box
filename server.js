@@ -488,7 +488,10 @@ function triviaChallengeSucceeded(game, answer, safeAnswers, room) {
     case 'Pouring': return value >= 95 && value <= 100;
     case 'Quiplash': return typeof text === 'string' && text.trim().length >= 8;
     case 'Roasted': return value >= 45 && value <= 55;
-    case 'Rules': return action === 'Blue' || action === 'Red';
+    case 'Rules': {
+      const correct = Number(game.number) % 2 === 0 ? 'Blue' : 'Red';
+      return action === correct;
+    }
     case 'Skewers': return !game.traps.includes(Number(action));
     case 'Skull Dice': return typeof answer === 'object' && value <= 21;
     case 'Words': return typeof text === 'string' && /^[a-z]{4,}$/i.test(text.trim());
@@ -1013,7 +1016,7 @@ G.trivia = {
     const rule = TRIVIA_RULES[game.title] || { prompt: game.mechanic };
     story.challenge = {
       ...game, choices, correct: choices.indexOf(game.answer), rule,
-      target: rnd(['left', 'right', 'red', 'blue']),
+      target: game.title === 'Dumb Waiters' ? rnd(['left', 'right']) : rnd(['left', 'right', 'red', 'blue']),
       number: 35 + (Math.random() * 31 | 0),
       threshold: 8 + (Math.random() * 7 | 0),
       key: 1 + (Math.random() * 5 | 0),
@@ -1085,7 +1088,7 @@ G.trivia = {
       ? 'The puzzle releases a new clue for the journey.'
       : 'The group studies the puzzle and continues along the trail.';
     setPhase(room, {
-      secs: 4,
+      secs: 8,
       hv: {
         screen: 'story-challenge-reveal', kicker: 'Chapter ' + story.round + ' · Mini-game · ' + story.challenge.title,
         title: solved ? 'A clue is uncovered' : 'The adventure continues',

@@ -1115,12 +1115,12 @@ function triviaMinigameUI(v,submit,wrap,cd){
       const drawing=h('textarea',{class:'in',placeholder:'Describe the drawing you would submit…',rows:4});
       return wrap(h('h3',title),prompt,drawing,h('button',{class:'btn',onclick:()=>submit({text:drawing.value})},'Submit drawing'),cd);
     }
-    case 'Dumb Waiters': return buttons('Choose a side. Everyone choosing the same side lives.',['Left','Right'],x=>({action:x}));
-    case 'Fingers': return buttons('Spend $33 to permanently disable one answer number.',['Finger 1','Finger 2','Finger 3','Finger 4'],x=>({action:x}));
+    case 'Dumb Waiters': return buttons('Choose a side. Everyone choosing the same side lives.',['Left','Right'],x=>({action:x.toLowerCase()}));
+    case 'Fingers': return buttons('Spend $33 to permanently disable one answer number.',['Finger 1','Finger 2','Finger 3','Finger 4'],x=>({action:Number(x.replace('Finger ',''))}));
     case 'Gifts': return buttons('Open exactly one box. The cursed box changes trivia rules.',['Box 1','Box 2','Box 3','Cursed box'],x=>({action:x}));
     case 'Greed': return number('Secretly enter $0–$1,000. Ties count.','Lock amount',0,1000);
     case 'High Rollers': return rollDice(3);
-    case 'Lock & Key': return buttons('Choose from the shared key pool. Only one key works.',['Key 1','Key 2','Key 3','Key 4','Key 5','Key 6'],x=>({action:x}));
+    case 'Lock & Key': return buttons('Choose from the shared key pool. Only one key works.',['Key 1','Key 2','Key 3','Key 4','Key 5','Key 6'],x=>({action:Number(x.replace('Key ',''))}));
     case 'Loser Wheel': {
       const wheel=h('div',{class:'loser-wheel',style:'--wheel-turn:-45deg'},'1 LIFE / 5 DEATH');
       const spin=h('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;wheel.style.setProperty('--wheel-turn',`${720+Math.floor(Math.random()*1080)}deg`);wheel.classList.add('spinning');setTimeout(()=>submit({action:Math.floor(Math.random()*6)===0?'Life':'Death'}),900)}},'Spin');
@@ -1157,7 +1157,7 @@ function triviaMinigameUI(v,submit,wrap,cd){
     case 'Mirror': return text('Type Mildred’s secret word, not a safe-player decoy.','Lock word','Secret word');
     case 'Password': return text('At-risk player: enter a 4–5 letter secret word.','Lock secret word','Four or five letters');
     case 'Pegs': return buttons('Choose a drop zone.',['Slot 1','Slot 2','Slot 3','Slot 4'],x=>({action:Number(x.replace('Slot ',''))-1}));
-    case 'Pits': return buttons('Choose one sleeping bag secretly.',['Bag 1','Bag 2','Bag 3','Bag 4'],x=>({action:x}));
+    case 'Pits': return buttons('Choose one sleeping bag secretly.',['Bag 1','Bag 2','Bag 3','Bag 4'],x=>({action:Number(x.replace('Bag ',''))}));
     case 'Pouring': {
       let percent=0,holding=false,timer;
       const meter=h('div',{class:'pour-meter'},h('div',{class:'pour-fill'}));
@@ -1179,8 +1179,9 @@ function triviaMinigameUI(v,submit,wrap,cd){
       const stop=()=>{clearInterval(timer);submit({value:shade})};
       return wrap(h('h3',title),h('p','Start cooking, watch the hidden target, and stop near the target shade.'),meter,h('button',{class:'btn',onclick:()=>{start();}},'Start'),h('button',{class:'btn alt',onclick:stop},'Stop'),cd);
     }
-    case 'Rules': return buttons('If the number is even choose blue; if odd choose red.',['Blue','Red'],x=>({action:x}));
-    case 'Skewers': return buttons('Choose a tile to hide on.',['Tile 1','Tile 2','Tile 3','Tile 4','Tile 5','Tile 6'],x=>({action:x}));
+    case 'Rules': return wrap(h('h3',title),h('div',{class:'trivia-big'},'Number: '+(v.number||'?')),
+      h('p','Even → Blue. Odd → Red.'),h('div',{class:'story-options'},['Blue','Red'].map(x=>h('button',{class:'story-option',onclick:()=>submit({action:x})},x))),cd);
+    case 'Skewers': return buttons('Choose a tile to hide on.',['Tile 1','Tile 2','Tile 3','Tile 4','Tile 5','Tile 6'],x=>({action:Number(x.replace('Tile ',''))-1}));
     case 'Skull Dice': {
       let total=0;
       const status=h('p',{class:'trivia-mini-status'},'Score: 0');
