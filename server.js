@@ -71,7 +71,9 @@ function setPhase(room, o) {
   if (o.accept && room.need.size === 0) setTimeout(() => { if (room.tok === tok) fire(room); }, 600);
 }
 function mark(room, p) {
-  room.done.add(p.id); push(room, false);
+  room.done.add(p.id);
+  if (room.game === 'trivia' && room.hv.screen === 'trivia-question') room.hv.players = G.trivia.roster(room);
+  push(room, false);
   if ([...room.need].every(id => room.done.has(id))) fire(room);
   else pushP(room, p);
 }
@@ -884,282 +886,57 @@ G.wits = {
   }
 };
 
-// Trivia Party: rounds of trivia followed by randomly selected mini-games.
+// Trivia Party: direct multi-round trivia with special speed rounds.
 G.trivia = {
   min: 3,
   start(room) {
-    room.players.forEach(p => { p.score = 0; p.storyClues = 0; p.storyStreak = 0; p.triviaMoney = 1000; p.triviaAtRisk = false; p.triviaAlive = true; });
-    room.triviaStory = {
-      round: 0, roundLimit: 6,
-      questions: this.questionSet(room, 6),
-      clearChapters: 0, lastOutcome: '', answers: {},
-      usedMinigames: { solo: [], small: [], large: [] }
-    };
-    this.nextChapter(room);
+    room.players.forEach(p => { p.score = 0; p.triviaStreak = 0; });
+    room.triviaStory = { round: 0, roundLimit: 8, specialRounds: new Set([3,6,8]), questions: shuffle(TRIVIA_QUESTIONS).slice(0,8), answers: {}, answerTimes: {} };
+    this.nextRound(room);
   },
-  questionSet(room, count) {
-    const categories = shuffle([...new Set(TRIVIA_QUESTIONS.map(q => q.category))]).slice(0, count);
-    return shuffle(categories.map(category =>
-      take(room, 'triviaQuestions:' + category, TRIVIA_QUESTIONS.filter(q => q.category === category), 1)[0]
-    ));
-  },
-  roster(room, results = {}) {
-    return room.players.map(p => ({
-      id: p.id, name: p.name, av: p.av, score: p.score,
-      clues: p.storyClues || 0, streak: p.storyStreak || 0,
-      money: p.triviaMoney || 0, atRisk: !!p.triviaAtRisk, alive: p.triviaAlive !== false,
-      done: room.need.has(p.id) && room.done.has(p.id), result: results[p.id] || ''
-    }));
-  },
-  nextChapter(room) {
+  nextRound(room) {
     const story = room.triviaStory;
     if (story.round >= story.roundLimit) return this.finish(room);
-    const chapter = story.questions[story.round];
-    const choices = shuffle(chapter.choices);
-    story.round++;
-    story.phase = 'question';
-    story.current = chapter;
-    story.choices = choices;
-    story.correct = choices.indexOf(chapter.answer);
-    story.answers = {};
-    setPhase(room, {
-      accept: 'submit', secs: 35,
-      hv: {
-        screen: 'trivia-question', round: story.round, kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
-        title: 'Trivia', question: chapter.question, choices,
-        playersRequired: room.players.length
-      },
-      pv: p => ({
-        kind: 'triviaQuestion', kicker: 'Trivia round ' + story.round + ' of ' + story.roundLimit + ' · ' + chapter.category,
-        title: 'Trivia', question: chapter.question, choices,
-        clues: p.storyClues, streak: p.storyStreak
-      }),
-      cb: () => this.resolveChapter(room)
+    const question = story.questions[story.round];
+    if (!question) return this.finish(room);
+    const choices = shuffle(question.choices);
+    story.round++; story.phase = 'question'; story.special = story.specialRounds.has(story.round);
+    story.current = question; story.choices = choices; story.correct = choices.indexOf(question.answer);
+    story.answers = {}; story.answerTimes = {}; story.startedAt = Date.now();
+    setPhase(room, { accept: 'submit', secs: story.special ? 10 : 25,
+      hv: { screen:'trivia-question', round:story.round, roundLimit:story.roundLimit, title:'Trivia', special:story.special, question:question.question, choices, playersRequired:room.players.length, players:this.roster(room) },
+      pv: p => ({ kind:'triviaQuestion', title:'Trivia', special:story.special, question:question.question, choices }),
+      cb: () => this.resolveRound(room)
     });
   },
-  resolveChapter(room) {
-    const story = room.triviaStory;
-    const results = {};
-    let correctCount = 0;
+  roster(room) { return room.players.map(p => ({ id:p.id,name:p.name,av:p.av,score:p.score||0,streak:p.triviaStreak||0,done:room.need.has(p.id)&&room.done.has(p.id) })); },
+  resolveRound(room) {
+    const story=room.triviaStory, results={};
     room.players.forEach(p => {
-      if (p.triviaAlive === false) {
-        results[p.id] = 'Eliminated';
-        return;
-      }
       if (story.answers[p.id] === story.correct) {
-        p.storyStreak++;
-        p.storyClues++;
-        const points = 100 + Math.min(4, p.storyStreak - 1) * 25;
-        p.score += points;
-        p.triviaMoney = (p.triviaMoney || 0) + 250;
-        p.triviaAtRisk = false;
-        p.triviaAlive = true;
-        correctCount++;
-        results[p.id] = 'Correct · +' + points + ' · +$250 · clue found';
-      } else {
-        p.storyStreak = 0;
-        p.triviaAtRisk = true;
-        results[p.id] = 'Missed this clue · AT RISK';
-      }
+        p.triviaStreak=(p.triviaStreak||0)+1;
+        const elapsed=story.answerTimes[p.id]||25;
+        const speedBonus=story.special?Math.max(0,100-elapsed*8):Math.max(0,50-elapsed*2);
+        const points=100+speedBonus+Math.min(150,(p.triviaStreak-1)*25);
+        p.score=(p.score||0)+points; results[p.id]='Correct · +'+points;
+      } else { p.triviaStreak=0; results[p.id]=story.answers[p.id]==null?'No answer':'Incorrect'; }
     });
-    const missed = room.players.filter(p => story.answers[p.id] !== story.correct && p.triviaAlive !== false).map(p => p.id);
-    story.challengeIds = missed.length ? missed : room.players.map(p => p.id);
-    story.challengeBonus = missed.length === 0;
-    setPhase(room, {
-      secs: 7,
-      hv: {
-        screen: 'trivia-standings', kicker: 'Round ' + story.round + ' standings',
-        title: 'Standings',
-        question: story.current.question, choices: story.choices, correct: story.correct,
-        sub: correctCount + ' of ' + room.players.length + ' answered correctly.',
-        players: this.roster(room, results)
-      },
-      pv: p => ({
-        kind: 'storyWait', title: 'Standings',
-        msg: results[p.id] || 'The round is complete. A mini-game is next.',
-        clues: p.storyClues, streak: p.storyStreak
-      }),
-      cb: () => this.challengeTransition(room)
-    });
-  },
-  challengeTransition(room) {
-    const story = room.triviaStory;
-    const atRisk = story.challengeIds.length;
-    setPhase(room, {
-      secs: 4,
-      hv: {
-        screen: 'story-transition',
-        kicker: 'Trivia round complete',
-        title: atRisk ? 'At-risk players enter the mini-game' : 'A bonus challenge approaches',
-        scene: atRisk ? `${atRisk} at-risk player${atRisk === 1 ? '' : 's'} must face the next challenge.` : 'Everyone answered correctly.',
-        players: this.roster(room)
-      },
-      pv: p => ({ kind: 'storyWait', title: 'The scene is changing', story: 'A random mini-game is about to begin…', msg: 'Look at the big screen.' }),
-      cb: () => this.startChallenge(room)
-    });
-  },
-  startChallenge(room) {
-    const story = room.triviaStory;
-    const count = story.challengeIds.length;
-    if (!story.challengeBonus && count === 0) return this.nextChapter(room);
-    const tier = count === 1 ? 'solo' : count <= 3 ? 'small' : 'large';
-    const used = story.usedMinigames[tier];
-    let available = TRIVIA_MINIGAMES[tier].filter(game => !used.includes(game.title));
-    if (!available.length) {
-      used.length = 0;
-      available = TRIVIA_MINIGAMES[tier];
-    }
-    const game = rnd(available);
-    used.push(game.title);
-    const choices = shuffle(game.choices);
-    story.phase = 'challenge';
-    const rule = TRIVIA_RULES[game.title] || { prompt: game.mechanic };
-    story.challenge = {
-      ...game, choices, correct: choices.indexOf(game.answer), rule,
-      target: game.title === 'Dumb Waiters' ? rnd(['left', 'right']) : rnd(['left', 'right', 'red', 'blue']),
-      number: 35 + (Math.random() * 31 | 0),
-      threshold: 8 + (Math.random() * 7 | 0),
-      key: 1 + (Math.random() * 5 | 0),
-      sequence: shuffle(['◆','●','▲','■','★']).slice(0, 4),
-      poison: 1 + (Math.random() * 3 | 0),
-      skullSlots: shuffle([0, 1, 2, 3]).slice(0, 2),
-      traps: shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2),
-      secretWord: rnd(['ORBIT', 'MAPLE', 'CLOCK', 'RIVER', 'PIANO'])
-    };
-    story.challengeAnswers = {};
-    story.safeAnswers = {};
-    const challengeIds = new Set(story.challengeIds);
-    const safeIds = TRIVIA_SAFE_GAMES.has(game.title)
-      ? new Set(room.players.filter(p => !challengeIds.has(p.id) && p.triviaAlive !== false).map(p => p.id))
-      : new Set();
-    const need = new Set([...challengeIds, ...safeIds]);
-    setPhase(room, {
-      accept: 'submit', secs: 45, need,
-      hv: {
-        screen: 'story-challenge', kicker: 'Round ' + story.round + ' · Mini-game · ' + count + ' player' + (count === 1 ? '' : 's'),
-        title: game.title, scene: story.lastOutcome, question: rule.prompt, choices, playersRequired: count,
-        mechanic: game.mechanic,
-        challengeVisual: {
-          skullSlots: story.challenge.skullSlots,
-          poison: [],
-          choices: []
-        }
-      },
-      pv: p => challengeIds.has(p.id)
-        ? {
-          kind: 'triviaMinigame', kicker: 'Round ' + story.round + ' · Mini-game · ' + game.title, title: game.title,
-          scene: story.lastOutcome, question: rule.prompt, choices, mechanic: game.mechanic,
-          target: story.challenge.target, number: story.challenge.number, threshold: story.challenge.threshold,
-          key: story.challenge.key, sequence: story.challenge.sequence, secretWord: story.challenge.secretWord,
-          clues: p.storyClues, streak: p.storyStreak
-        }
-        : safeIds.has(p.id)
-        ? { kind: 'triviaSafeMinigame', title: game.title, mechanic: game.mechanic, clues: p.storyClues, streak: p.storyStreak }
-        : {
-          kind: 'storyWait', title: 'The mini-game is underway',
-          story: story.lastOutcome, msg: 'Your teammates are solving a bonus puzzle.',
-          clues: p.storyClues, streak: p.storyStreak
-        },
-      cb: () => this.resolveChallenge(room)
-    });
-  },
-  resolveChallenge(room) {
-    const story = room.triviaStory;
-    const results = {};
-    let solved = 0;
-    story.challengeIds.forEach(id => {
-      const p = room.players.find(x => x.id === id);
-      if (!p) return;
-      const answer = story.challengeAnswers[id];
-      if (triviaChallengeSucceeded(story.challenge, answer, story.safeAnswers, room)) {
-        p.score += 75;
-        p.storyClues++;
-        p.triviaMoney = (p.triviaMoney || 0) + 500;
-        p.triviaAtRisk = false;
-        p.triviaAlive = true;
-        solved++;
-        results[id] = 'Puzzle solved · safe · +75 · +$500 · clue found';
-      } else {
-        p.triviaAlive = false;
-        results[id] = 'Puzzle not solved · eliminated';
-      }
-    });
-    const storyText = solved
-      ? 'The mini-game has a surviving winner.'
-      : 'The mini-game is complete.';
-    setPhase(room, {
-      secs: 8,
-      hv: {
-        screen: 'story-challenge-reveal', kicker: 'Round ' + story.round + ' · Mini-game · ' + story.challenge.title,
-        title: solved ? 'Mini-game solved' : 'Mini-game complete',
-        challengeTitle: story.challenge.title,
-        mechanic: story.challenge.mechanic,
-        scene: story.lastOutcome, question: story.challenge.question,
-        choices: story.challenge.choices, correct: story.challenge.correct,
-        story: storyText, sub: solved + ' player' + (solved === 1 ? '' : 's') + ' solved the puzzle.',
-        players: this.roster(room, results)
-      },
-      pv: p => ({
-        kind: 'storyWait', title: solved ? 'Mini-game solved' : 'Mini-game complete',
-        story: storyText, msg: results[p.id] || 'The mini-game is complete.',
-        clues: p.storyClues, streak: p.storyStreak
-      }),
-      cb: () => this.nextChapter(room)
+    setPhase(room, { secs:5,
+      hv:{ screen:'trivia-standings', kicker:'Round '+story.round+(story.special?' · Speed round':''), title:'Round '+story.round+' standings', special:story.special, question:story.current.question, choices:story.choices, correct:story.correct, sub:'Correct: '+story.current.answer, players:this.roster(room).map(p=>({...p,result:results[p.id]||''})) },
+      pv:p=>({kind:'storyWait',title:'Round '+story.round,msg:results[p.id]||'Round complete.'}),
+      cb:()=>this.nextRound(room)
     });
   },
   finish(room) {
-    const story = room.triviaStory;
-    const safePlayers = room.players.filter(p => p.triviaAlive !== false && !p.triviaAtRisk);
-    const finalists = safePlayers.length ? safePlayers : room.players.filter(p => p.triviaAlive !== false);
-    const high = Math.max(0, ...finalists.map(p => p.triviaMoney || 0));
-    const winners = finalists.filter(p => (p.triviaMoney || 0) === high);
-    const winnerNames = winners.map(p => p.name).join(' & ') || 'No players';
-    const brightEnding = story.clearChapters >= 4;
-    setPhase(room, {
-      hv: {
-        screen: 'trivia-ending', title: 'Final standings',
-        story: 'Trivia Party is complete.',
-        winner: winners.length > 1 ? 'Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!',
-        players: this.roster(room)
-      },
-      pv: waitPv(winners.length > 1 ? 'Trivia Party complete. Safe cash champions: ' + winnerNames : winnerNames + ' is the Safe Cash Champion!')
-    });
+    const ranked=[...room.players].sort((a,b)=>(b.score||0)-(a.score||0)); const high=ranked[0]?.score||0;
+    const winners=ranked.filter(p=>(p.score||0)===high); const winnerNames=winners.map(p=>p.name).join(' & ')||'No players';
+    setPhase(room,{ hv:{screen:'trivia-ending',title:'Final scoreboard',winner:winners.length>1?'Winners: '+winnerNames:winnerNames+' wins!',players:this.roster(room)}, pv:waitPv(winners.length>1?'Winners: '+winnerNames:winnerNames+' wins!') });
   },
-  submit(room, p, data) {
-    const story = room.triviaStory;
-    if (!story || room.accept !== 'submit') return 'This round is not accepting answers.';
-    if (story.phase === 'challenge') {
-      const actionValue = answer => {
-        if (typeof answer === 'object' && answer !== null) {
-          if (answer.action != null) return answer.action;
-          if (answer.value != null) return answer.value;
-        }
-        return answer;
-      };
-      if (TRIVIA_SAFE_GAMES.has(story.challenge.title) && !story.challengeIds.includes(p.id)) {
-        story.safeAnswers[p.id] = data;
-        if (story.challenge.title === 'Pegs') {
-          const slots = Object.values(story.safeAnswers).map(actionValue).map(Number).filter(Number.isFinite);
-          if (slots.length) story.challenge.skullSlots = [...new Set(slots)];
-        }
-      } else {
-        story.challengeAnswers[p.id] = data;
-      }
-      room.hv.challengeVisual = {
-        skullSlots: story.challenge.skullSlots || [],
-        poison: Object.values(story.safeAnswers).map(actionValue),
-        choices: Object.entries(story.challengeAnswers).map(([id, answer]) => ({
-          name: nm(room, id),
-          action: actionValue(answer)
-        }))
-      };
-      return true;
-    }
-    if (!Number.isInteger(data)) return 'Tap one of the answer buttons to submit your choice.';
-    const choices = story.choices;
-    if (!choices || data < 0 || data >= choices.length) return 'That answer is not available. Choose one shown on screen.';
-    story.answers[p.id] = data;
-    return true;
+  submit(room,p,data) {
+    const story=room.triviaStory;
+    if(!story||room.accept!== 'submit'||story.phase!=='question')return 'This round is not accepting answers.';
+    if(!Number.isInteger(data)||data<0||data>=story.choices.length)return 'Tap one of the answer buttons.';
+    story.answers[p.id]=data; story.answerTimes[p.id]=(Date.now()-story.startedAt)/1000; return true;
   }
 };
 

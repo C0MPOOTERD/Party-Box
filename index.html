@@ -177,6 +177,13 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .story-player b{color:#ffe5a6}
 .story-player.eliminated{filter:grayscale(1);opacity:.48}
 .trivia-standings-screen{max-width:800px}
+.trivia-race{position:relative;width:min(900px,92vw);margin:24px auto;padding:12px 8px 18px;border:2px solid #ffffff35;border-radius:18px;background:#0b1220cc;overflow:hidden}
+.trivia-race::before{content:'';position:absolute;left:0;right:0;bottom:24px;border-top:2px dashed #ffffff55}
+.trivia-racer-row{position:relative;height:54px;margin:4px 0}
+.trivia-racer-name{position:absolute;left:8px;top:5px;font-size:.78rem;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
+.trivia-racer{position:absolute;top:20px;transform:translateX(-50%);font-size:2rem;transition:left .55s ease}
+.trivia-race-scale{display:flex;justify-content:space-between;padding:0 8px;color:#ffffff88;font-size:.72rem}
+.trivia-special{display:inline-block;margin:8px 0;padding:8px 14px;border:2px solid #ffd166;border-radius:999px;background:#ffd16622;font-weight:1000;letter-spacing:.08em}
 .trivia-rule-card{max-width:760px;margin:12px auto;padding:12px 18px;border:2px solid #ffd166;border-radius:16px;background:#ffd16618;text-align:left}
 .trivia-rule-card p{margin:5px 0 0}
 .trivia-answer-reveal{margin:12px auto 24px;padding:16px;border:1px solid #ffffff35;border-radius:18px;background:#101b27cc}
@@ -747,7 +754,7 @@ const TUTORIALS={
   fake:['Most players see the real question; the faker does not.','Give a response that fits the round.','The room identifies the faker and scores the round.'],
   wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
   joke:['Players fill joke question and punchline banks.','Combine prompts into original jokes.','Vote in the head-to-head rounds and follow the final board.'],
-  trivia:['Answer A–D trivia on your phone.','Correct answers earn money and remain safe; misses become at-risk.','At-risk players face a randomized mini-game before the next round.'],
+  trivia:'Answer A–D trivia faster and build streaks. Speed rounds earn extra points.',
   mafia:['Keep your role secret and follow its night or day instruction.','Discuss and accuse during the day.','Vote to eliminate a suspect; role win conditions determine the winner.']
 };
 function tutorialDialog(){
@@ -802,38 +809,37 @@ function storyRoster(players=[]){
     h('span',`💰 $${p.money||0}`),h('span',`⭐ ${p.score}`),
     h('span',p.result||(p.done?'Answered':'Choosing…')))));
 }
+function triviaRace(players=[],scoreKey='score'){
+  const scores=players.map(p=>Number(p[scoreKey]||0));
+  const min=Math.min(0,...scores),max=Math.max(100,...scores);
+  const span=max-min||1;
+  return h('div',{class:'trivia-race'},
+    h('div',{class:'trivia-race-scale'},h('span','Start'),h('span','Leading'),h('span','Score')),
+    ...players.map(p=>h('div',{class:'trivia-racer-row'},
+      h('span',{class:'trivia-racer-name'},p.name),
+      h('span',{class:'trivia-racer avatar-emoji',style:`left:${4+92*(Number(p[scoreKey]||0)-min)/span}%`},p.av||'👤'))));
+}
 function storyHost(v){
   const revealed=v.screen.endsWith('reveal');
   if(v.screen==='trivia-ending')return h('div',{class:'c story-screen'},
     h('h1',v.title),
     h('h2',v.winner),
-    storyRoster(v.players),
+    h('h2','Final scoreboard'),triviaRace(v.players),
     h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu'));
   if(v.screen==='trivia-standings')return h('div',{class:'c story-screen trivia-standings-screen'},
-    h('p',{class:'story-meta'},v.kicker),
     h('h1',v.title),
     h('div',{class:'trivia-answer-reveal'},h('p',v.question),
       h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'+(v.correct===i?' correct':'')},h('b',String.fromCharCode(65+i)),choice))),
       h('p',v.sub)),
-    h('h2','Money standings'),
-    h('div',{class:'standings-list'},[...v.players].sort((a,b)=>(b.money||0)-(a.money||0)||b.score-a.score).map((p,i)=>h('div',{
-      class:'standing-row'+(p.alive===false?' eliminated':'')+(p.atRisk?' at-risk':'')
-    },h('b',i+1),h('span',{class:'standing-avatar avatar-emoji'},p.av||'👤'),h('b',p.name),
-      h('span',{class:'standing-status'},p.alive===false?'💀 Dead':(p.atRisk?'⚠️ At risk':'Safe')),
-      h('strong',`$${p.money||0}`)))));
+    h('h2','Scoreboard'),
+    triviaRace(v.players));
   if(v.screen==='trivia-question')return h('div',{class:'c story-screen'},
-    h('h1',v.title),
+    h('h1',v.title+(v.special?' — Speed round':'')),
+    v.special&&h('div',{class:'trivia-special'},'⚡ SPEED TRIVIA'),
     h('h2',{class:'story-question'},v.question),
     h('div',{class:'story-options'},v.choices.map((choice,i)=>h('div',{class:'story-option'},h('b',String.fromCharCode(65+i)),choice))),
     h('p',{class:'story-meta'},`Answers received: ${v.players.filter(p=>p.done).length}/${v.playersRequired??v.players.length}`),
-    h('div',{class:'cd',id:'cd'}),storyRoster(v.players));
-  if(v.screen==='story-transition')return h('div',{class:'c story-screen story-transition'},
-    h('div',{class:'transition-flash'}),
-    h('h1',v.title),
-    h('div',{class:'transition-door'},h('div',{class:'door door-left'}),h('div',{class:'transition-warning'},'MINI-GAME'),h('div',{class:'door door-right'})),
-    h('div',{class:'cd',id:'cd'}),
-    storyRoster(v.players));
-  if(v.screen==='story-challenge'||v.screen==='story-challenge-reveal')return triviaMinigameHost(v);
+    h('div',{class:'cd',id:'cd'}),h('h2','Scoreboard'),triviaRace(v.players));
   return h('div',{class:'c story-screen'},
     h('h1',v.title),
     h('h2',{class:'story-question'},v.question),
@@ -1277,6 +1283,10 @@ function player(v){
       h('p','Keep this secret!'));
     case 'notice':return wrap(h('h2',v.title),h('div',{class:'card'},v.text),h('p','Keep this information private.'));
     case 'triviaQuestion':
+      return wrap(v.special&&h('div',{class:'trivia-special'},'⚡ SPEED TRIVIA'),h('h2',v.title),
+        h('div',{class:'story-question'},v.question),
+        h('div',{class:'story-options'},v.choices.map((choice,i)=>h('button',{type:'button',class:'story-option',onclick:()=>submit(i)},
+          h('b',String.fromCharCode(65+i)),choice))),cd);
     case 'storyQuestion':
     case 'storyChallenge':
       return wrap(h('h2',v.title),h('div',{class:'story-question'},v.question),
