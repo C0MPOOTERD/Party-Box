@@ -545,6 +545,49 @@ const GAME_EXPLANATIONS={
   trivia:'Trivia Party alternates trivia rounds and random at-risk mini-games. Answer correctly to earn money and stay safe. Miss and become at-risk for the next mini-game. Mini-game winners can become safe; eliminations are marked and the final winner is the highest-cash player among surviving safe players.',
   mafia:'Mafia is a social-deduction game with secret roles. Mafia act at night, while detective and doctor roles have protective or investigative actions. During the day, discuss, accuse, and vote to eliminate one suspect. The win condition is explained on the final role/round screens.'
 };
+const SHORT_GAME_EXPLANATIONS={
+  quip:'Write funny answers, then vote for the best in each matchup.',
+  tko:'Create shirts, then vote in head-to-head matchups.',
+  job:'Build answers from the prompt and available words, then submit.',
+  fake:'Blend in or spot the player who does not know the question.',
+  wits:'Guess the answer, then wager on the closest guess.',
+  joke:'Build joke pairs, then vote for the funniest.',
+  trivia:'Answer trivia; at-risk players may enter a mini-game.',
+  mafia:'Use secret roles, discuss, accuse, and vote.'
+};
+const SHORT_MINIGAME_RULES={
+  Arena:'Choose attack, defend, or cash; attacks only work on undefended targets.',
+  Chalices:'Safe players poison cups; at-risk players choose one.',
+  Counting:'Estimate how many eyeballs fell.',
+  'Decisions Decisions':'Take or abstain: everyone taking or nobody taking has the danger.',
+  Dice:'Roll; meet or beat the target.',
+  Dictation:'Type the matching passage words quickly.',
+  Donations:'Secretly give up to $500 to a player.',
+  'Drawn & Quartered':'Draw or describe the prompt; the worst vote loses.',
+  'Dumb Waiters':'Choose left or right; a split loses the side with more.',
+  Fingers:'Disable one answer number.',
+  Gifts:'Open one box; avoid the cursed box.',
+  Greed:'Pick $0–$1,000; extreme amounts are dangerous.',
+  'High Rollers':'Roll; avoid the highest total.',
+  'Lock & Key':'Choose keys until the working key is found.',
+  'Loser Wheel':'Spin: five Death wedges, one Life wedge.',
+  Math:'Solve the problems quickly.',
+  Memory:'Memorize shapes, then repeat the pattern.',
+  'Mind Meld':'Use a valid answer others are unlikely to match.',
+  Mirror:'Identify Mildred’s secret word; ignore decoys.',
+  Password:'Guess or set the secret word.',
+  Patterns:'Memorize and repeat the card sequence.',
+  Pegs:'Choose a drop slot; avoid skull slots.',
+  Pits:'Choose a bag; shared picks collapse.',
+  Pouring:'Pour to 95–100% without overflowing.',
+  Quiplash:'Write a funny answer and get votes.',
+  Roasted:'Stop near the target shade.',
+  Rules:'Follow the displayed condition.',
+  Skewers:'Hide on a tile; avoid traps.',
+  'Skull Dice':'Roll toward 21 without busting.',
+  Words:'Make the longest word from the letters.',
+  'Worst Answer':'Write an answer; the room votes for the worst.'
+};
 function cue(o,n){
   const ok=o&&(o.screen||o.kind),nk=n.screen||n.kind;
   if(S.role==='host'){
@@ -645,7 +688,7 @@ function render(){
     if(S.view?.game&&S.view.screen!=='menu'){
       const guide=S.guideHidden
         ? h('div',{class:'host-guide-hidden'},h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=false;render()}},'Show “How to play”'))
-        : h('div',{class:'host-word-guide'},h('strong','How to play:'),h('p',GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the instructions on screen.'),h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=true;render()}},'Hide'));
+        : h('div',{class:'host-word-guide'},h('strong','How:'),h('p',SHORT_GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the phone prompts.'),h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=true;render()}},'Hide'));
       const firstContent=fx&&fx.nextSibling;
       screen.insertBefore(guide,firstContent||screen.firstChild);
     }
@@ -939,8 +982,7 @@ function triviaMinigameHost(v){
     h('div',{class:'minigame-title-card'},
       h('p',{class:'story-meta'},v.kicker),
       h('h1',title),
-      h('div',{class:'minigame-mechanic'},v.mechanic||v.question)),
-    h('div',{class:'trivia-rule-card minigame-explanation'},h('strong','How to play'),h('p',TRIVIA_MINIGAME_EXPLANATIONS[title]||v.mechanic||v.question)),
+      h('div',{class:'minigame-mechanic'},SHORT_MINIGAME_RULES[title]||v.mechanic||v.question)),
     h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},triviaMinigameVisual(title,v)),
     !revealed&&h('div',{class:'minigame-choices'},
       h('h3',(v.challengeVisual?.choices||[]).length?'Players’ picks':'Waiting for player choices'),
@@ -1006,19 +1048,15 @@ function host(v){
 // ---------- player phone ----------
 function triviaMinigameUI(v,submit,wrap,cd){
   const title=v.title;
-  const explanation=TRIVIA_MINIGAME_EXPLANATIONS[title];
   const buttons=(prompt,items,payload=x=>({action:x}))=>wrap(h('h3',title),h('p',prompt||v.question),
-    h('div',{class:'story-options'},items.map(x=>h('button',{class:'story-option',onclick:()=>submit(payload(x))},x))),cd,
-    h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+    h('div',{class:'story-options'},items.map(x=>h('button',{class:'story-option',onclick:()=>submit(payload(x))},x))),cd);
   const text=(prompt,label,placeholder)=>{
     const input=h('input',{class:'in',placeholder});
-    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({text:input.value})},label),cd,
-      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({text:input.value})},label),cd);
   };
   const number=(prompt,label,min=0,max=1000)=>{
     const input=h('input',{class:'in',type:'number',min,max,value:''});
-    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({value:Number(input.value)})},label),cd,
-      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+    return wrap(h('h3',title),h('p',prompt||v.question),input,h('button',{class:'btn',onclick:()=>submit({value:Number(input.value)})},label),cd);
   };
   const rollDice=(count=3)=>{
     const display=h('div',{class:'phone-dice'},...Array.from({length:count},()=>h('b','?')));
@@ -1032,8 +1070,7 @@ function triviaMinigameUI(v,submit,wrap,cd){
         if(++ticks>=9){clearInterval(timer);display.classList.remove('rolling');submit({value:final.reduce((a,b)=>a+b,0),dice:final});}
       },70);
     }},count===3?'Roll three dice':'Roll dice');
-    return wrap(h('h3',title),h('p',v.question),display,roll,cd,
-      h('div',{class:'trivia-rule-card'},h('strong','Remember'),h('p',explanation)));
+    return wrap(h('h3',title),h('p',v.question),display,roll,cd);
   };
   switch(title){
     case 'Arena': {
