@@ -270,10 +270,10 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-guide-toggle{margin-left:12px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-weight:800;cursor:pointer}
 .host-guide-hidden{max-width:980px;margin:0 auto 10px;text-align:left}
 .tutorial-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#05030acF;backdrop-filter:blur(10px)}
-.tutorial-dialog{width:min(720px,96vw);max-height:86vh;overflow:auto;padding:30px;border:2px solid #f6cb65;border-radius:24px;background:linear-gradient(145deg,#302052,#151122);box-shadow:0 24px 90px #000b;text-align:center;animation:pop .25s both}
+.tutorial-dialog{width:min(720px,96vw);max-width:none;max-height:86vh;overflow:auto;padding:30px;border:2px solid #f6cb65;border-radius:24px;background:linear-gradient(145deg,#302052,#151122);box-shadow:0 24px 90px #000b;text-align:center;animation:pop .25s both}
 .tutorial-step{font-size:.85rem;text-transform:uppercase;letter-spacing:.16em;color:#f6cb65}
 .tutorial-dialog h2{font-size:2rem}
-.tutorial-dialog p{max-width:580px;margin:12px auto 22px;font-size:1.15rem;line-height:1.45}
+.tutorial-dialog p{width:100%;max-width:580px;margin:12px auto 22px;font-size:1.15rem;line-height:1.45;white-space:normal!important;overflow-wrap:normal;word-break:normal}
 .tutorial-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .minigame-stage{height:360px!important}
 .minigame-choices{max-width:980px;margin:14px auto;padding:14px;border:2px solid #f6cb6544;border-radius:18px;background:#09070dcc}
@@ -760,11 +760,13 @@ const TUTORIALS={
 function tutorialDialog(){
   const steps=TUTORIALS[S.tutorial.game]||[GAME_EXPLANATIONS[S.tutorial.game]||'Follow the host and phone prompts.','Complete each timed choice before the timer ends.','Check the host screen for results and the next round.'];
   const step=Math.max(0,Math.min(S.tutorial.step||0,steps.length-1));
+  const text=typeof steps[step]==='string'?steps[step]:String(steps[step]||'');
+  const paragraph=h('p');paragraph.textContent=text;
   const finish=()=>{const t=S.tutorial;S.tutorial=null;if(t)send({t:'start'});render()};
   return h('div',{class:'tutorial-overlay'},h('div',{class:'tutorial-dialog'},
     h('div',{class:'tutorial-step'},`Tutorial · ${step+1} of ${steps.length}`),
     h('h2',GAMES.find(g=>g.id===S.tutorial.game)?.n||'Game tutorial'),
-    h('p',steps[step]),
+    paragraph,
     h('div',{class:'tutorial-actions'},
       h('button',{class:'btn alt',onclick:()=>{S.tutorial=null;render();send({t:'start'})}},'Skip tutorial'),
       step>0&&h('button',{class:'btn alt',onclick:()=>{S.tutorial.step=step-1;render()}},'Back'),
