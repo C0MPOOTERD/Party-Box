@@ -428,7 +428,7 @@ const GAMES=[
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
  {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
- {id:'trivia',e:'🧭',n:'Trivia Party',d:'Answer mixed-category trivia, face random mini-games, and outlast the room.',min:3},
+ {id:'trivia',e:'🧭',n:'Trivia Party',d:'Eight rounds of harder trivia, streak bonuses, and special speed rounds.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
 const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[],guideHidden:false,tutorial:null,lastChoice:''};
@@ -561,7 +561,7 @@ const GAME_EXPLANATIONS={
   fake:'Fake Out gives most players the real question while one player is secretly the faker and cannot see it. Everyone gives a 1–5 response, then the group tries to identify the faker. Blend in if you are the faker; notice unusual answers if you are not.',
   wits:'Wits & Wagers has two phases: estimate the host question, then wager chips on the guess you think is closest. Choose a target guess and a wager, lock in before time expires, and watch the reveal. Closest estimate and successful wagers earn points.',
   joke:'Joke-tastic is a writing and voting game. Build joke questions and punchlines in the banks, compose joke pairs, then vote in the head-to-head rounds. Follow the prompts on the host and phone; unusual pairings are allowed unless the rules say otherwise.',
-  trivia:'Trivia Party alternates trivia rounds and random at-risk mini-games. Answer correctly to earn money and stay safe. Miss and become at-risk for the next mini-game. Mini-game winners can become safe; eliminations are marked and the final winner is the highest-cash player among surviving safe players.',
+  trivia:'Trivia Party is eight rounds of mixed-category trivia. Answers earn points based on correctness and speed, consecutive correct answers add a streak bonus, and rounds 3, 6, and 8 are special speed rounds. The horizontal race board moves players right as they score.',
   mafia:'Mafia is a social-deduction game with secret roles. Mafia act at night, while detective and doctor roles have protective or investigative actions. During the day, discuss, accuse, and vote to eliminate one suspect. The win condition is explained on the final role/round screens.'
 };
 const SHORT_GAME_EXPLANATIONS={
@@ -571,7 +571,7 @@ const SHORT_GAME_EXPLANATIONS={
   fake:'Blend in or spot the player who does not know the question.',
   wits:'Guess the answer, then wager on the closest guess.',
   joke:'Build joke pairs, then vote for the funniest.',
-  trivia:'Answer trivia; at-risk players may enter a mini-game.',
+  trivia:'Answer fast, build streaks, and lead the race board.',
   mafia:'Use secret roles, discuss, accuse, and vote.'
 };
 const SHORT_MINIGAME_RULES={
@@ -686,7 +686,7 @@ const strip=(v,kick=false)=>h('div',{class:'strip'},v.players.map(p=>h('div',{
   title:kick?'Click to kick '+p.name:'',
   onclick:kick?()=>{if(confirm(`Kick ${p.name} from the game?`))send({t:'kick',id:p.id})}:null
 },h('span',{class:'avatar-emoji'},p.av||'😀'),' ',p.name,
-  v.game==='trivia'?h('b',`$${p.money||0}${p.atRisk?' ⚠️':''}${p.alive===false?' 💀':''}`):h('b',p.score),
+  h('b',p.score||0),
   p.done?' ✓':'')));
 
 function render(){
@@ -754,7 +754,7 @@ const TUTORIALS={
   fake:['Most players see the real question; the faker does not.','Give a response that fits the round.','The room identifies the faker and scores the round.'],
   wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
   joke:['Players fill joke question and punchline banks.','Combine prompts into original jokes.','Vote in the head-to-head rounds and follow the final board.'],
-  trivia:'Answer A–D trivia faster and build streaks. Speed rounds earn extra points.',
+  trivia:['Choose the correct answer A–D on your phone.','Faster answers earn more points, with extra credit in rounds 3, 6, and 8.','Consecutive correct answers build a streak bonus; the race board shows who is ahead.'],
   mafia:['Keep your role secret and follow its night or day instruction.','Discuss and accuse during the day.','Vote to eliminate a suspect; role win conditions determine the winner.']
 };
 function tutorialDialog(){
@@ -1050,10 +1050,10 @@ function host(v){
     v.subtitle&&h('h2',v.subtitle),
     h('div',{class:'row'},v.list.map(a=>h('div',{class:'ans'},a.name,h('b',a.val)))),h('div',{class:'cd',id:'cd'}));
   if(v.screen==='board'){
-    const ps=[...v.players].sort((a,b)=>(v.game==='trivia'?(b.money||0)-(a.money||0):b.score-a.score));
+    const ps=[...v.players].sort((a,b)=>(b.score||0)-(a.score||0));
     return h('div',{class:'c'},h('h1',v.winner|| (v.final?'🏆 Final scores':'Scores')),
       ps.map((p,i)=>h('div',{class:'rank'+(p.alive===false?' eliminated':'')},h('span',(i+1)+'. '+(p.av||'')+' '+p.name+(p.alive===false?' 💀':'')+(p.atRisk?' ⚠️':'')),
-        h('span',v.game==='trivia'?`$${p.money||0} · ${p.score} pts`:`${p.score}`))),
+        h('span',`${p.score||0}`))),
       v.roles&&h('div',{class:'card'},h('h2','The secret roles'),v.roles.map(p=>h('p',p.name+': '+p.role))),
       v.final&&h('div',{},h('button',{class:'btn',onclick:()=>send({t:'menu'})},'Back to game menu')));
   }
@@ -1207,7 +1207,7 @@ function player(v){
   if(!v)return h('div',{class:'c p'},h('h2','Connecting…'));
   const leave=()=>{if(confirm('Leave this game?')){send({t:'leave'});save(null);S.role=null;S.view=null;render()}};
   const top=h('div',{class:'top'},h('b',h('span',{class:'avatar-emoji'},v.me.av||''),' ',v.me.name),
-    v.game==='trivia'&&h('span',{class:'story-phone-status'},`💰 $${v.me.money??0}${v.me.atRisk?' · ⚠️ AT RISK':''}${v.me.alive===false?' · 💀 ELIMINATED':''} · 🔎 ${v.clues??v.me.clues??0}`),
+    v.game==='trivia'&&h('span',{class:'story-phone-status'},`⚡ ${v.special?'Speed round':'Trivia'} · streak ${v.me.streak||0}`),
     h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
   const wrap=(...c)=>h('div',{class:'c p'},top,S.err&&h('div',{class:'err'},S.err),...c);
   const submit=d=>{
