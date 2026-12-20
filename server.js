@@ -1017,7 +1017,7 @@ G.trivia = {
       number: 35 + (Math.random() * 31 | 0),
       threshold: 8 + (Math.random() * 7 | 0),
       key: 1 + (Math.random() * 5 | 0),
-      sequence: shuffle([1, 2, 3, 4]).slice(0, 3),
+      sequence: shuffle(['◆','●','▲','■','★']).slice(0, 4),
       poison: 1 + (Math.random() * 3 | 0),
       skullSlots: shuffle([0, 1, 2, 3]).slice(0, 2),
       traps: shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2),

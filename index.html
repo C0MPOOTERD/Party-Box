@@ -260,6 +260,27 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-word-guide{max-width:980px;margin:0 auto 18px;padding:10px 16px;border:1px solid #ffffff55;border-radius:14px;background:#10121dcc;text-align:left;box-shadow:0 8px 24px #0005}
 .host-word-guide strong{color:var(--ac)}
 .host-word-guide p{display:inline;margin:0 0 0 8px}
+.host-guide-toggle{margin-left:12px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-weight:800;cursor:pointer}
+.host-guide-hidden{max-width:980px;margin:0 auto 10px;text-align:left}
+.tutorial-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#05030acF;backdrop-filter:blur(10px)}
+.tutorial-dialog{width:min(720px,96vw);max-height:86vh;overflow:auto;padding:30px;border:2px solid #f6cb65;border-radius:24px;background:linear-gradient(145deg,#302052,#151122);box-shadow:0 24px 90px #000b;text-align:center;animation:pop .25s both}
+.tutorial-step{font-size:.85rem;text-transform:uppercase;letter-spacing:.16em;color:#f6cb65}
+.tutorial-dialog h2{font-size:2rem}
+.tutorial-dialog p{max-width:580px;margin:12px auto 22px;font-size:1.15rem;line-height:1.45}
+.tutorial-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.minigame-stage{height:360px!important}
+.minigame-choices{max-width:980px;margin:14px auto;padding:14px;border:2px solid #f6cb6544;border-radius:18px;background:#09070dcc}
+.minigame-choices h3{margin:0 0 10px;color:#f6cb65}
+.choice-recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.choice-recap-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #ffffff33;border-radius:12px;background:#ffffff12;text-align:left}
+.choice-recap-card strong{max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.choice-recap-card b{color:#f6cb65;text-align:right}
+.phone-choice-confirm{max-width:480px;margin:16px auto;padding:18px;border:2px solid #9ce7a6;border-radius:18px;background:#17382dcc}
+.phone-choice-confirm strong{display:block;color:#9ce7a6;font-size:.85rem;text-transform:uppercase;letter-spacing:.12em}
+.phone-choice-confirm b{display:block;margin-top:8px;font-size:1.55rem}
+.phone-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.phone-choice-grid .story-option{min-height:72px;display:grid;place-items:center;text-align:center}
+.phone-choice-grid .story-option.selected{border-color:#f6cb65;background:#f6cb6533;box-shadow:0 0 18px #f6cb6555}
 .trivia-visual{position:absolute;inset:16px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px)}
 .trivia-visual-grid{display:grid;grid-template-columns:repeat(4,46px);gap:10px}
 .trivia-visual-grid i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f5dc9b;color:#24152f;font-style:normal;font-weight:1000}
@@ -391,7 +412,7 @@ const GAMES=[
  {id:'trivia',e:'🧭',n:'Trivia Party',d:'Answer mixed-category trivia, face random mini-games, and outlast the room.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
-const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[]};
+const S={role:null,view:null,sent:false,err:'',jc:'',jn:'',quitConfirm:false,jokeDraft:{},jokeChoices:[],guideHidden:false,tutorial:null,lastChoice:''};
 let ws;
 const h=(t,a,...c)=>{
   if(a==null||typeof a!=='object'||a.nodeType||Array.isArray(a)){c.unshift(a);a={}}
@@ -580,7 +601,8 @@ function onMsg(m){
   }
   else if(m.t==='view'){
     cue(S.view,m);
-    if(m.kind!==S.view?.kind||m.stage!==S.view?.stage){
+    if(m.kind!==S.view?.kind||m.stage!==S.view?.stage||m.title!==S.view?.title){
+      S.lastChoice='';
       if(m.kind==='jokeBank')S.jokeDraft[m.stage]=[];
       if(m.kind==='jokeCompose')S.jokeChoices=[];
     }
@@ -621,7 +643,9 @@ function render(){
     const fx=$('#fx');
     if(fx)screen.prepend(fx);
     if(S.view?.game&&S.view.screen!=='menu'){
-      const guide=h('div',{class:'host-word-guide'},h('strong','How to play:'),h('p',GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the instructions on screen.'));
+      const guide=S.guideHidden
+        ? h('div',{class:'host-guide-hidden'},h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=false;render()}},'Show “How to play”'))
+        : h('div',{class:'host-word-guide'},h('strong','How to play:'),h('p',GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the instructions on screen.'),h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=true;render()}},'Hide'));
       const firstContent=fx&&fx.nextSibling;
       screen.insertBefore(guide,firstContent||screen.firstChild);
     }
@@ -631,6 +655,7 @@ function render(){
     }
     a.append(screen);
     if(S.quitConfirm)a.append(quitDialog());
+    if(S.tutorial)a.append(tutorialDialog());
   }else a.append(player(S.view));
 }
 
@@ -659,6 +684,29 @@ function quitDialog(){
     h('div',{class:'quit-actions'},
       h('button',{class:'btn',onclick:()=>{S.quitConfirm=false;send({t:'menu'})}},'Yes, quit'),
       h('button',{class:'btn alt',onclick:()=>{S.quitConfirm=false;render()}},'No, stay'))));
+}
+const TUTORIALS={
+  quip:['Players write answers to prompts.','Everyone votes in each matchup.','Winning answers earn points; the final board decides the winner.'],
+  tko:['Players write slogans and optionally draw.','Phone designs are combined into shirts.','Players vote through matchups and the final board decides the winner.'],
+  job:['Read the interview prompt and build an answer from the available words or prompt.','Submit before the timer ends.','Answers are voted on or scored in the final phase.'],
+  fake:['Most players see the real question; the faker does not.','Give a response that fits the round.','The room identifies the faker and scores the round.'],
+  wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
+  joke:['Players fill joke question and punchline banks.','Combine prompts into original jokes.','Vote in the head-to-head rounds and follow the final board.'],
+  trivia:['Answer A–D trivia on your phone.','Correct answers earn money and remain safe; misses become at-risk.','At-risk players face a randomized mini-game before the next chapter.'],
+  mafia:['Keep your role secret and follow its night or day instruction.','Discuss and accuse during the day.','Vote to eliminate a suspect; role win conditions determine the winner.']
+};
+function tutorialDialog(){
+  const steps=TUTORIALS[S.tutorial.game]||[GAME_EXPLANATIONS[S.tutorial.game]||'Follow the host and phone prompts.','Complete each timed choice before the timer ends.','Check the host screen for results and the next round.'];
+  const step=Math.max(0,Math.min(S.tutorial.step||0,steps.length-1));
+  const finish=()=>{const t=S.tutorial;S.tutorial=null;if(t)send({t:'start'});render()};
+  return h('div',{class:'tutorial-overlay'},h('div',{class:'tutorial-dialog'},
+    h('div',{class:'tutorial-step'},`Tutorial · ${step+1} of ${steps.length}`),
+    h('h2',GAMES.find(g=>g.id===S.tutorial.game)?.n||'Game tutorial'),
+    h('p',steps[step]),
+    h('div',{class:'tutorial-actions'},
+      h('button',{class:'btn alt',onclick:()=>{S.tutorial=null;render();send({t:'start'})}},'Skip tutorial'),
+      step>0&&h('button',{class:'btn alt',onclick:()=>{S.tutorial.step=step-1;render()}},'Back'),
+      h('button',{class:'btn',onclick:step===steps.length-1?finish:()=>{S.tutorial.step=step+1;render()}},step===steps.length-1?'Start game':'Next'))));
 }
 function returnToJoin(){
   save(null);S.role=null;S.view=null;S.err='';S.quitConfirm=false;
@@ -894,6 +942,11 @@ function triviaMinigameHost(v){
       h('div',{class:'minigame-mechanic'},v.mechanic||v.question)),
     h('div',{class:'trivia-rule-card minigame-explanation'},h('strong','How to play'),h('p',TRIVIA_MINIGAME_EXPLANATIONS[title]||v.mechanic||v.question)),
     h('div',{class:'minigame-stage',role:'img','aria-label':scene[1]},triviaMinigameVisual(title,v)),
+    !revealed&&h('div',{class:'minigame-choices'},
+      h('h3',(v.challengeVisual?.choices||[]).length?'Players’ picks':'Waiting for player choices'),
+      h('div',{class:'choice-recap'},(v.challengeVisual?.choices||[]).map(choice=>h('div',{class:'choice-recap-card'},
+        h('strong',choice.name||'Player'),h('b',choice.action??choice.value??'?')))),
+      !(v.challengeVisual?.choices||[]).length&&h('p','Choices will appear here as players lock them in.')),
     h('h2',{class:'minigame-location'},scene[1]),
     !revealed&&h('p',{class:'minigame-instruction'},v.question),
     revealed&&h('div',{class:'story-scene'},v.story),
@@ -913,11 +966,10 @@ function host(v){
   if(v.screen==='lobby'){
     const g=GAMES.find(x=>x.id===v.game);
     return h('div',{class:'c'},h('h2',g.e+' '+g.n),
-      h('div',{class:'trivia-rule-card host-game-explanation'},h('strong','How to play'),h('p',GAME_EXPLANATIONS[v.game]||g.d)),
       h('p','Scan to join, or go to ',h('b',location.host),' and enter the code:'),
       h('img',{class:'qr',src:'/qr.png?code='+encodeURIComponent(v.code),alt:'QR code to join room '+v.code}),
       h('div',{class:'code'},v.code),strip(v,true),h('p',v.players.length+' joined'),
-      h('button',{class:'btn',disabled:v.players.length<g.min,onclick:()=>send({t:'start'})},v.players.length<g.min?`Need ${g.min} players`:'Start game!'),
+      h('button',{class:'btn',disabled:v.players.length<g.min,onclick:()=>{S.tutorial={game:v.game,step:0};render()}},v.players.length<g.min?`Need ${g.min} players`:'Start game!'),
       h('button',{class:'btn alt',onclick:()=>send({t:'menu'})},'Change game'));
   }
   if(v.screen==='wait')return h('div',{class:'c'},h('h1',v.title),h('h2',v.sub),h('div',{class:'cd',id:'cd'}),strip(v));
@@ -1034,13 +1086,16 @@ function triviaMinigameUI(v,submit,wrap,cd){
     }
     case 'Memory':
     case 'Patterns': {
-      const seq=(v.sequence||[1,3,2,4]).slice(0, title==='Patterns'?6:5);
-      const pattern=h('div',{class:'trivia-pattern'},seq.map(n=>h('b',n)));
+      const symbols=['◆','●','▲','■','★'];
+      const seq=(v.sequence||symbols).slice(0,4);
+      const pattern=h('div',{class:'trivia-pattern memory-symbol-pattern'},seq.map(n=>h('b',n)));
       const recall=[],recalled=h('div',{class:'trivia-mini-status'},'Your recall:');
-      const pad=h('div',{class:'story-options'},[1,2,3,4,5,6].map(n=>h('button',{class:'story-option',onclick:()=>{recall.push(n);recalled.textContent='Your recall: '+recall.join(' ') }},n)));
-      const timer=h('p',{class:'trivia-mini-status'},'Memorize now — this pattern hides shortly.');
-      setTimeout(()=>pattern.hidden=true,3500);
-      return wrap(h('h3',title),timer,h('p','Memorize:'),pattern,recalled,pad,h('button',{class:'btn',onclick:()=>submit(recall)},'Lock recall'),cd);
+      const pad=h('div',{class:'story-options memory-symbol-pad'},symbols.map(symbol=>h('button',{class:'story-option',onclick:()=>{if(recall.length>=seq.length)return;recall.push(symbol);recalled.textContent='Your recall: '+recall.join(' ') }},symbol)));
+      const timer=h('p',{class:'trivia-mini-status'},'Memorize these distinct symbols — the pattern hides shortly.');
+      setTimeout(()=>{pattern.style.filter='brightness(.08)';pattern.style.letterSpacing='12px'},3500);
+      return wrap(h('h3',title),timer,h('p','Memorize:'),pattern,recalled,pad,
+        h('button',{class:'btn alt',onclick:()=>{recall.length=0;recalled.textContent='Your recall:'}},'Clear'),
+        h('button',{class:'btn',onclick:()=>submit(recall)},'Lock recall'),cd);
     }
     case 'Mind Meld': return text('Name one fitting category answer. The most obvious answers are likely to match.','Lock answer','Category answer');
     case 'Mirror': return text('Type Mildred’s secret word, not a safe-player decoy.','Lock word','Secret word');
@@ -1104,6 +1159,9 @@ function player(v){
   const wrap=(...c)=>h('div',{class:'c p'},top,S.err&&h('div',{class:'err'},S.err),...c);
   const submit=d=>{
     if(S.sent)return;
+    S.lastChoice=typeof d==='object'
+      ? (d.action!=null?String(d.action):d.text!=null?String(d.text):d.value!=null?String(d.value):JSON.stringify(d))
+      : String(d);
     if(!send({t:'submit',data:d})){
       S.err='Connection unavailable. Your answer was not sent—please try again when reconnected.';
       render();
@@ -1112,7 +1170,9 @@ function player(v){
     S.sent=true;S.autoSubmit=null;sfx('send');render()
   };
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
-  if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),h('p','Waiting on the others…'));
+  if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),
+    S.lastChoice&&h('div',{class:'phone-choice-confirm'},h('strong','Your choice'),h('b',S.lastChoice)),
+    h('p','Waiting on the others…'));
   switch(v.kind){
     case 'wait':return wrap(h('h2',v.msg));
     case 'slogans':return sloganUI(v,submit,wrap,cd);
