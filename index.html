@@ -67,8 +67,9 @@ body{background:linear-gradient(135deg,#2b1055,#1a0b3b,#3a1c71,#1a0b3b);backgrou
 @keyframes slide{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
 h1{animation:pop .5s}
 .em{display:inline-block;animation:wob 2.4s ease-in-out infinite}
-.game,.card,.pl,.ans,.quip,.btn{animation:pop .45s backwards}
+.game,.pl,.ans,.quip{animation:pop .45s backwards}
 .game:nth-child(2){animation-delay:.08s}.game:nth-child(3){animation-delay:.16s}.game:nth-child(4){animation-delay:.24s}
+.btn,.chip,.story-option,.opt{animation:none!important}
 .shirt{animation:flip .5s backwards}
 .rank{animation:slide .5s backwards}
 .rank:nth-child(3){animation-delay:.12s}.rank:nth-child(4){animation-delay:.24s}.rank:nth-child(5){animation-delay:.36s}.rank:nth-child(n+6){animation-delay:.48s}
@@ -416,7 +417,11 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes tableDrift{from{transform:translateX(-3%) rotate(-3deg)}to{transform:translateX(9%) rotate(2deg)}}
 @keyframes mistRoll{from{background-position:0% 50%}to{background-position:100% 50%}}
 @keyframes nightRain{to{transform:translate(-5%,8%)}}
-.submit-flash{width:min(420px,calc(100vw - 28px));text-align:center;display:grid;gap:8px}
+.submit-flash{width:min(460px,calc(100vw - 28px));max-height:min(70vh,520px);overflow:auto;text-align:center;display:grid;gap:10px}
+.submit-answer-bubbles{display:grid;gap:10px;width:100%}
+.submit-answer-bubble{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;width:100%;padding:12px 14px;border:3px solid #17382d;border-radius:18px;background:#dff7df;color:#17382d;text-align:left;box-shadow:4px 5px 0 #17382d}
+.submit-answer-bubble b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#17382d;color:#fff}
+.submit-answer-bubble span{min-width:0;font-size:1rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .submit-flash strong{font-size:1.15rem}
 .submit-flash span{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
 .submit-flash-images{display:flex;justify-content:center;gap:8px}
@@ -427,19 +432,31 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .phone-game-name{min-width:0;flex:1;font-size:1.05rem;font-weight:1000;overflow-wrap:anywhere}
 .phone-score{font-size:1.1rem;font-weight:900}
 .phone-leave{padding:7px 10px!important;margin:0!important;font-size:.95rem!important}
+#app{min-width:0}.c.p{min-width:0}.c.p>*{max-width:100%}
 .c.p{font-size:1.08rem}
 .c.p h2{font-size:1.65rem}.c.p h3{font-size:1.35rem}.c.p p{font-size:1.08rem;line-height:1.35}
 .c.p .btn,.c.p .chip,.c.p .story-option{font-size:1.08rem}.c.p .in{font-size:1.15rem}
 .game .em{font-size:4.2rem}.game h2{font-size:1.55rem}.game p{font-size:1.05rem}
 .game{min-height:190px}
 @media(max-width:560px){
-  .top{display:grid;grid-template-columns:1fr auto;min-height:74px}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;min-height:78px;padding:8px 10px}
   .phone-game-name{grid-column:1/-1;grid-row:1;text-align:center;font-size:1.15rem}
-  .phone-player{grid-column:1;grid-row:2}.phone-actions{grid-column:2;grid-row:2}
-  .c.p{padding:10px 12px 18px}.c.p h2{font-size:1.5rem}.c.p h3{font-size:1.25rem}
+  .phone-player{grid-column:1;grid-row:2;min-width:0}.phone-player b{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .phone-actions{grid-column:2;grid-row:2;gap:5px}.phone-score{white-space:nowrap}
+  .c.p{padding:10px 12px 32px}.c.p h2{font-size:1.5rem}.c.p h3{font-size:1.25rem}
+  .c.p .btn,.c.p .chip,.c.p .story-option{max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .game{min-height:170px}.game .em{font-size:3.8rem}
+  .host-quit{left:10px;top:10px}.host-skip{right:58px;top:10px;padding:9px 12px}
 }
 body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
+.host-screen.comic-stage,.host-screen[data-game=menu]{background-image:radial-gradient(#ffe36d 1.5px,transparent 2px),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important;background-size:30px 30px,100% 100%!important}
+.host-screen.comic-stage::before{background-image:radial-gradient(#fff 1.5px,transparent 2px),repeating-linear-gradient(135deg,transparent 0 58px,#ffffff12 59px 61px)!important;background-size:34px 34px,100% 100%!important;opacity:.24!important}
+.host-screen.comic-stage .card,.host-screen.comic-stage .ans,.host-screen.comic-stage .rank,.host-screen.comic-stage .story-player,.host-screen.comic-stage .story-option{border:3px solid #17141e!important;border-radius:8px!important;box-shadow:5px 6px 0 #17141e!important}
+.host-screen.comic-stage .game{border:4px solid #17141e;border-radius:8px;background:#fff4ca!important;color:#17141e;box-shadow:7px 8px 0 #17141e!important;transform:rotate(-.4deg)}
+ .host-screen.comic-stage .game:nth-child(even){transform:rotate(.5deg)}
+.host-screen .c,.host-screen .card,.host-screen .story-options,.host-screen .duel-arena{min-width:0}
+.host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw)}
+@media(max-width:560px){.host-screen{padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:8px}.host-screen .duel-card{width:100%}}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia]){background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px)!important;background-size:30px 30px!important;opacity:.28!important}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::after{display:none!important}
@@ -678,9 +695,14 @@ function flashSubmit(){
     S.lastChoice.images.slice(0,3).forEach(src=>previews.append(h('img',{src,alt:'Submitted drawing'})));
     flash.append(previews);
   }
-  if(S.lastChoice?.text)flash.append(h('span',S.lastChoice.text));
+  const items=S.lastChoice?.answers?.length?S.lastChoice.answers:[S.lastChoice?.text].filter(Boolean);
+  if(items.length){
+    const bubbles=h('div',{class:'submit-answer-bubbles'});
+    items.forEach((text,i)=>bubbles.append(h('div',{class:'submit-answer-bubble'},h('b',items.length>1?String(i+1):'✓'),h('span',String(text)))));
+    flash.append(bubbles);
+  }
   document.body.append(flash);
-  setTimeout(()=>flash.remove(),900);
+  setTimeout(()=>flash.remove(),1200);
 }
 
 function onMsg(m){
@@ -731,7 +753,7 @@ function render(){
   if(!S.role)return a.append(landing());
   if(S.role==='host'){
     const screen=host(S.view);
-    screen.classList.add('host-screen');
+    screen.classList.add('host-screen','comic-stage');
     screen.dataset.game=S.view?.game||'menu';
     const fx=$('#fx');
     if(fx)screen.prepend(fx);
@@ -1248,17 +1270,20 @@ function player(v){
   const submissionSummary=(d)=>{
     if(Array.isArray(d)){
       if(d.every(x=>typeof x==='string'&&x.startsWith('data:image/')))return {text:d.length+' drawing'+(d.length===1?'':'s')+' submitted',images:d};
-      if(d.every(x=>typeof x==='number'))return {text:'Answer: '+d.join(', ')};
+      if(d.every(x=>typeof x==='number'))return {answers:[d.join(', ')]};
       if(d.every(x=>typeof x==='object')){
-        if(v.kind==='jokeCompose')return {text:d.map((x,i)=>`Joke ${i+1}: ${v.questions?.[x.question]||''} — ${v.punchlines?.[x.punchline]||''}`).join(' · ')};
-        if(d.every(x=>x&&x.text!=null))return {text:d.map(x=>x.text).join(' · ')};
+        if(v.kind==='jokeCompose'){
+          const answers=d.map((x,i)=>`Joke ${i+1}: Q — ${v.questions?.[x.question]||''}; A — ${v.punchlines?.[x.punchline]||''}`);
+          return {answers};
+        }
+        if(d.every(x=>x&&x.text!=null))return {answers:d.map(x=>String(x.text))};
       }
-      if(v.kind==='compose')return {text:d.map(i=>v.chips?.[i]).filter(Boolean).join(' ')};
-      if(d.every(x=>typeof x==='string'))return {text:d.join(' · ')};
+      if(v.kind==='compose')return {answers:[d.map(i=>v.chips?.[i]).filter(Boolean).join(' ')]};
+      if(d.every(x=>typeof x==='string'))return {answers:d};
     }
     if(d&&typeof d==='object'){
       if(v.kind==='design'&&d.s!=null)return {text:v.slogans?.[d.s]||'Shirt submitted',images:v.imgs?.[d.d]?[v.imgs[d.d]]:[]};
-      if(d.text!=null)return {text:String(d.text)};
+      if(d.text!=null)return {answers:[String(d.text)]};
       if(d.action!=null)return {text:String(d.action)};
       if(d.value!=null)return {text:String(d.value)};
       if(d.choice!=null||d.stake!=null)return {text:'Bet locked'};
@@ -1392,12 +1417,13 @@ function jokeBankUI(v,submit,wrap,cd){
   const update=()=>{
     saveDraft();
     const values=fields.map(input=>input.value.trim()).filter(Boolean);
-    const unique=v.stage!=='questions'||new Set(values.map(x=>x.toLowerCase())).size===values.length;
+    const normalized=values.map(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim());
+    const unique=new Set(normalized).size===normalized.length;
     status.textContent=`${values.length}/${v.max} written · at least ${v.min} required`;
     add.disabled=fields.length>=v.max;
     done.disabled=values.length<v.min||!unique;
-    if(!unique)error.textContent='Each question must be unique.';
-    else if(error.textContent==='Each question must be unique.')error.textContent='';
+    if(!unique)error.textContent='Repeat entries are not allowed in this bank.';
+    else if(error.textContent==='Repeat entries are not allowed in this bank.')error.textContent='';
   };
   const addField=(value='')=>{
     const input=h('input',{class:'in',maxLength:v.maxLength,placeholder:`${v.stage==='questions'?'Question':'Punchline'} ${fields.length+1}`,value,oninput:update});
@@ -1405,7 +1431,7 @@ function jokeBankUI(v,submit,wrap,cd){
   };
   for(let i=0;i<Math.max(v.min,draft.length);i++)addField(draft[i]||'');
   return wrap(h('h3',v.stage==='questions'?'Write your joke questions':'Write your punchlines'),
-    h('p',`Write at least ${v.min} original ${v.stage==='questions'?'questions':'punchlines'}, up to ${v.max}.`),
+    h('p',`Your bank holds ${v.min}–${v.max} ${v.stage==='questions'?'questions':'punchlines'}. Repeated entries within this bank are removed.`),
     list,add,error,status,cd,done);
 }
 

@@ -707,6 +707,8 @@ G.joke = {
     room.jokePunchlines = [];
     room.jokeEntries = {};
     room.jokePairs = new Set();
+    room.jokeUsedQuestions = new Set();
+    room.jokeUsedPunchlines = new Set();
     this.bank(room, 'questions');
   },
   bank(room, stage, ids = room.players.map(p => p.id)) {
@@ -715,9 +717,9 @@ G.joke = {
     const questions = stage === 'questions';
     setPhase(room, {
       accept: 'submit', secs: 120, need: pending,
-      hv: { screen: 'wait', title: questions ? 'Write joke questions!' : 'Write funny punchlines!', sub: 'Create at least four on your phone' },
+      hv: { screen: 'wait', title: questions ? 'Write joke questions!' : 'Write funny punchlines!', sub: 'Create 4–12 on your phone' },
       pv: p => pending.has(p.id)
-        ? { kind: 'jokeBank', stage, min: 4, max: 20, maxLength: 120 }
+        ? { kind: 'jokeBank', stage, min: 4, max: 12, maxLength: 120 }
         : waitPv('Your ideas are saved. Waiting for the others…')(),
       cb: () => {
         const entries = questions ? room.jokeQuestions : room.jokePunchlines;
@@ -735,8 +737,12 @@ G.joke = {
     room.jokePunchlinesFor ||= {};
     room.players.forEach(p => {
       if (room.jokeQuestionsFor[p.id]) return;
-      room.jokeQuestionsFor[p.id] = shuffle(uniqueTexts(room.jokeQuestions.filter(x => x.by !== p.id).map(x => x.text))).slice(0, 30);
-      room.jokePunchlinesFor[p.id] = shuffle(uniqueTexts(room.jokePunchlines.filter(x => x.by !== p.id).map(x => x.text))).slice(0, 30);
+      const questions = uniqueTexts(room.jokeQuestions.filter(x => x.by !== p.id).map(x => x.text));
+      const punchlines = uniqueTexts(room.jokePunchlines.filter(x => x.by !== p.id).map(x => x.text));
+      const unusedQuestions = questions.filter(text => !room.jokeUsedQuestions.has(normalizeText(text)));
+      const unusedPunchlines = punchlines.filter(text => !room.jokeUsedPunchlines.has(normalizeText(text)));
+      room.jokeQuestionsFor[p.id] = shuffle(unusedQuestions.length >= 3 ? unusedQuestions : questions).slice(0, 12);
+      room.jokePunchlinesFor[p.id] = shuffle(unusedPunchlines.length >= 3 ? unusedPunchlines : punchlines).slice(0, 12);
     });
     setPhase(room, {
       accept: 'submit', secs: 100, need: pending,
@@ -754,16 +760,13 @@ G.joke = {
   submit(room, p, data) {
     if (room.stage === 'questions' || room.stage === 'punchlines') {
       const questions = room.stage === 'questions';
-      if (!Array.isArray(data) || data.length > 20) return 'Submit between 4 and 20 entries.';
+      if (!Array.isArray(data) || data.length > 12) return 'Submit between 4 and 12 entries.';
       const entries = data.map(text => clip(text, 120)).filter(Boolean);
       if (entries.length < 4) return 'Write at least four entries before submitting.';
       const keys = entries.map(normalizeText);
       if (keys.some(key => !key) || new Set(keys).size !== keys.length) {
         return questions ? 'Each joke question must be unique.' : 'Each punchline must be unique.';
       }
-      const bank = questions ? room.jokeQuestions : room.jokePunchlines;
-      const existing = new Set(bank.map(x => normalizeText(x.text)));
-      if (keys.some(key => existing.has(key))) return questions ? 'Joke questions must be different from everyone else’s.' : 'Punchlines must be different from everyone else’s.';
       if (questions) room.jokeQuestions.push(...entries.map(text => ({ text, by: p.id })));
       else room.jokePunchlines.push(...entries.map(text => ({ text, by: p.id })));
       return true;
@@ -781,10 +784,14 @@ G.joke = {
     if (new Set(questionIndexes).size !== questionIndexes.length) return 'Use a different question for each joke.';
     if (new Set(punchlineIndexes).size !== punchlineIndexes.length) return 'Use a different punchline for each joke.';
     const jokes = data.map(x => ({ question: questions[x.question], punchline: punchlines[x.punchline] }));
-    const keys = jokes.map(x => JSON.stringify([x.question.toLowerCase(), x.punchline.toLowerCase()]));
-    if (new Set(keys).size !== keys.length || keys.some(key => room.jokePairs.has(key))) {
-      return 'That question and punchline are already paired. Choose a different pairing.';
+    const keys = jokes.map(x => JSON.stringify([normalizeText(x.question), normalizeText(x.punchline)]));
+    if (new Set(keys).size !== keys.length) {
+      return 'Choose three different question and punchline pairings.';
     }
+    jokes.forEach(x => {
+      room.jokeUsedQuestions.add(normalizeText(x.question));
+      room.jokeUsedPunchlines.add(normalizeText(x.punchline));
+    });
     keys.forEach(key => room.jokePairs.add(key));
     room.jokeEntries[p.id] = jokes.map(x => ({
       text: `Q: ${x.question}\nA: ${x.punchline}`,
