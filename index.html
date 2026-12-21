@@ -33,7 +33,7 @@ h1{font-size:2.6rem;margin:.3em 0}h2{margin:.4em 0}
 .submit-flash{position:fixed;left:50%;top:18%;z-index:80;transform:translate(-50%,-50%) scale(.8);padding:14px 22px;border:3px solid #17131f;border-radius:12px;background:#fff176;color:#17131f;font-size:1.35rem;font-weight:1000;box-shadow:6px 6px 0 #17131f;pointer-events:none;animation:submitFlash .65s both}
 @keyframes submitFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-5deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
-.shirt{position:relative;isolation:isolate;width:280px;height:300px;min-height:300px;padding:42px 38px 28px;display:flex;align-items:center;justify-content:center;animation:flip .5s backwards}
+.shirt{position:relative;isolation:isolate;width:min(280px,24vw);height:min(300px,52vh);min-height:220px;padding:42px 38px 28px;display:flex;align-items:center;justify-content:center;animation:flip .5s backwards}
 .shirt::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--shirt-color);clip-path:polygon(22% 7%,39% 0,45% 8%,55% 8%,61% 0,78% 7%,100% 23%,84% 48%,76% 43%,76% 99%,24% 99%,24% 43%,16% 48%,0 23%);filter:drop-shadow(0 0 3px #241b18) drop-shadow(0 9px 5px #0008)}
 .shirt-print{position:relative;z-index:1;width:54%;min-height:72%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 .shirt img{width:110px;height:110px;object-fit:contain}
@@ -108,7 +108,7 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .av{display:grid;place-items:center;min-height:42px;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:4px;cursor:pointer;border:3px solid transparent}
 .av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.1)}
 
-.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
+.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;height:100vh;padding:clamp(12px,2.5vh,28px) clamp(16px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
 .host-screen>*{position:relative;z-index:1}
 .host-screen>#fx{position:absolute;inset:0;z-index:0}
 .host-screen::before,.host-screen::after{content:none!important}
@@ -122,13 +122,14 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=wits]{--panel:#fff3d4;--panelInk:#18362a;background-image:linear-gradient(135deg,#0d6245,#073c32,#d4ad4b,#315a78)}
 .host-screen[data-game=joke]{--panel:#fff0cd;--panelInk:#28151b;background-image:linear-gradient(135deg,#44202a,#773513,#a34300,#24151d)}
 .host-screen[data-game=trivia]{--panel:#e7f3f5;--panelInk:#142237;background-image:linear-gradient(135deg,#193c49,#55c4cf,#3b2b4a,#d2a84b)}
-.host-screen .grid{max-width:1000px;margin:20px auto}
+.host-screen .grid{max-width:1100px;margin:10px auto;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.host-screen[data-game=menu] .game{min-height:120px;padding:10px 12px}.host-screen[data-game=menu] .game .em{font-size:2.2rem}.host-screen[data-game=menu] .game h2{font-size:1.15rem;margin:.15em 0}.host-screen[data-game=menu] .game p{font-size:.85rem;margin:.25em 0}.host-screen[data-game=menu] .game small{font-size:.75rem}
 @keyframes backgroundDrift{from{background-position:0 0}to{background-position:100% 100%}}
 @keyframes gameColorFlow{0%{background-position:0% 35%}50%{background-position:100% 65%}100%{background-position:35% 100%}}
 @keyframes textureDrift{from{background-position:0 0}to{background-position:84px 42px}}
 @keyframes lightDrift{from{transform:translate(-3%,-1%);opacity:.28}to{transform:translate(3%,2%);opacity:.62}}
 .duel-screen .match-prompt{max-width:900px;margin:12px auto 22px;padding:12px 24px;border:2px solid #ffffff66;border-radius:20px;background:#100d20a8;text-shadow:0 4px 18px #000b;animation:promptReveal .55s both}
-.duel-arena{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,34px);margin:22px auto}
+.duel-arena{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2vw,24px);margin:10px auto;max-height:62vh}
 .duel-card{animation:slide .55s both}
 .duel-card:nth-child(3){animation-delay:.12s}
 .duel-versus{font-size:clamp(2rem,6vw,4.5rem);font-weight:1000;color:#ffe36e;text-shadow:0 0 18px #ff5b39,0 5px 0 #39104f;transform:rotate(-8deg);animation:pulse .55s ease-in-out infinite alternate}
@@ -260,7 +261,8 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-word-guide strong{color:var(--ac)}
 .host-word-guide p{display:inline;margin:0 0 0 8px}
 .host-word-guide,.host-guide-hidden{margin-top:58px}
-.host-word-guide{padding-right:140px}
+.host-word-guide{padding:8px 140px 8px 16px}
+.host-word-guide p{line-height:1.25}
 .host-guide-hidden{max-width:980px;margin-left:auto;margin-right:auto}
 .host-guide-toggle{margin-left:12px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-weight:800;cursor:pointer}
 .host-guide-hidden{max-width:980px;margin:0 auto 10px;text-align:left}
@@ -423,6 +425,11 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .submit-flash span{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
 .submit-flash-images{display:flex;justify-content:center;gap:8px}
 .submit-flash-images img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff}
+.phone-submission-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.phone-submission-image-bubble{display:grid;gap:8px;place-items:center;padding:10px;border:3px solid #17141e;border-radius:8px;background:#fff4ca;box-shadow:4px 5px 0 #17141e}
+.phone-submission-image-bubble span{font-weight:900}.phone-submission-image-bubble img{width:min(150px,100%);height:150px;object-fit:contain;background:#fff;border-radius:6px}
+.phone-submission-shirt{display:grid;gap:8px;place-items:center;margin:12px 0}.phone-submission-shirt>span{font-weight:900}.phone-submission-shirt .shirt{transform:scale(.72);margin:-42px}
+.submit-flash-shirt{display:grid;place-items:center}.submit-flash-shirt .shirt{transform:scale(.58);margin:-62px}
 .top{min-height:58px;gap:8px;align-items:center}
 .phone-player,.phone-actions{display:flex;align-items:center;gap:8px}
 .phone-avatar{font-size:1.8rem}
@@ -452,8 +459,8 @@ body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
 .host-screen.comic-stage .game{border:4px solid #17141e;border-radius:8px;background:#fff4ca!important;color:#17141e;box-shadow:7px 8px 0 #17141e!important;transform:rotate(-.4deg)}
  .host-screen.comic-stage .game:nth-child(even){transform:rotate(.5deg)}
 .host-screen .c,.host-screen .card,.host-screen .story-options,.host-screen .duel-arena{min-width:0}
-.host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw)}
-@media(max-width:560px){.host-screen{padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:10px 12px;padding-right:112px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
+.host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw);max-height:62vh}.host-screen h1{margin:.15em 0}.host-screen h2{margin:.25em 0}.host-screen .match-prompt{margin:6px auto 10px}.host-screen .story-question{margin:8px auto}.host-screen .story-options{margin:8px auto}.host-screen .story-option{min-height:52px;padding:10px 14px}
+@media(max-width:560px){.host-screen{height:100dvh;padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:8px 112px 8px 12px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
 .</style>
 </head>
 <body>
@@ -697,6 +704,9 @@ function flashSubmit(){
   const old=$('.submit-flash');if(old)old.remove();
   const flash=h('div',{class:'submit-flash'});
   flash.append(h('strong','✓ Sent'));
+  if(S.lastChoice?.shirt){
+    flash.append(h('div',{class:'submit-flash-shirt'},item(S.lastChoice.shirt)));
+  }
   if(S.lastChoice?.images?.length){
     const previews=h('div',{class:'submit-flash-images'});
     S.lastChoice.images.slice(0,3).forEach(src=>previews.append(h('img',{src,alt:'Submitted drawing'})));
@@ -1274,6 +1284,26 @@ function player(v){
     v.game==='trivia'&&h('span',{class:'story-phone-status'},`⚡ ${v.special?'Speed round':'Trivia'} · streak ${v.me.streak||0}`),
     h('div',{class:'phone-actions'},h('span',{class:'phone-score'},'⭐ '+v.me.score),h('button',{class:'btn alt phone-leave',onclick:leave},'Leave')));
   const wrap=(...c)=>h('div',{class:'c p'},top,S.err&&h('div',{class:'err'},S.err),...c);
+  const submittedItems=()=>S.lastChoice?.answers?.length?S.lastChoice.answers:[S.lastChoice?.text].filter(Boolean);
+  const submittedScreen=()=>{
+    const items=submittedItems();
+    const panel=h('div',{class:'phone-submitted-panel'});
+    panel.append(h('strong','✓ Submitted'));
+    const bubbles=h('div',{class:'submit-answer-bubbles'});
+    if(items.length)items.forEach((text,i)=>bubbles.append(h('div',{class:'submit-answer-bubble'},h('b',items.length>1?String(i+1):'✓'),h('span',String(text)))));
+    else bubbles.append(h('div',{class:'submit-answer-bubble'},h('b','✓'),h('span','Submission received')));
+    if(S.lastChoice?.images?.length){
+      const previews=h('div',{class:'phone-submission-images'});
+      S.lastChoice.images.forEach((src,i)=>previews.append(h('div',{class:'phone-submission-image-bubble'},h('span',S.lastChoice.images.length>1?`Drawing ${i+1}`:'Drawing'),h('img',{src,alt:`Submitted drawing ${i+1}`}))));
+      panel.append(previews);
+    }
+    if(S.lastChoice?.shirt){
+      panel.append(h('div',{class:'phone-submission-shirt'},h('span','Completed shirt'),item(S.lastChoice.shirt)));
+    }
+    panel.append(bubbles,h('p','Waiting for everyone…'));
+    return wrap(h('div',{class:'phone-submitted-screen'},h('h2','Your submissions'),panel));
+  };
+  if(S.sent||(v.submitted&&v.kind!=='wait'))return submittedScreen();
   const submissionSummary=(d)=>{
     if(Array.isArray(d)){
       if(d.every(x=>typeof x==='string'&&x.startsWith('data:image/')))return {text:d.length+' drawing'+(d.length===1?'':'s')+' submitted',images:d};
@@ -1289,7 +1319,7 @@ function player(v){
       if(d.every(x=>typeof x==='string'))return {answers:d};
     }
     if(d&&typeof d==='object'){
-      if(v.kind==='design'&&d.s!=null)return {text:v.slogans?.[d.s]||'Shirt submitted',images:v.imgs?.[d.d]?[v.imgs[d.d]]:[]};
+      if(v.kind==='design'&&d.s!=null)return {text:v.slogans?.[d.s]||'Shirt submitted',shirt:{text:v.slogans?.[d.s]||'',img:v.imgs?.[d.d]||null,color:v.colors?.[d.c]||'#333333'}};
       if(d.text!=null)return {answers:[String(d.text)]};
       if(d.action!=null)return {text:String(d.action)};
       if(d.value!=null)return {text:String(d.value)};
@@ -1306,7 +1336,7 @@ function player(v){
       render();
       return;
     }
-    S.sent=true;S.autoSubmit=null;sfx('send');flashSubmit();showSubmittedWaitingPanel();
+    S.sent=true;S.autoSubmit=null;sfx('send');flashSubmit();render();
   };
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
   switch(v.kind){
@@ -1384,13 +1414,13 @@ function player(v){
       return wrap(h('h2',v.title),h('p',v.msg));
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
-    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit();showSubmittedWaitingPanel()}},item(x))),h('p','Tap your favorite'));
+    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit();render()}},item(x))),h('p','Tap your favorite'));
     case 'rate':return wrap(
       v.faker?h('h2','🤫 You are the FAKER!'):h('h2',v.q),
       v.faker?h('p',"You can't see the question. Pick 1–5 and blend in!"):h('p','1 = '+v.lo+'  ·  5 = '+v.hi),
       h('div',{class:'row'},[1,2,3,4,5].map(n=>h('button',{class:'btn num',onclick:()=>submit(n)},n))),cd);
     case 'accuse':return wrap(h('h2','Who is the faker?'),v.players.map(p=>
-      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit();showSubmittedWaitingPanel()}},p.name)));
+      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit();render()}},p.name)));
   }
   return wrap(h('h2','…'));
 }
