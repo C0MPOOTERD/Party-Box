@@ -74,6 +74,7 @@ function mark(room, p) {
   room.done.add(p.id);
   if (room.game === 'trivia' && room.hv.screen === 'trivia-question') room.hv.players = G.trivia.roster(room);
   push(room, false);
+  if ([...room.need].every(id => room.done.has(id))) fire(room);
 }
 function removePlayer(room, p) {
   const i = room.players.indexOf(p);
@@ -84,6 +85,7 @@ function removePlayer(room, p) {
   room.done.delete(p.id);
   if (p.ws) p.ws.room = null;
   push(room, true);
+  if (room.accept && [...room.need].every(id => room.done.has(id))) fire(room);
 }
 function menu(room) {
   room.game = null;

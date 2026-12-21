@@ -120,9 +120,9 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=quip]{background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)}
 .host-screen[data-game=quip]::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px);background-size:30px 30px;mask-image:radial-gradient(ellipse at 50% 50%,transparent 0 24%,#000 85%);opacity:.28}
 .host-screen[data-game=tko]{background-image:radial-gradient(ellipse at 50% 15%,#a82e4538,transparent 42%),linear-gradient(145deg,#1d2340,#171827 58%,#5f202e)}
-.host-screen[data-game=tko]::before{background-image:repeating-linear-gradient(145deg,transparent 0 70px,#e3474322 72px 76px,transparent 78px 150px);background-size:100% 100%;opacity:.42}
+.host-screen[data-game=tko]::before{background-image:radial-gradient(#ffd68a 1px,transparent 1.8px);background-size:32px 32px;opacity:.22}
 .host-screen[data-game=job]{background-image:radial-gradient(ellipse at 85% 10%,#eac55d42,transparent 36%),linear-gradient(145deg,#55422f,#263b42 62%,#122b37)}
-.host-screen[data-game=job]::before{background-image:repeating-linear-gradient(0deg,transparent 0 38px,#c3a45b28 39px 40px,transparent 41px 48px);background-size:100% 100%;opacity:.4}
+.host-screen[data-game=job]::before{background-image:radial-gradient(#ffe5a6 1px,transparent 1.8px);background-size:34px 34px;opacity:.22}
 .host-screen[data-game=fake]{background-image:radial-gradient(ellipse at 20% 5%,#72cae044,transparent 38%),linear-gradient(135deg,#d9e3d6 0%,#202633 48%,#151821 100%)}
 .host-screen[data-game=fake]::before{background-image:linear-gradient(135deg,transparent 0 47%,#98dd4c24 48% 49%,transparent 50%),linear-gradient(45deg,transparent 0 47%,#ff7b3b20 48% 49%,transparent 50%);background-size:120px 120px,170px 170px;opacity:.55}
 .host-screen[data-game=mafia]{background-image:radial-gradient(ellipse at 75% 15%,#d6d5bd35,transparent 27%),radial-gradient(ellipse at 0% 85%,#8d233642,transparent 38%),linear-gradient(145deg,#161d2b,#11131d 58%,#260f1b)}
@@ -259,9 +259,9 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes shirtDraw{from{transform:translateY(18px) rotate(-3deg);opacity:0}to{opacity:1}}
 .host-screen[data-game=quip] .duel-card:nth-child(3) .quip{animation-name:quipAnswerInRight}
 @keyframes quipAnswerInRight{from{transform:translateY(22px) rotate(4deg) scale(.94);opacity:0}to{transform:rotate(1.5deg);opacity:1}}
-.tko-versus{position:relative;display:grid;place-items:center;width:88px;height:145px;flex:none;transform:none;animation:none}
-.screen-divider{position:absolute;inset:0;background:linear-gradient(160deg,#ff6977 5%,#f5dc9b 48%,#50dfff 90%);clip-path:polygon(38% 0,66% 0,53% 17%,83% 17%,45% 38%,72% 38%,34% 59%,65% 59%,19% 100%,40% 61%,10% 61%,44% 40%,15% 40%,53% 19%,25% 19%);filter:drop-shadow(0 0 7px #65dfff) drop-shadow(0 0 16px #f55b76);animation:dividerPulse 1.8s ease-in-out infinite alternate}
-.versus-label{position:relative;z-index:1;padding:6px 10px;border:3px solid #241b18;border-radius:8px;background:#f5dc9b;color:#522d25;font-size:1.35rem;font-style:italic;font-weight:1000;letter-spacing:.08em;text-shadow:none;box-shadow:0 4px 0 #241b18}
+.tko-versus{position:relative;display:grid;place-items:center;width:64px;height:min(300px,32vw);min-height:220px;flex:none;transform:none;animation:none}
+.screen-divider{position:absolute;top:-2%;bottom:-2%;left:13px;width:38px;background:#17141e;clip-path:polygon(48% 0,68% 9%,42% 17%,75% 27%,38% 38%,66% 49%,31% 59%,70% 71%,43% 82%,61% 100%,43% 100%,28% 82%,55% 71%,19% 59%,52% 49%,25% 38%,55% 27%,23% 17%,48% 9%);filter:drop-shadow(0 0 5px #65dfff) drop-shadow(0 0 10px #ff7080)}
+.versus-label{position:relative;z-index:2;padding:5px 8px;border:3px solid #241b18;border-radius:8px;background:#f5dc9b;color:#522d25;font-size:1.05rem;font-style:italic;font-weight:1000;letter-spacing:.08em;text-shadow:none;box-shadow:0 4px 0 #241b18}
 @keyframes dividerPulse{from{filter:drop-shadow(0 0 5px #65dfff) drop-shadow(0 0 10px #f55b76)}to{filter:drop-shadow(0 0 12px #a5f8ff) drop-shadow(0 0 22px #ff7080)}}
 .host-quit{position:absolute;top:14px;left:14px;z-index:5;padding:10px 17px;border:1px solid #ffffff66;border-radius:999px;background:#10121dcc;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px #0005;transition:background .15s,transform .15s}
 .host-quit:hover{background:#ff5360;transform:translateY(-2px)}
@@ -269,6 +269,9 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-word-guide{max-width:980px;margin:0 auto 18px;padding:10px 16px;border:1px solid #ffffff55;border-radius:14px;background:#10121dcc;text-align:left;box-shadow:0 8px 24px #0005}
 .host-word-guide strong{color:var(--ac)}
 .host-word-guide p{display:inline;margin:0 0 0 8px}
+.host-word-guide,.host-guide-hidden{margin-top:58px}
+.host-word-guide{padding-right:140px}
+.host-guide-hidden{max-width:980px;margin-left:auto;margin-right:auto}
 .host-guide-toggle{margin-left:12px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff18;color:#fff;font-weight:800;cursor:pointer}
 .host-guide-hidden{max-width:980px;margin:0 auto 10px;text-align:left}
 .tutorial-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#05030acF;backdrop-filter:blur(10px)}
@@ -422,6 +425,10 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .submit-answer-bubble{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;width:100%;padding:12px 14px;border:3px solid #17382d;border-radius:18px;background:#dff7df;color:#17382d;text-align:left;box-shadow:4px 5px 0 #17382d}
 .submit-answer-bubble b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#17382d;color:#fff}
 .submit-answer-bubble span{min-width:0;font-size:1rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.phone-submitted-panel{width:100%;max-width:100%;margin:14px 0 28px;padding:14px;border:3px solid #17141e;border-radius:8px;background:#fff4ca;color:#17141e;box-shadow:6px 7px 0 #17141e}
+.phone-submitted-panel>strong{display:block;margin-bottom:10px;font-size:1.15rem}.phone-submitted-panel p{margin:12px 0 0;font-weight:800}
+.phone-submitted-panel .submit-answer-bubble{border-radius:8px;border-width:3px}
+.c.p .card,.c.p .sent,.c.p .story-question,.c.p .story-option{border:3px solid #17141e;border-radius:8px;box-shadow:5px 6px 0 #17141e}
 .submit-flash strong{font-size:1.15rem}
 .submit-flash span{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
 .submit-flash-images{display:flex;justify-content:center;gap:8px}
@@ -451,12 +458,12 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
 .host-screen.comic-stage,.host-screen[data-game=menu]{background-image:radial-gradient(#ffe36d 1.5px,transparent 2px),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important;background-size:30px 30px,100% 100%!important}
 .host-screen.comic-stage::before{background-image:radial-gradient(#fff 1.5px,transparent 2px),repeating-linear-gradient(135deg,transparent 0 58px,#ffffff12 59px 61px)!important;background-size:34px 34px,100% 100%!important;opacity:.24!important}
-.host-screen.comic-stage .card,.host-screen.comic-stage .ans,.host-screen.comic-stage .rank,.host-screen.comic-stage .story-player,.host-screen.comic-stage .story-option{border:3px solid #17141e!important;border-radius:8px!important;box-shadow:5px 6px 0 #17141e!important}
+.host-screen.comic-stage .card,.host-screen.comic-stage .ans,.host-screen.comic-stage .rank,.host-screen.comic-stage .story-player,.host-screen.comic-stage .story-option,.host-screen.comic-stage .story-question,.host-screen.comic-stage .sent,.host-screen.comic-stage .quip{border:3px solid #17141e!important;border-radius:8px!important;box-shadow:5px 6px 0 #17141e!important}
 .host-screen.comic-stage .game{border:4px solid #17141e;border-radius:8px;background:#fff4ca!important;color:#17141e;box-shadow:7px 8px 0 #17141e!important;transform:rotate(-.4deg)}
  .host-screen.comic-stage .game:nth-child(even){transform:rotate(.5deg)}
 .host-screen .c,.host-screen .card,.host-screen .story-options,.host-screen .duel-arena{min-width:0}
 .host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw)}
-@media(max-width:560px){.host-screen{padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:8px}.host-screen .duel-card{width:100%}}
+@media(max-width:560px){.host-screen{padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:10px 12px;padding-right:112px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia]){background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px)!important;background-size:30px 30px!important;opacity:.28!important}
 .host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::after{display:none!important}
@@ -685,6 +692,19 @@ function connect(){
   ws.onclose=()=>setTimeout(connect,1500);
 }
 setInterval(()=>send({t:'ping'}),20000);
+
+function showSubmittedWaitingPanel(){
+  const container=$('.c.p');if(!container)return;
+  container.querySelector('.phone-submitted-panel')?.remove();
+  const items=S.lastChoice?.answers?.length?S.lastChoice.answers:[S.lastChoice?.text].filter(Boolean);
+  if(!items.length)return;
+  const panel=h('div',{class:'phone-submitted-panel'});
+  panel.append(h('strong','✓ Submitted'));
+  const bubbles=h('div',{class:'submit-answer-bubbles'});
+  items.forEach((text,i)=>bubbles.append(h('div',{class:'submit-answer-bubble'},h('b',items.length>1?String(i+1):'✓'),h('span',String(text)))));
+  panel.append(bubbles,h('p','Waiting for everyone…'));
+  container.append(panel);
+}
 
 function flashSubmit(){
   const old=$('.submit-flash');if(old)old.remove();
@@ -1299,7 +1319,7 @@ function player(v){
       render();
       return;
     }
-    S.sent=true;S.autoSubmit=null;sfx('send');flashSubmit();
+    S.sent=true;S.autoSubmit=null;sfx('send');flashSubmit();showSubmittedWaitingPanel();
   };
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
   switch(v.kind){
@@ -1377,13 +1397,13 @@ function player(v){
       return wrap(h('h2',v.title),h('p',v.msg));
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
-    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit()}},item(x))),h('p','Tap your favorite'));
+    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit();showSubmittedWaitingPanel()}},item(x))),h('p','Tap your favorite'));
     case 'rate':return wrap(
       v.faker?h('h2','🤫 You are the FAKER!'):h('h2',v.q),
       v.faker?h('p',"You can't see the question. Pick 1–5 and blend in!"):h('p','1 = '+v.lo+'  ·  5 = '+v.hi),
       h('div',{class:'row'},[1,2,3,4,5].map(n=>h('button',{class:'btn num',onclick:()=>submit(n)},n))),cd);
     case 'accuse':return wrap(h('h2','Who is the faker?'),v.players.map(p=>
-      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit()}},p.name)));
+      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit();showSubmittedWaitingPanel()}},p.name)));
   }
   return wrap(h('h2','…'));
 }
