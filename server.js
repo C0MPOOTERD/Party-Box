@@ -57,7 +57,7 @@ function pushP(room, p) {
     deadline: room.deadline, submitted: room.done.has(p.id), ...room.pv(p)
   });
 }
-function fire(room) { clearTimeout(room.timer); const cb = room.cb; room.cb = null; if (cb) cb(); }
+function fire(room) { clearTimeout(room.timer); const cb = room.cb; room.cb = null; room.completing = false; if (cb) cb(); }
 function setPhase(room, o) {
   clearTimeout(room.timer);
   const tok = ++room.tok;
@@ -68,13 +68,17 @@ function setPhase(room, o) {
   room.need = o.need || new Set(room.players.map(p => p.id));
   room.cb = o.cb || null;
   room.deadline = null;
+  room.completing = false;
   push(room, true);
 }
 function mark(room, p) {
   room.done.add(p.id);
   if (room.game === 'trivia' && room.hv.screen === 'trivia-question') room.hv.players = G.trivia.roster(room);
   push(room, false);
-  if ([...room.need].every(id => room.done.has(id))) fire(room);
+  if (!room.completing && [...room.need].every(id => room.done.has(id))) {
+    room.completing = true;
+    fire(room);
+  }
 }
 function removePlayer(room, p) {
   const i = room.players.indexOf(p);
@@ -85,7 +89,10 @@ function removePlayer(room, p) {
   room.done.delete(p.id);
   if (p.ws) p.ws.room = null;
   push(room, true);
-  if (room.accept && [...room.need].every(id => room.done.has(id))) fire(room);
+  if (!room.completing && room.accept && [...room.need].every(id => room.done.has(id))) {
+    room.completing = true;
+    fire(room);
+  }
 }
 function menu(room) {
   room.game = null;

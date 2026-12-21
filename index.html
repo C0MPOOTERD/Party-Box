@@ -95,10 +95,7 @@ body[data-theme=trivia]{--g1:#163d4b;--g2:#142237;--g3:#34345a;--ac:#f6cb65}
 #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .fl{position:absolute;bottom:-80px;opacity:.17;animation:floatUp linear infinite}
 @keyframes floatUp{to{transform:translateY(-125vh) rotate(360deg)}}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.09}
-body[data-theme=quip]::before{background-image:radial-gradient(#fff 4px,transparent 4px);background-size:44px 44px}
-body[data-theme=tko]::before{background-image:radial-gradient(#fff 2px,transparent 2px);background-size:20px 20px;opacity:.13}
-body[data-theme=job]::before{background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:42px 42px}
+body::before{content:none!important}
 body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 40%,transparent 35%,#000c 100%);animation:flick 6s infinite}
 @keyframes flick{0%,90%,100%{opacity:1}92%{opacity:.6}94%{opacity:1}96%{opacity:.75}}
 .btn:not(.alt){background:var(--ac)}
@@ -114,27 +111,20 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;padding:clamp(20px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
 .host-screen>*{position:relative;z-index:1}
 .host-screen>#fx{position:absolute;inset:0;z-index:0}
-.host-screen::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:42px 42px;animation:textureDrift 32s linear infinite}
-.host-screen::after{content:'';position:absolute;inset:-20%;z-index:0;pointer-events:none;opacity:.55;background:radial-gradient(ellipse at 50% 5%,#fff4c322,transparent 46%);animation:lightDrift 14s ease-in-out infinite alternate}
-.host-screen[data-game=menu]{background-image:radial-gradient(ellipse at 50% 0%,#52377a,#1a0b3b 70%)}
-.host-screen[data-game=quip]{background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)}
-.host-screen[data-game=quip]::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px);background-size:30px 30px;mask-image:radial-gradient(ellipse at 50% 50%,transparent 0 24%,#000 85%);opacity:.28}
-.host-screen[data-game=tko]{background-image:radial-gradient(ellipse at 50% 15%,#a82e4538,transparent 42%),linear-gradient(145deg,#1d2340,#171827 58%,#5f202e)}
-.host-screen[data-game=tko]::before{background-image:radial-gradient(#ffd68a 1px,transparent 1.8px);background-size:32px 32px;opacity:.22}
-.host-screen[data-game=job]{background-image:radial-gradient(ellipse at 85% 10%,#eac55d42,transparent 36%),linear-gradient(145deg,#55422f,#263b42 62%,#122b37)}
-.host-screen[data-game=job]::before{background-image:radial-gradient(#ffe5a6 1px,transparent 1.8px);background-size:34px 34px;opacity:.22}
-.host-screen[data-game=fake]{background-image:radial-gradient(ellipse at 20% 5%,#72cae044,transparent 38%),linear-gradient(135deg,#d9e3d6 0%,#202633 48%,#151821 100%)}
-.host-screen[data-game=fake]::before{background-image:linear-gradient(135deg,transparent 0 47%,#98dd4c24 48% 49%,transparent 50%),linear-gradient(45deg,transparent 0 47%,#ff7b3b20 48% 49%,transparent 50%);background-size:120px 120px,170px 170px;opacity:.55}
-.host-screen[data-game=mafia]{background-image:radial-gradient(ellipse at 75% 15%,#d6d5bd35,transparent 27%),radial-gradient(ellipse at 0% 85%,#8d233642,transparent 38%),linear-gradient(145deg,#161d2b,#11131d 58%,#260f1b)}
-.host-screen[data-game=mafia]::before{background-image:repeating-linear-gradient(105deg,transparent 0 52px,#dce1e51c 53px 54px,transparent 55px 90px);background-size:100% 100%;opacity:.36}
-.host-screen[data-game=wits]{background-image:radial-gradient(ellipse at 50% 10%,#d4ad4b25,transparent 38%),linear-gradient(145deg,#0d6245,#073c32 66%,#24191c)}
-.host-screen[data-game=wits]::before{background-image:repeating-linear-gradient(45deg,#d8bb5720 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,#d8bb5720 0 1px,transparent 1px 11px);background-size:24px 24px,24px 24px;opacity:.4}
-.host-screen[data-game=joke]{background-image:radial-gradient(ellipse at 50% 12%,#e7a74f39,transparent 38%),linear-gradient(145deg,#44202a,#24151d 62%,#11121a)}
-.host-screen[data-game=joke]::before{background-image:radial-gradient(#ffd68a 1px,transparent 1.7px);background-size:36px 36px;mask-image:linear-gradient(180deg,#000 0 20%,transparent 75%);opacity:.24}
-.host-screen[data-game=trivia]{background-image:radial-gradient(ellipse at 50% 8%,#55c4cf38,transparent 36%),linear-gradient(145deg,#193c49,#151a2a 58%,#3b2b4a)}
-.host-screen[data-game=trivia]::before{background-image:radial-gradient(#f6cb65 1px,transparent 1.5px);background-size:34px 34px;opacity:.2}
+.host-screen::before,.host-screen::after{content:none!important}
+.host-screen[data-game]{background-size:300% 300%;animation:gameColorFlow 18s ease-in-out infinite alternate}
+.host-screen[data-game=menu]{--panel:#fff4ca;--panelInk:#17141e;background-image:linear-gradient(135deg,#52377a,#8d4d92,#1a0b3b,#4b67a8)}
+.host-screen[data-game=quip]{--panel:#fff7d9;--panelInk:#17141e;background-image:linear-gradient(135deg,#14525b,#c2185b,#ff6a3d,#3a1c71)}
+.host-screen[data-game=tko]{--panel:#f3ead3;--panelInk:#241b18;background-image:linear-gradient(135deg,#1d2340,#a82e45,#e34743,#4e6fa3)}
+.host-screen[data-game=job]{--panel:#fff8df;--panelInk:#182a36;background-image:linear-gradient(135deg,#55422f,#263b42,#d2a84b,#122b37)}
+.host-screen[data-game=fake]{--panel:#f6f0dc;--panelInk:#22232b;background-image:linear-gradient(135deg,#202633,#58705a,#d07a55,#151821)}
+.host-screen[data-game=mafia]{--panel:#111522;--panelInk:#f0e5cf;background-image:linear-gradient(135deg,#161d2b,#260f1b,#6a1b1a,#4d5269)}
+.host-screen[data-game=wits]{--panel:#fff3d4;--panelInk:#18362a;background-image:linear-gradient(135deg,#0d6245,#073c32,#d4ad4b,#315a78)}
+.host-screen[data-game=joke]{--panel:#fff0cd;--panelInk:#28151b;background-image:linear-gradient(135deg,#44202a,#773513,#a34300,#24151d)}
+.host-screen[data-game=trivia]{--panel:#e7f3f5;--panelInk:#142237;background-image:linear-gradient(135deg,#193c49,#55c4cf,#3b2b4a,#d2a84b)}
 .host-screen .grid{max-width:1000px;margin:20px auto}
 @keyframes backgroundDrift{from{background-position:0 0}to{background-position:100% 100%}}
+@keyframes gameColorFlow{0%{background-position:0% 35%}50%{background-position:100% 65%}100%{background-position:35% 100%}}
 @keyframes textureDrift{from{background-position:0 0}to{background-position:84px 42px}}
 @keyframes lightDrift{from{transform:translate(-3%,-1%);opacity:.28}to{transform:translate(3%,2%);opacity:.62}}
 .duel-screen .match-prompt{max-width:900px;margin:12px auto 22px;padding:12px 24px;border:2px solid #ffffff66;border-radius:20px;background:#100d20a8;text-shadow:0 4px 18px #000b;animation:promptReveal .55s both}
@@ -152,7 +142,7 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=tko] .win{outline:none;border-radius:0;animation:none}
 .host-screen[data-game=tko] .win .shirt{animation:pulse .7s ease-in-out infinite alternate}
 .host-screen[data-game=tko] .win .shirt::before{filter:drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 9px #ffd166) drop-shadow(0 9px 5px #0008)}
-.host-screen[data-game=job] .ans,.host-screen[data-game=job] .rank{border:2px solid #60482d;border-radius:4px;background:repeating-linear-gradient(0deg,#fff8df 0 26px,#8db5c2 27px 28px,#fff8df 29px 42px);color:#182a36;box-shadow:5px 6px 0 #553c2a66}
+.host-screen[data-game=job] .ans,.host-screen[data-game=job] .rank{border:3px solid #60482d;border-radius:8px;background:var(--panel,#fff8df);color:#182a36;box-shadow:5px 6px 0 #553c2a66}
 .host-screen[data-game=job] .ans b,.host-screen[data-game=job] .rank span:last-child{color:#185684}
 .host-screen[data-game=fake] .ans,.host-screen[data-game=fake] .rank{border:2px solid #252631;border-radius:4px;background:#f6f0dc;color:#22232b;box-shadow:5px 6px 0 #22232b66}
 .host-screen[data-game=fake] .win{outline-color:#a8db50}
@@ -387,7 +377,7 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .host-screen.wits-screen{max-width:1100px}
 .wits-question{font-size:clamp(1.25rem,3vw,2rem);font-weight:800;margin:8px 0 22px}
 .wits-board{position:relative;overflow:hidden;padding:clamp(14px,3vw,30px);border:4px solid #e0bd67;border-radius:28px;background:linear-gradient(145deg,#176a48,#0a4934 55%,#063b2d);box-shadow:inset 0 0 0 5px #f8e3a322,inset 0 0 50px #001c16,0 20px 60px #0008}
-.wits-board::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,#ffffff18 0 1px,transparent 1px 12px);background-size:18px 18px;animation:boardWeave 14s linear infinite}
+.wits-board::before{content:none}
 .wits-slots{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;align-items:stretch}
 .wits-spot{min-width:0;padding:12px 8px;border:2px solid #d8c17a;border-radius:18px;background:linear-gradient(#fff7df,#ecd8a5);color:#18362a;box-shadow:0 8px 0 #49351a88;animation:pop .4s both}
 .wits-estimate{font-size:clamp(1.7rem,4vw,3rem);font-weight:1000;color:#173c2c}
@@ -456,18 +446,15 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
   .host-quit{left:10px;top:10px}.host-skip{right:58px;top:10px;padding:9px 12px}
 }
 body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
-.host-screen.comic-stage,.host-screen[data-game=menu]{background-image:radial-gradient(#ffe36d 1.5px,transparent 2px),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important;background-size:30px 30px,100% 100%!important}
-.host-screen.comic-stage::before{background-image:radial-gradient(#fff 1.5px,transparent 2px),repeating-linear-gradient(135deg,transparent 0 58px,#ffffff12 59px 61px)!important;background-size:34px 34px,100% 100%!important;opacity:.24!important}
+.host-screen.comic-stage::before{content:none!important}
+.host-screen.comic-stage .card,.host-screen.comic-stage .ans,.host-screen.comic-stage .rank,.host-screen.comic-stage .story-player,.host-screen.comic-stage .story-option,.host-screen.comic-stage .story-question,.host-screen.comic-stage .sent,.host-screen.comic-stage .quip{background:var(--panel)!important;color:var(--panelInk)!important}
 .host-screen.comic-stage .card,.host-screen.comic-stage .ans,.host-screen.comic-stage .rank,.host-screen.comic-stage .story-player,.host-screen.comic-stage .story-option,.host-screen.comic-stage .story-question,.host-screen.comic-stage .sent,.host-screen.comic-stage .quip{border:3px solid #17141e!important;border-radius:8px!important;box-shadow:5px 6px 0 #17141e!important}
 .host-screen.comic-stage .game{border:4px solid #17141e;border-radius:8px;background:#fff4ca!important;color:#17141e;box-shadow:7px 8px 0 #17141e!important;transform:rotate(-.4deg)}
  .host-screen.comic-stage .game:nth-child(even){transform:rotate(.5deg)}
 .host-screen .c,.host-screen .card,.host-screen .story-options,.host-screen .duel-arena{min-width:0}
 .host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw)}
 @media(max-width:560px){.host-screen{padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:10px 12px;padding-right:112px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
-.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia]){background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important}
-.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px)!important;background-size:30px 30px!important;opacity:.28!important}
-.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::after{display:none!important}
-</style>
+.</style>
 </head>
 <body>
 <div id="app"></div>
