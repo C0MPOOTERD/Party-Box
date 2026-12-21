@@ -109,16 +109,18 @@ function board(room, final, cb) {
 // Head-to-head voting used by Quip Clash, Shirt Showdown, Job Jam
 function duels(room, matches, mult, next) {
   let i = 0;
-  const clean = x => ({ text: x.text, img: x.img, color: x.color });
+  const clean = x => ({ text: x.text, img: x.img, color: x.color, entryAuthors: x.entryAuthors, sloganBy: x.sloganBy, artBy: x.artBy });
   const show = () => {
     if (i >= matches.length) return next();
-    const m = matches[i], au = new Set(m.items.flatMap(x => x.authors));
+    const m = matches[i], au = new Set(m.items.flatMap(x => x.entryAuthors || x.authors));
     room.votes = {};
     setPhase(room, {
       accept: 'vote', secs: 30,
       need: new Set(room.players.filter(p => !au.has(p.id)).map(p => p.id)),
       hv: { screen: 'duel', prompt: m.prompt, items: m.items.map(clean), n: i + 1, of: matches.length },
-      pv: p => au.has(p.id) ? { kind: 'wait', msg: 'Your entry is up! Sit tight 😎' } : { kind: 'choose', prompt: m.prompt, choices: m.items.map(clean) },
+      pv: p => au.has(p.id)
+        ? { kind: 'wait', msg: m.prompt === 'Which shirt wins?' ? 'Your combined shirt is up! Sit tight 😎' : 'Your entry is up! Sit tight 😎' }
+        : { kind: 'choose', prompt: m.prompt, choices: m.items.map(clean) },
       cb: () => reveal(m)
     });
   };
@@ -134,7 +136,13 @@ function duels(room, matches, mult, next) {
     setPhase(room, {
       secs: 6,
       hv: { screen: 'duel', reveal: true, prompt: m.prompt, n: i + 1, of: matches.length,
-        items: m.items.map((x, k) => ({ ...clean(x), votes: c[k], win: tot > 0 && c[k] === mx, by: [...new Set(x.authors)].map(a => nm(room, a)).join(' + ') })) },
+        items: m.items.map((x, k) => {
+          let by = [...new Set(x.authors)].map(a => nm(room, a)).join(' + ');
+          if (x.entryAuthors && x.sloganBy && x.artBy) {
+            by = `Combined by ${[...new Set(x.entryAuthors)].map(a => nm(room, a)).join(' + ')} · Slogan: ${nm(room, x.sloganBy)} · Art: ${nm(room, x.artBy)}`;
+          }
+          return { ...clean(x), votes: c[k], win: tot > 0 && c[k] === mx, by };
+        }) },
       cb: () => { i++; show(); }
     });
   };
@@ -655,11 +663,11 @@ G.tko = {
     }
     const o = room.opts[p.id]; d = d || {};
     const s = o.s[+d.s] || o.s[0], dr = o.d[+d.d] || o.d[0];
-    room.shirts[p.id] = { text: s.text, img: dr.img, color: COLORS[+d.c] || COLORS[0], authors: [p.id, s.by, dr.by].filter(Boolean) };
+    room.shirts[p.id] = { text: s.text, img: dr.img, color: COLORS[+d.c] || COLORS[0], authors: [p.id, s.by, dr.by].filter(Boolean), entryAuthors: [p.id], sloganBy: s.by, artBy: dr.by };
     return true;
   },
   vote(room) {
-    const sh = shuffle(room.players.map(p => room.shirts[p.id] || { text: '(blank shirt)', img: null, color: COLORS[5], authors: [p.id] }));
+    const sh = shuffle(room.players.map(p => room.shirts[p.id] || { text: '(blank shirt)', img: null, color: COLORS[5], authors: [p.id], entryAuthors: [p.id] }));
     duels(room, pairUp(sh, 'Which shirt wins?'), 1, () => board(room, true));
   }
 };
