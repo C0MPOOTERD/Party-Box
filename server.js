@@ -160,6 +160,7 @@ const pairUp = (arr, prompt) => { const m = []; for (let i = 0; i < arr.length; 
 
 // ---------- content ----------
 const QUIP = [
+  "A rejected ice cream flavor", "The worst thing to yell at a wedding", "What your dog does when you leave", "A terrible name for a cruise ship", "The secret ingredient in cafeteria meatloaf", "A bad time to start laughing", "What aliens think phones are for", "The worst superpower to brag about", "A warning label for your best friend", "Something a wizard should never autocorrect", "The least scary monster ever", "A bad theme for a kids' party", "What the fridge says about you at night", "The worst advice from a fortune cookie", "A rejected holiday", "Something you should not bring to show and tell", "The real reason the Wi-Fi is down", "A terrible app idea", "What pigeons argue about", "The worst thing to find in your shoe",
   "The worst name for a pet goldfish", "Something you shouldn't say to a bank robber", "A terrible slogan for a dentist",
   "The real reason the dinosaurs left", "What the moon is secretly thinking", "A bad thing to hear from your GPS",
   "The worst superpower to have at a wedding", "A rejected flavor of ice cream", "What your cat does when you leave",
@@ -223,6 +224,7 @@ function quipSafetyAnswer(q, id) {
 const COLORS = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#9b5de5', '#333333'];
 const TKO_MIN_ITEMS = 3, TKO_MAX_SLOGANS = 20, TKO_MAX_DRAWINGS = 20, TKO_MAX_DRAW_BYTES = 800000;
 const JQ = [
+  "The strangest thing in your fridge", "A sound you hate", "Your villain origin story", "Something you'd yell on a roller coaster", "A food you'd fight for", "A bad nickname", "Your secret talent", "Something found under a couch", "A terrible vacation spot", "What you do when the power goes out",
   "A weird skill you have", "Something you'd find in a haunted attic", "A very specific fear", "What you say when you stub your toe",
   "Your signature dance move", "A cheese-based superhero name", "An unusual hobby", "Something you'd never lend a friend",
   "A smell you'd tolerate", "Your last meal, but fancier", "A talent that would impress a pigeon", "A terrible nickname for a boss",
@@ -250,6 +252,7 @@ const JQ = [
   "A snack with a complicated backstory", "A rule for a very small kingdom", "A very bad use for bubble wrap"
 ];
 const JOBS = [
+{ job: "Lifeguard", q: "What do you do if a shark asks to swim?" }, { job: "Dog Walker", q: "How would you handle twelve dogs and one squirrel?" }, { job: "Wizard", q: "Tell us about a spell that went wrong." }, { job: "Pizza Driver", q: "What makes you fast?" }, { job: "Zookeeper", q: "A penguin escaped. What now?" }, { job: "Dentist", q: "How do you calm a nervous patient?" }, { job: "Superhero Sidekick", q: "Why are you leaving your last hero?" }, { job: "Librarian", q: "How do you keep things quiet?" },
   { job: "Astronaut", q: "Why should we hire you for this mission?" }, { job: "Kindergarten Teacher", q: "How do you handle a classroom emergency?" },
   { job: "Bank Teller", q: "What's your biggest weakness?" }, { job: "Fancy Restaurant Chef", q: "Describe your cooking philosophy." },
   { job: "Museum Night Guard", q: "What would you do if a statue moved?" }, { job: "Wedding DJ", q: "What's your proudest moment?" },
@@ -269,6 +272,7 @@ const JOBS = [
 ];
 const FILL = ["I", "my", "and", "the", "with", "is", "a", "because", "you", "will", "but", "very", "to", "of"];
 const FAKEQ = [
+{ q: "How messy is your room?", lo: "Spotless", hi: "Disaster zone" }, { q: "How much do you like mornings?", lo: "Hate them", hi: "Love them" }, { q: "How good a dancer are you?", lo: "Two left feet", hi: "Pro" }, { q: "How brave are you in the dark?", lo: "Hiding", hi: "Fearless" }, { q: "How picky an eater are you?", lo: "Eat anything", hi: "Very picky" }, { q: "How competitive are you?", lo: "Chill", hi: "Must win" }, { q: "How good are you at keeping secrets?", lo: "Terrible", hi: "Vault" }, { q: "How much do you love roller coasters?", lo: "No way", hi: "Again!" },
   { q: "How much do you enjoy pineapple on pizza?", lo: "Disgusting", hi: "Love it" }, { q: "How scared are you of spiders?", lo: "Not at all", hi: "Terrified" },
   { q: "How good are you at karaoke?", lo: "Awful", hi: "Superstar" }, { q: "How early do you wake up on weekends?", lo: "Noon or later", hi: "Crack of dawn" },
   { q: "How much do you trust self-checkout machines?", lo: "Never", hi: "Fully" }, { q: "How many snacks could you eat right now?", lo: "None", hi: "All of them" },
@@ -296,6 +300,7 @@ const FAKEQ = [
 ];
 
 const CATEGORIES = [
+  "Things that are sticky", "Excuses for being late", "Things you'd find at a beach", "Bad pizza toppings", "Things a cat would knock over", "Animals that would be rude", "Things that make noise at night", "Items in a wizard's backpack", "Names for a tiny dog", "Things you shouldn't microwave", "Reasons to leave a party", "Things that are always cold", "Worst gifts to receive", "Things in a clown's car", "Jobs a shark could not do", "Snacks for a movie night", "Things that smell weird", "Things you lose often", "Rejected crayon colors", "Things to yell in a library",
   'Things found in a junk drawer', 'Bad names for a superhero', 'Foods that would be terrible in a smoothie',
   'Reasons a hotel guest is complaining', 'Things a pirate would put on a résumé', 'Movies that should not have sequels',
   'Unusual uses for a traffic cone', 'Animals that would be bad coworkers', 'Bad themes for a birthday party',
@@ -304,6 +309,7 @@ const CATEGORIES = [
 ];
 
 const SECRET_IDENTITIES = [
+  ['Shark', 'Whale'], ['Coffee', 'Tea'], ['Castle', 'Palace'], ['Skateboard', 'Scooter'], ['Wizard', 'Witch'], ['Burger', 'Sandwich'], ['Moon', 'Sun'], ['Zombie', 'Vampire'], ['Sofa', 'Bed'], ['Snow', 'Rain'], ['Robot', 'Alien'], ['Camping', 'Picnic'],
   ['Beach', 'Pool'], ['Cat', 'Dog'], ['Doctor', 'Vet'], ['Pizza', 'Taco'], ['Pirate', 'Ninja'],
   ['Guitar', 'Ukulele'], ['Movie', 'Play'], ['Train', 'Bus'], ['Cake', 'Pie'], ['Library', 'Bookstore']
 ];
@@ -315,12 +321,25 @@ const captionSvg = (title, scene) => 'data:image/svg+xml;charset=utf-8,' + encod
   ${scene}</svg>`
 );
 const CAPTION_PICS = [
-  captionSvg('Unexpected Guests', '<ellipse cx="450" cy="340" rx="180" ry="85" fill="#fff"/><circle cx="340" cy="285" r="55" fill="#f5c542"/><circle cx="560" cy="285" r="55" fill="#f5c542"/><circle cx="450" cy="230" r="62" fill="#f5c542"/><text x="450" y="430" text-anchor="middle" font-size="90">🐔 🐔 🐔</text>'),
-  captionSvg('The Meeting', '<rect x="250" y="170" width="400" height="220" rx="20" fill="#fff"/><text x="450" y="260" text-anchor="middle" font-size="120">🐙🦆👽</text><text x="450" y="340" text-anchor="middle" font-size="28" fill="#17233a">Agenda: uncertain</text>'),
-  captionSvg('Monday', '<rect x="300" y="120" width="300" height="280" rx="150" fill="#7ab4e6"/><text x="450" y="285" text-anchor="middle" font-size="150">☕</text><path d="M330 420 Q450 470 570 420" fill="none" stroke="#17233a" stroke-width="12"/>'),
-  captionSvg('New Toy', '<rect x="250" y="160" width="400" height="230" rx="30" fill="#f8d6a4"/><text x="450" y="325" text-anchor="middle" font-size="150">🦖🎁</text>')
-];
+  '🦖:🛒',
+  '🐱:👑',
+  '🐧:💼',
+  '🐶:🛹',
+  '🦈:🦷',
+  '👽:🌮',
+  '🐔:🚀',
+  '🧙:📱',
+  '🐘:🩰',
+  '🦆:🕵️',
+  '🤖:🎂',
+  '🐸:🎤',
+  '🦙:🕶️',
+  '👻:🧹',
+  '🐻:🛁',
+  '🐙:🥁'
+].map(pair => { const [a, b] = pair.split(':'); return captionSvg('', `<circle cx="450" cy="250" r="200" fill="#fff" opacity=".6"/><text x="370" y="350" text-anchor="middle" font-size="230">${a}</text><text x="610" y="390" text-anchor="middle" font-size="150">${b}</text>`); });
 const WITSQ = [
+{ q: "How many legs does a spider have?", answer: 8 }, { q: "How many minutes are in a day?", answer: 1440 }, { q: "How many keys does a standard piano have?", answer: 88 }, { q: "How many bones does an adult human have?", answer: 206 }, { q: "How many cards are in a standard deck?", answer: 52 }, { q: "How many players does a soccer team have on the field?", answer: 11 }, { q: "How many days are in a leap year?", answer: 366 }, { q: "How many stripes are on the US flag?", answer: 13 },
   { q: "How many hearts does an octopus have?", answer: 3 },
   { q: "How many sides does a hexagon have?", answer: 6 },
   { q: "How many keys are on a standard piano?", answer: 88 },
@@ -350,6 +369,12 @@ const WITSQ = [
   { q: "How many minutes are in a marathon's 26.2 miles at exactly 6 minutes per mile?", answer: 157 }
 ];
 const TRIVIA_QUESTIONS = [
+  { category: 'Animal Antics', question: 'What is a group of crows called?', choices: ['A murder', 'A pack', 'A school', 'A herd'], answer: 'A murder' },
+  { category: 'Places', question: 'Which is the largest ocean?', choices: ['Pacific', 'Atlantic', 'Indian', 'Arctic'], answer: 'Pacific' },
+  { category: 'Food & Drink', question: 'What is guacamole mainly made from?', choices: ['Avocado', 'Peas', 'Cucumber', 'Lime'], answer: 'Avocado' },
+  { category: 'Wild Facts', question: 'Which planet has the most famous rings?', choices: ['Saturn', 'Mars', 'Venus', 'Mercury'], answer: 'Saturn' },
+  { category: 'Music & Sports', question: 'How many strings does a standard guitar have?', choices: ['Six', 'Four', 'Five', 'Eight'], answer: 'Six' },
+  { category: 'Games & Cartoons', question: 'What color is Sonic the Hedgehog?', choices: ['Blue', 'Red', 'Green', 'Yellow'], answer: 'Blue' },
   { category: 'Games & Cartoons', question: 'Which Resident Evil protagonist is the brother of Albert Wesker in the series’ lore?', choices: ['Alex Wesker', 'No canonical sibling', 'Jack Baker', 'Sergei Vladimir'], answer: 'No canonical sibling' },
   { category: 'Games & Cartoons', question: 'Which Minecraft creature sneaks up and explodes?', choices: ['Creeper', 'Slime', 'Enderman', 'Villager'], answer: 'Creeper' },
   { category: 'Games & Cartoons', question: 'Which Final Fantasy VII materia summons the Bahamut variant named Bahamut ZERO?', choices: ['Neo Bahamut', 'Bahamut materia', 'Chocobo & Mog', 'Kujata'], answer: 'Neo Bahamut' },
@@ -943,7 +968,7 @@ G.caption = {
   start(room) { room.captionRound = 0; this.round(room); },
   round(room) {
     if (++room.captionRound > 3) return board(room, true);
-    room.captionPicture = rnd(CAPTION_PICS); room.captionAnswers = {};
+    room.captionPicture = take(room, 'captions', CAPTION_PICS, 1)[0]; room.captionAnswers = {};
     setPhase(room, {
       accept: 'submit', secs: 60,
       hv: { screen: 'wait', title: `Caption ${room.captionRound}`, sub: 'Write the funniest caption for the picture.', picture: room.captionPicture },

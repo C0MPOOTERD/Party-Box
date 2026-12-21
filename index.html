@@ -780,6 +780,11 @@ function render(){
   setTheme(S.role&&S.view&&S.view.game||'menu');
   const a=$('#app'),fx=$('#fx');
   if(fx&&fx.parentElement!==document.body)document.body.prepend(fx);
+  const fields=()=>[...a.querySelectorAll('.p input.in, .p textarea.in')];
+  const key=S.view?[S.view.kind,S.view.stage,S.view.deadline].join('|'):'';
+  if(a.dataset.key===key){const old=fields().map(f=>f.value);if(old.length)S.draft=old;}else S.draft=[];
+  a.dataset.key=key;
+  queueMicrotask(()=>fields().forEach((f,i)=>{if(S.draft[i]){f.value=S.draft[i];f.dispatchEvent(new Event('input'))}}));
   a.replaceChildren();
   document.querySelectorAll('.mute').forEach(x=>x.remove());
   document.body.append(h('button',{class:'mute',title:'Sound on/off',onclick:()=>{muted=!muted;localStorage.setItem('pbmute',muted?'1':'0');unlock();render()}},muted?'🔇':'🔊'));
@@ -790,13 +795,6 @@ function render(){
     screen.dataset.game=S.view?.game||'menu';
     const fx=$('#fx');
     if(fx)screen.prepend(fx);
-    if(S.view?.game&&S.view.screen!=='menu'){
-      const guide=S.guideHidden
-        ? h('div',{class:'host-guide-hidden'},h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=false;render()}},'Show “How to play”'))
-        : h('div',{class:'host-word-guide'},h('strong','How:'),h('p',SHORT_GAME_EXPLANATIONS[S.view.game]||S.view.question||'Follow the phone prompts.'),h('button',{class:'host-guide-toggle',onclick:()=>{S.guideHidden=true;render()}},'Hide'));
-      const firstContent=fx&&fx.nextSibling;
-      screen.insertBefore(guide,firstContent||screen.firstChild);
-    }
     if(S.view?.game&&S.view.screen!=='menu'){
       screen.append(h('button',{class:'host-quit',onclick:()=>{S.quitConfirm=true;render()}},'✕ Quit'));
       if(S.view.screen!=='lobby')screen.append(h('button',{class:'host-skip',onclick:()=>send({t:'skip'})},'⏭ Skip'));
