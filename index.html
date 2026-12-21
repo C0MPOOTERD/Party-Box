@@ -86,7 +86,9 @@ body{--g1:#2b1055;--g2:#1a0b3b;--g3:#3a1c71;--ac:#ffd166;background:linear-gradi
 body[data-theme=quip]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
 body[data-theme=tko]{--g1:#00b4a6;--g2:#1b2a6b;--g3:#6a1b9a;--ac:#ff4d6d}
 body[data-theme=job]{--g1:#1565c0;--g2:#0b2545;--g3:#13315c;--ac:#ffc83d}
-body[data-theme=fake]{--g1:#0b1d12;--g2:#06130c;--g3:#1b3a2a;--ac:#7cff6b}
+body[data-theme=secret]{--g1:#0b1d12;--g2:#06130c;--g3:#1b3a2a;--ac:#7cff6b}
+body[data-theme=categories]{--g1:#4b2e83;--g2:#172554;--g3:#725ac1;--ac:#ffd166}
+body[data-theme=caption]{--g1:#004e64;--g2:#25a18e;--g3:#5c7aea;--ac:#fff176}
 body[data-theme=wits]{--g1:#00695c;--g2:#003b46;--g3:#00796b;--ac:#ffd166}
 body[data-theme=mafia]{--g1:#6a1b1a;--g2:#1a1025;--g3:#4a1010;--ac:#ff6b6b}
 body[data-theme=joke]{--g1:#a34300;--g2:#45200a;--g3:#773513;--ac:#ffd166}
@@ -96,7 +98,7 @@ body[data-theme=trivia]{--g1:#163d4b;--g2:#142237;--g3:#34345a;--ac:#f6cb65}
 .fl{position:absolute;bottom:-80px;opacity:.17;animation:floatUp linear infinite}
 @keyframes floatUp{to{transform:translateY(-125vh) rotate(360deg)}}
 body::before{content:none!important}
-body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 40%,transparent 35%,#000c 100%);animation:flick 6s infinite}
+body[data-theme=secret]::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 40%,transparent 35%,#000c 100%);animation:flick 6s infinite}
 @keyframes flick{0%,90%,100%{opacity:1}92%{opacity:.6}94%{opacity:1}96%{opacity:.75}}
 .btn:not(.alt){background:var(--ac)}
 .code,.cd,.pl b,.vt,.ans b{color:var(--ac)}
@@ -119,7 +121,9 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=quip]{--panel:#fff7d9;--panelInk:#17141e;background-image:linear-gradient(135deg,#14525b,#c2185b,#ff6a3d,#3a1c71)}
 .host-screen[data-game=tko]{--panel:#f3ead3;--panelInk:#241b18;background-image:linear-gradient(135deg,#1d2340,#a82e45,#e34743,#4e6fa3)}
 .host-screen[data-game=job]{--panel:#fff8df;--panelInk:#182a36;background-image:linear-gradient(135deg,#55422f,#263b42,#d2a84b,#122b37)}
-.host-screen[data-game=fake]{--panel:#f6f0dc;--panelInk:#22232b;background-image:linear-gradient(135deg,#202633,#58705a,#d07a55,#151821)}
+.host-screen[data-game=secret]{--panel:#f6f0dc;--panelInk:#22232b;background-image:linear-gradient(135deg,#202633,#58705a,#d07a55,#151821)}
+.host-screen[data-game=categories]{--panel:#fff6da;--panelInk:#20233a;background-image:linear-gradient(135deg,#3d2a73,#172554,#725ac1)}
+.host-screen[data-game=caption]{--panel:#fff8df;--panelInk:#18342f;background-image:linear-gradient(135deg,#003844,#25a18e,#5c7aea)}
 .host-screen[data-game=mafia]{--panel:#111522;--panelInk:#f0e5cf;background-image:linear-gradient(135deg,#161d2b,#260f1b,#6a1b1a,#4d5269)}
 .host-screen[data-game=wits]{--panel:#fff3d4;--panelInk:#18362a;background-image:linear-gradient(135deg,#0d6245,#073c32,#d4ad4b,#315a78)}
 .host-screen[data-game=joke]{--panel:#fff0cd;--panelInk:#28151b;background-image:linear-gradient(135deg,#44202a,#773513,#a34300,#24151d)}
@@ -147,8 +151,8 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .host-screen[data-game=tko] .win .shirt::before{filter:drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 9px #ffd166) drop-shadow(0 9px 5px #0008)}
 .host-screen[data-game=job] .ans,.host-screen[data-game=job] .rank{border:3px solid #60482d;border-radius:8px;background:var(--panel,#fff8df);color:#182a36;box-shadow:5px 6px 0 #553c2a66}
 .host-screen[data-game=job] .ans b,.host-screen[data-game=job] .rank span:last-child{color:#185684}
-.host-screen[data-game=fake] .ans,.host-screen[data-game=fake] .rank{border:2px solid #252631;border-radius:4px;background:#f6f0dc;color:#22232b;box-shadow:5px 6px 0 #22232b66}
-.host-screen[data-game=fake] .win{outline-color:#a8db50}
+.host-screen[data-game=secret] .ans,.host-screen[data-game=secret] .rank{border:2px solid #252631;border-radius:4px;background:#f6f0dc;color:#22232b;box-shadow:5px 6px 0 #22232b66}
+.host-screen[data-game=secret] .win{outline-color:#a8db50}
 .host-screen[data-game=mafia] .card,.host-screen[data-game=mafia] .ans,.host-screen[data-game=mafia] .rank{border:1px solid #d5d3c855;border-radius:5px;background:#111522d9;color:#f0e5cf;box-shadow:0 8px 24px #0009}
 .host-screen[data-game=wits] .wits-board{border:5px solid #d5ad5c;border-radius:50px;background:radial-gradient(ellipse at 50% 35%,#14764e,#07563a 72%,#04422f);box-shadow:inset 0 0 0 7px #f0d48455,inset 0 0 40px #001c16,0 18px 45px #0009}
 .host-screen[data-game=wits] .wits-spot{border:3px solid #a87d3e;border-radius:6px;background:linear-gradient(#fff5d8,#e8d1a0);box-shadow:0 6px 0 #4c3527}
@@ -473,7 +477,9 @@ const GAMES=[
  {id:'quip',e:'💬',n:'Quip Clash',d:'Write funny answers. Friends vote on the winner of every head-to-head.',min:3},
  {id:'tko',e:'👕',n:'Shirt Showdown',d:'Write slogans, draw art, mash them into shirts, and battle.',min:3},
  {id:'job',e:'💼',n:'Job Jam',d:"Ace job interviews using only other players' words.",min:3},
- {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
+ {id:'secret',e:'🕶️',n:'Secret Identity',d:'Find the player whose secret identity is different.',min:3},
+ {id:'categories',e:'📚',n:'The Categories',d:'Race to give one answer in each category. Unique answers score more.',min:3},
+ {id:'caption',e:'🖼️',n:'Caption Chaos',d:'Write captions for absurd pictures, then vote for the funniest.',min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
  {id:'joke',e:'🤣',n:'Joke-tastic',d:'Build question and punchline banks, then create three jokes one at a time and vote head-to-head.',min:3},
  {id:'trivia',e:'🧭',n:'Trivia Party',d:'Eight rounds of harder trivia, streak bonuses, and special speed rounds.',min:3},
@@ -523,7 +529,9 @@ function sfx(n){
     quip:()=>[76,81,88].forEach((x,i)=>tone(mid(x),t+i*.06,.12)),
     tko:()=>{noise(t,.08,.1,3000);tone(mid(48),t,.2,'sawtooth',.08,mid(60))},
     job:()=>{tone(mid(96),t,.4,'sine',.08);tone(mid(84),t+.02,.4,'sine',.04)},
-    fake:()=>tone(mid(55),t,.5,'sine',.1,mid(61)),
+    secret:()=>tone(mid(55),t,.5,'sine',.1,mid(61)),
+    categories:()=>tone(mid(60),t,.16,'triangle',.07,mid(72)),
+    caption:()=>tone(mid(64),t,.18,'sine',.08,mid(76)),
     wits:()=>[60,67,72].forEach((x,i)=>tone(mid(x),t+i*.08,.14,'triangle',.06)),
     mafia:()=>tone(mid(48),t,.5,'sine',.09,mid(43)),
     trivia:()=>{tone(mid(60),t,.2,'triangle',.08,mid(72));tone(mid(67),t+.12,.3,'sine',.05)}
@@ -554,7 +562,9 @@ const THEMES={
   quip:{ms:115,roots:[48,53,55,48],scale:[0,4,7,12,7,4,7,9],bass:'square',lead:'square',drums:'bounce'},
   tko:{ms:130,roots:[45,45,41,43],scale:[0,3,7,10,12,10,7,3],bass:'sawtooth',lead:'triangle',drums:'hiphop'},
   job:{ms:150,roots:[50,43,48,43],scale:[0,4,7,11,9,7,4,2],bass:'sine',lead:'triangle',drums:'swing'},
-  fake:{ms:190,roots:[45,45,44,43],scale:[0,1,7,0,3,6,3,1],bass:'sawtooth',lead:'sine',drums:'sparse'},
+  secret:{ms:190,roots:[45,45,44,43],scale:[0,1,7,0,3,6,3,1],bass:'sawtooth',lead:'sine',drums:'sparse'},
+  categories:{ms:170,roots:[48,48,43,50],scale:[0,4,7,9,12],bass:'triangle',lead:'sine',drums:'hiphop'},
+  caption:{ms:160,roots:[52,55,48,50],scale:[0,3,7,10,12],bass:'triangle',lead:'sine',drums:'pop'},
   wits:{ms:145,roots:[43,48,50,45],scale:[0,7,9,12,7,4,9,7],bass:'triangle',lead:'sine',drums:'swing'},
   mafia:{ms:205,roots:[40,40,43,38],scale:[0,3,7,1,5,3,8,7],bass:'sawtooth',lead:'sine',drums:'sparse'},
   trivia:{ms:155,roots:[48,43,45,50],scale:[0,4,7,12,9,7,4,2],bass:'triangle',lead:'sine',drums:'swing'}
@@ -586,7 +596,7 @@ function musicStart(){
   loop();
 }
 // ---------- themed backgrounds ----------
-const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],fake:['🎭','🕵️','🔍','❓','👀'],wits:['🎲','🧠','💰','🎯','❓'],joke:['🤣','💡','🎤','😂'],mafia:['🕵️','🌙','🔎','🗝️','🤫'],trivia:['📖','🧭','🗺️','✨','🔎']};
+const FX={menu:['🎉','🎮','🎲','🎈'],quip:['😂','💬','🤣','😜','🗯️'],tko:['👕','🎨','🖍️','✏️','🧢'],job:['💼','📎','☕','📈','🖇️'],secret:['🕶️','🕵️','🔍','❓','👀'],categories:['📚','🔤','💡','❓','🎯'],caption:['🖼️','📸','🤣','🎨','😂'],wits:['🎲','🧠','💰','🎯','❓'],joke:['🤣','💡','🎤','😂'],mafia:['🕵️','🌙','🔎','🗝️','🤫'],trivia:['📖','🧭','🗺️','✨','🔎']};
 function setTheme(t){
   if(!FX[t])t='menu';
   if(S.theme===t&&document.body.dataset.theme===t)return;
@@ -606,7 +616,9 @@ const GAME_EXPLANATIONS={
   quip:'Quip Clash is a head-to-head writing and voting game. Each player writes funny answers to prompts, then everyone votes for the answer they prefer in each matchup. The authors of winning answers score, and the final score screen shows the leaderboard.',
   tko:'Shirt Showdown asks players to create slogans and drawings, combine them into shirts, and vote through head-to-head shirt matchups. Follow the phone prompts for writing, drawing, designing, and voting. The host will reveal match winners and the final scores.',
   job:'Job Jam is an interview-answer game built from players’ word banks. Follow the host prompt and combine allowed words into a convincing or funny answer. Submit, then players vote or the final scoring phase ranks the answers.',
-  fake:'Fake Out gives most players the real question while one player is secretly the faker and cannot see it. Everyone gives a 1–5 response, then the group tries to identify the faker. Blend in if you are the faker; notice unusual answers if you are not.',
+  secret:'Secret Identity gives most players one secret identity and one player a different one. Submit a clue, compare everyone’s clues, then identify the player with the different identity.',
+  categories:'The Categories gives everyone the same prompt. Submit one answer; unique answers score more than repeated answers.',
+  caption:'Caption Chaos shows everyone a picture. Write a funny caption, then vote in head-to-head matchups.',
   wits:'Wits & Wagers has two phases: estimate the host question, then wager chips on the guess you think is closest. Choose a target guess and wager, lock in, and watch the reveal. Closest estimates and successful wagers earn points.',
   joke:'Joke-tastic is a writing and voting game. Each player contributes joke questions and punchlines to the banks, then creates three jokes one at a time by choosing a Q question and A punchline. Jokes are shown with Q and A labels during head-to-head voting.',
   trivia:'Trivia Party is eight rounds of mixed-category trivia. Answers earn points based on correctness and speed, consecutive correct answers add a streak bonus, and rounds 3, 6, and 8 are special speed rounds. The horizontal race board moves players right as they score.',
@@ -616,7 +628,9 @@ const SHORT_GAME_EXPLANATIONS={
   quip:'Write funny answers, then vote for the best in each matchup.',
   tko:'Create shirts, then vote in head-to-head matchups.',
   job:'Build answers from the prompt and available words, then submit.',
-  fake:'Blend in or spot the player who does not know the question.',
+  secret:'Find the player with the different secret identity.',
+  categories:'Give unique answers to each category.',
+  caption:'Caption a picture, then vote for the funniest.',
   wits:'Guess the answer, then wager on the closest guess.',
   joke:'Build joke pairs, then vote for the funniest.',
   trivia:'Answer fast, build streaks, and lead the race board.',
@@ -662,11 +676,11 @@ function cue(o,n){
     else if(nk==='lobby'&&ok!=='lobby')sfx('whoosh');
     else if(nk==='duel'&&(ok!=='duel'||o.n!==n.n||o.reveal!==n.reveal)){
       if(n.reveal){sfx('win');setTimeout(()=>sfx('cheer'),250)}
-      else sfx({tko:'stamp',job:'ding',fake:'spooky'}[n.game]||'reveal');
+      else sfx({tko:'stamp',job:'ding',secret:'spooky',categories:'go',caption:'reveal'}[n.game]||'reveal');
     }
     else if(nk==='board'&&ok!=='board'){sfx(n.final?'fanfare':'win');if(n.final){confetti();setTimeout(()=>sfx('cheer'),500)}}
     else if(nk==='wait'&&(ok!=='wait'||o.title!==n.title)){
-      if(n.title&&/faker!$/.test(n.title)){sfx('buzz');setTimeout(()=>sfx('cheer'),350)}else sfx('go');
+      if(n.title&&/(faker|different identity)!$/.test(n.title)){sfx('buzz');setTimeout(()=>sfx('cheer'),350)}else sfx('go');
     }
     else if(nk==='answers'&&ok!=='answers')sfx('spooky');
   }else if(n.kind&&n.kind!=='wait'&&n.kind!==ok){
@@ -871,7 +885,9 @@ const TUTORIALS={
   quip:['Players write answers to prompts.','Everyone votes in each matchup.','Winning answers earn points; the final board decides the winner.'],
   tko:['Players write slogans and optionally draw.','Phone designs are combined into shirts.','Players vote through matchups and the final board decides the winner.'],
   job:['Read the interview prompt, then tap words from the bank to build a complete interview answer.','Use Undo to revise your sentence, then submit it. The host advances when ready.','Answers are voted or scored when the host reveals them; the highest-scoring answer wins the round.'],
-  fake:['Most players see the real question; the faker does not.','Give a believable answer on your phone and watch for clues that someone is guessing blindly.','After answers are revealed, discuss the room, then vote for who you think is the faker.'],
+  secret:['Most players receive the same secret identity; one player receives a different one.','Submit a clue without saying the identity directly, then compare clues.','Vote for the player you think has the different identity.'],
+  categories:['Read the category shown by the host.','Submit one answer on your phone.','Unique answers score more than answers others repeat.'],
+  caption:['Look at the picture on the host screen.','Submit your funniest caption on your phone.','Captions compete head-to-head and the funniest advances.'],
   wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
   joke:['Each player adds questions to the question bank and answers to the punchline bank.','Build three jokes one at a time: choose Q for a question and A for a punchline.','Jokes appear as “Q:” and “A:” in head-to-head votes; the funniest advances and the final board decides the winner.'],
   trivia:['Read the question and choose A, B, C, or D on your phone.','Answers earn points for correctness; special rounds and streak bonuses can add extra points.','The answer and scoreboard appear on the host screen. The race board shows who is in the lead.'],
@@ -1151,7 +1167,9 @@ function host(v){
       h('button',{class:'btn',disabled:v.players.length<g.min,onclick:()=>{S.tutorial={game:v.game,step:0};render()}},v.players.length<g.min?`Need ${g.min} players`:'Start game!'),
       h('button',{class:'btn alt',onclick:()=>send({t:'menu'})},'Change game'));
   }
-  if(v.screen==='wait')return h('div',{class:'c'},h('h1',v.title),h('h2',v.sub),h('div',{class:'cd',id:'cd'}),strip(v));
+  if(v.screen==='wait')return h('div',{class:'c'},h('h1',v.title),h('h2',v.sub),
+    v.picture&&h('img',{src:v.picture,alt:'Challenge picture',style:'display:block;width:min(520px,90%);max-height:45vh;object-fit:contain;margin:12px auto;border-radius:16px'}),
+    h('div',{class:'cd',id:'cd'}),strip(v));
   if(v.screen==='duel'){
     const cards=[];
     v.items.forEach((x,i)=>{
@@ -1161,7 +1179,9 @@ function host(v){
         ? h('div',{class:'duel-versus tko-versus'},h('span',{class:'screen-divider','aria-hidden':'true'}),h('span',{class:'versus-label'},'VS'))
         : h('div',{class:'duel-versus'},'VS'));
     });
-    return h('div',{class:'c duel-screen'},h('p',`Matchup ${v.n} of ${v.of}`),h('h2',{class:'match-prompt'},v.prompt),
+    return h('div',{class:'c duel-screen'},h('p',`Matchup ${v.n} of ${v.of}`),
+      v.picture&&h('img',{src:v.picture,alt:'Caption challenge picture',style:'display:block;width:min(520px,70%);max-height:32vh;object-fit:contain;margin:8px auto;border-radius:16px'}),
+      h('h2',{class:'match-prompt'},v.prompt),
       h('div',{class:'duel-arena'},cards),
       !v.reveal&&h('div',{class:'cd',id:'cd'}),!v.reveal&&h('p','Vote on your phone!'),strip(v));
   }
@@ -1392,6 +1412,24 @@ function player(v){
   switch(v.kind){
     case 'wait':return wrap(h('h2',v.msg));
     case 'slogans':return sloganUI(v,submit,wrap,cd);
+    case 'secretIdentity':{
+      const input=h('input',{class:'in',maxLength:60,placeholder:'One clue…'});
+      S.autoSubmit=()=>submit(input.value);
+      return wrap(h('h2','Your secret identity'),h('div',{class:'code',style:'font-size:2.2rem'},v.word),
+        h('p','Give a clue without saying the identity directly.'),input,cd,
+        h('button',{class:'btn',onclick:()=>submit(input.value)},'Submit clue'));
+    }
+    case 'category':{
+      const input=h('input',{class:'in',maxLength:60,placeholder:'Your answer'});
+      S.autoSubmit=()=>submit(input.value);
+      return wrap(h('h2',v.prompt),input,cd,h('button',{class:'btn',onclick:()=>submit(input.value)},'Submit answer'));
+    }
+    case 'caption':{
+      const input=h('textarea',{class:'in',maxLength:100,placeholder:'Write a funny caption…',rows:3});
+      S.autoSubmit=()=>submit(input.value);
+      return wrap(h('h2','Caption this picture'),h('img',{src:v.picture,alt:'Caption challenge picture',style:'display:block;width:min(280px,90%);margin:12px auto;border-radius:12px'}),
+        input,cd,h('button',{class:'btn',onclick:()=>submit(input.value)},'Submit caption'));
+    }
     case 'texts':{
       const safetyEnabled=v.game==='quip';
       const ins=v.tasks.map((t,i)=>{
@@ -1465,11 +1503,7 @@ function player(v){
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
     case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit();render()}},item(x))),h('p','Tap your favorite'));
-    case 'rate':return wrap(
-      v.faker?h('h2','🤫 You are the FAKER!'):h('h2',v.q),
-      v.faker?h('p',"You can't see the question. Pick 1–5 and blend in!"):h('p','1 = '+v.lo+'  ·  5 = '+v.hi),
-      h('div',{class:'row'},[1,2,3,4,5].map(n=>h('button',{class:'btn num',onclick:()=>submit(n)},n))),cd);
-    case 'accuse':return wrap(h('h2','Who is the faker?'),v.players.map(p=>
+    case 'accuse':return wrap(h('h2',v.prompt||'Who has the different identity?'),v.players.map(p=>
       h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit();render()}},p.name)));
   }
   return wrap(h('h2','…'));

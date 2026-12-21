@@ -125,7 +125,7 @@ function duels(room, matches, mult, next) {
     setPhase(room, {
       accept: 'vote', secs: 30,
       need: new Set(room.players.filter(p => !au.has(p.id)).map(p => p.id)),
-      hv: { screen: 'duel', prompt: m.prompt, items: m.items.map(clean), n: i + 1, of: matches.length },
+      hv: { screen: 'duel', prompt: m.prompt, picture: m.picture, items: m.items.map(clean), n: i + 1, of: matches.length },
       pv: p => au.has(p.id)
         ? { kind: 'wait', msg: m.prompt === 'Which shirt wins?' ? 'Your combined shirt is up! Sit tight 😎' : 'Your entry is up! Sit tight 😎' }
         : { kind: 'choose', prompt: m.prompt, choices: m.items.map(clean) },
@@ -143,7 +143,7 @@ function duels(room, matches, mult, next) {
     });
     setPhase(room, {
       secs: 6,
-      hv: { screen: 'duel', reveal: true, prompt: m.prompt, n: i + 1, of: matches.length,
+      hv: { screen: 'duel', reveal: true, prompt: m.prompt, picture: m.picture, n: i + 1, of: matches.length,
         items: m.items.map((x, k) => {
           let by = [...new Set(x.authors)].map(a => nm(room, a)).join(' + ');
           if (x.entryAuthors && x.sloganBy && x.artBy) {
@@ -293,6 +293,32 @@ const FAKEQ = [
   { q: "How likely are you to name a household object?", lo: "Never", hi: "They all have names" },
   { q: "How calm are you around a small flying insect?", lo: "Terrified", hi: "Let it land" },
   { q: "How confident are you in assembling a tent?", lo: "Sleep indoors", hi: "Camp master" }
+];
+
+const CATEGORIES = [
+  'Things found in a junk drawer', 'Bad names for a superhero', 'Foods that would be terrible in a smoothie',
+  'Reasons a hotel guest is complaining', 'Things a pirate would put on a résumé', 'Movies that should not have sequels',
+  'Unusual uses for a traffic cone', 'Animals that would be bad coworkers', 'Bad themes for a birthday party',
+  'Things to never say during a job interview', 'Names for an extremely unhelpful robot', 'Items in a wizard’s emergency kit',
+  'Sounds that mean trouble', 'Terrible inventions', 'Places to hide from responsibilities'
+];
+
+const SECRET_IDENTITIES = [
+  ['Beach', 'Pool'], ['Cat', 'Dog'], ['Doctor', 'Vet'], ['Pizza', 'Taco'], ['Pirate', 'Ninja'],
+  ['Guitar', 'Ukulele'], ['Movie', 'Play'], ['Train', 'Bus'], ['Cake', 'Pie'], ['Library', 'Bookstore']
+];
+
+const captionSvg = (title, scene) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <rect width="900" height="520" fill="#d7eef7"/><rect y="390" width="900" height="130" fill="#88b86a"/>
+  <text x="450" y="70" text-anchor="middle" font-family="Arial" font-size="34" font-weight="700" fill="#17233a">${title}</text>
+  ${scene}</svg>`
+);
+const CAPTION_PICS = [
+  captionSvg('Unexpected Guests', '<ellipse cx="450" cy="340" rx="180" ry="85" fill="#fff"/><circle cx="340" cy="285" r="55" fill="#f5c542"/><circle cx="560" cy="285" r="55" fill="#f5c542"/><circle cx="450" cy="230" r="62" fill="#f5c542"/><text x="450" y="430" text-anchor="middle" font-size="90">🐔 🐔 🐔</text>'),
+  captionSvg('The Meeting', '<rect x="250" y="170" width="400" height="220" rx="20" fill="#fff"/><text x="450" y="260" text-anchor="middle" font-size="120">🐙🦆👽</text><text x="450" y="340" text-anchor="middle" font-size="28" fill="#17233a">Agenda: uncertain</text>'),
+  captionSvg('Monday', '<rect x="300" y="120" width="300" height="280" rx="150" fill="#7ab4e6"/><text x="450" y="285" text-anchor="middle" font-size="150">☕</text><path d="M330 420 Q450 470 570 420" fill="none" stroke="#17233a" stroke-width="12"/>'),
+  captionSvg('New Toy', '<rect x="250" y="160" width="400" height="230" rx="30" fill="#f8d6a4"/><text x="450" y="325" text-anchor="middle" font-size="150">🦖🎁</text>')
 ];
 const WITSQ = [
   { q: "How many hearts does an octopus have?", answer: 3 },
@@ -836,27 +862,27 @@ G.joke = {
   }
 };
 
-// Fake Out: one player doesn't know the question
-G.fake = {
+// Secret Identity: all but one player share a secret word.
+G.secret = {
   min: 3,
-  start(room) { room.fr = 0; this.round(room); },
+  start(room) { room.secretRound = 0; this.round(room); },
   round(room) {
-    if (++room.fr > Math.min(3, room.players.length)) return board(room, true);
-    const faker = rnd(room.players).id, q = take(room, 'fake', FAKEQ, 1)[0];
-    room.faker = faker; room.q = q; room.ans = {};
+    if (++room.secretRound > 3) return board(room, true);
+    const pair = rnd(SECRET_IDENTITIES), outsider = rnd(room.players).id;
+    room.secretOutsider = outsider; room.secretWords = pair; room.secretClues = {};
     setPhase(room, {
-      accept: 'submit', secs: 25,
-      hv: { screen: 'wait', title: `Round ${room.fr}: answer on your phone`, sub: 'One of you has NO idea what the question is…' },
-      pv: p => p.id === faker ? { kind: 'rate', faker: true } : { kind: 'rate', q: q.q, lo: q.lo, hi: q.hi },
-      cb: () => this.talk(room)
+      accept: 'submit', secs: 45,
+      hv: { screen: 'wait', title: `Round ${room.secretRound}: Secret Identity`, sub: 'Read your private word and submit a clue without saying it.' },
+      pv: p => ({ kind: 'secretIdentity', word: p.id === outsider ? pair[1] : pair[0] }),
+      cb: () => this.revealClues(room)
     });
   },
-  submit(room, p, d) { room.ans[p.id] = Math.max(1, Math.min(5, Math.round(+d) || 3)); return true; },
-  talk(room) {
-    room.players.forEach(p => { if (!room.ans[p.id]) room.ans[p.id] = 3; });
+  submit(room, p, d) { room.secretClues[p.id] = clip(typeof d === 'string' ? d : d?.text, 60) || '...'; return true; },
+  revealClues(room) {
+    room.players.forEach(p => { if (!room.secretClues[p.id]) room.secretClues[p.id] = '...'; });
     setPhase(room, {
-      secs: 35,
-      hv: { screen: 'answers', title: 'Who is faking? Discuss!', list: room.players.map(p => ({ name: p.name, val: room.ans[p.id] })) },
+      secs: 12,
+      hv: { screen: 'answers', title: 'Compare the clues!', list: room.players.map(p => ({ name: p.name, val: room.secretClues[p.id] })) },
       cb: () => this.accuse(room)
     });
   },
@@ -864,22 +890,72 @@ G.fake = {
     room.acc = {};
     setPhase(room, {
       accept: 'accuse', secs: 25,
-      hv: { screen: 'wait', title: 'Vote for the faker!', sub: 'Pick on your phone' },
-      pv: p => ({ kind: 'accuse', players: room.players.filter(x => x.id !== p.id).map(x => ({ id: x.id, name: x.name })) }),
+      hv: { screen: 'wait', title: 'Who has the different identity?', sub: 'Discuss, then vote on your phone.' },
+      pv: p => ({ kind: 'accuse', prompt: 'Who has the different identity?', players: room.players.filter(x => x.id !== p.id).map(x => ({ id: x.id, name: x.name })) }),
       cb: () => this.reveal(room)
     });
   },
   reveal(room) {
     const c = {}; Object.values(room.acc).forEach(id => c[id] = (c[id] || 0) + 1);
     const mx = Math.max(0, ...Object.values(c));
-    const caught = (c[room.faker] || 0) > 0 && c[room.faker] === mx && Object.values(c).filter(n => n === mx).length === 1;
-    if (caught) Object.entries(room.acc).forEach(([v, id]) => { if (id === room.faker) score(room, v, 500); });
-    else score(room, room.faker, 1000);
+    const caught = (c[room.secretOutsider] || 0) > 0 && c[room.secretOutsider] === mx &&
+      Object.values(c).filter(n => n === mx).length === 1;
+    if (caught) Object.entries(room.acc).forEach(([v, id]) => { if (id === room.secretOutsider) score(room, v, 500); });
+    else score(room, room.secretOutsider, 1000);
     setPhase(room, {
       secs: 8,
-      hv: { screen: 'wait', title: `${nm(room, room.faker)} was the faker!`, sub: `${caught ? 'Caught! ' : 'They got away! '}The question was: ${room.q.q}` },
+      hv: { screen: 'wait', title: `${nm(room, room.secretOutsider)} had the different identity!`, sub: `The identities were ${room.secretWords[0]} / ${room.secretWords[1]}.` },
       cb: () => board(room, false, () => this.round(room))
     });
+  }
+};
+
+// The Categories: unique answers score more than repeated answers.
+G.categories = {
+  min: 3,
+  start(room) { room.categoryRound = 0; this.round(room); },
+  round(room) {
+    if (++room.categoryRound > 3) return board(room, true);
+    room.category = take(room, 'categories', CATEGORIES, 1)[0]; room.categoryAnswers = {};
+    setPhase(room, {
+      accept: 'submit', secs: 45,
+      hv: { screen: 'wait', title: `Category ${room.categoryRound}: ${room.category}`, sub: 'Submit one answer on your phone.' },
+      pv: p => ({ kind: 'category', prompt: room.category }),
+      cb: () => this.reveal(room)
+    });
+  },
+  submit(room, p, d) { room.categoryAnswers[p.id] = clip(typeof d === 'string' ? d : d?.text, 60) || '...'; return true; },
+  reveal(room) {
+    const counts = {};
+    Object.values(room.categoryAnswers).forEach(answer => { const key = normalizeText(answer); counts[key] = (counts[key] || 0) + 1; });
+    Object.entries(room.categoryAnswers).forEach(([id, answer]) => score(room, id, (counts[normalizeText(answer)] || 0) === 1 ? 100 : 50));
+    setPhase(room, {
+      secs: 8,
+      hv: { screen: 'answers', title: room.category, list: room.players.map(p => ({ name: p.name, val: room.categoryAnswers[p.id] || '...' })) },
+      cb: () => board(room, false, () => this.round(room))
+    });
+  }
+};
+
+// Caption Chaos: caption a picture, then vote captions head-to-head.
+G.caption = {
+  min: 3,
+  start(room) { room.captionRound = 0; this.round(room); },
+  round(room) {
+    if (++room.captionRound > 3) return board(room, true);
+    room.captionPicture = rnd(CAPTION_PICS); room.captionAnswers = {};
+    setPhase(room, {
+      accept: 'submit', secs: 60,
+      hv: { screen: 'wait', title: `Caption ${room.captionRound}`, sub: 'Write the funniest caption for the picture.', picture: room.captionPicture },
+      pv: p => ({ kind: 'caption', picture: room.captionPicture }),
+      cb: () => this.vote(room)
+    });
+  },
+  submit(room, p, d) { room.captionAnswers[p.id] = clip(typeof d === 'string' ? d : d?.text, 100) || '...'; return true; },
+  vote(room) {
+    const items = room.players.map(p => ({ text: room.captionAnswers[p.id] || '...', authors: [p.id] }));
+    duels(room, pairUp(items, 'Which caption is funniest?').map(match => ({ ...match, picture: room.captionPicture })), 1,
+      () => board(room, false, () => this.round(room)));
   }
 };
 
