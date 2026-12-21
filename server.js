@@ -67,9 +67,17 @@ function setPhase(room, o) {
   room.accept = o.accept || null;
   room.need = o.need || new Set(room.players.map(p => p.id));
   room.cb = o.cb || null;
-  room.deadline = null;
+  room.deadline = o.secs > 0 ? Date.now() + o.secs * 1000 : null;
   room.completing = false;
   push(room, true);
+  if (o.secs > 0) {
+    room.timer = setTimeout(() => {
+      if (room.tok === tok && !room.completing) {
+        room.completing = true;
+        fire(room);
+      }
+    }, o.secs * 1000);
+  }
 }
 function mark(room, p) {
   room.done.add(p.id);
