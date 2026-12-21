@@ -29,7 +29,9 @@ h1{font-size:2.6rem;margin:.3em 0}h2{margin:.4em 0}
 .pl{background:#ffffff1f;border-radius:999px;padding:8px 16px;font-weight:600}
 .pl b{margin-left:8px;color:#ffd166}.pl.off{opacity:.4}.pl.done{background:#2a9d8f}
 .pl.kick{cursor:pointer}.pl.kick:hover{background:#ff5d7344}
-.cd{font-size:3rem;font-weight:800;color:#ffd166;min-height:3.4rem}
+.cd{display:none}
+.submit-flash{position:fixed;left:50%;top:18%;z-index:80;transform:translate(-50%,-50%) scale(.8);padding:14px 22px;border:3px solid #17131f;border-radius:12px;background:#fff176;color:#17131f;font-size:1.35rem;font-weight:1000;box-shadow:6px 6px 0 #17131f;pointer-events:none;animation:submitFlash .65s both}
+@keyframes submitFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-5deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
 .shirt{position:relative;isolation:isolate;width:280px;height:300px;min-height:300px;padding:42px 38px 28px;display:flex;align-items:center;justify-content:center;animation:flip .5s backwards}
 .shirt::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--shirt-color);clip-path:polygon(22% 7%,39% 0,45% 8%,55% 8%,61% 0,78% 7%,100% 23%,84% 48%,76% 43%,76% 99%,24% 99%,24% 43%,16% 48%,0 23%);filter:drop-shadow(0 0 3px #241b18) drop-shadow(0 9px 5px #0008)}
@@ -178,7 +180,6 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 .story-player.eliminated{filter:grayscale(1);opacity:.48}
 .trivia-standings-screen{max-width:800px}
 .trivia-race{position:relative;width:min(900px,92vw);margin:24px auto;padding:12px 8px 18px;border:2px solid #ffffff35;border-radius:18px;background:#0b1220cc;overflow:hidden}
-.trivia-race::before{content:'';position:absolute;left:0;right:0;bottom:24px;border-top:2px dashed #ffffff55}
 .trivia-racer-row{position:relative;height:54px;margin:4px 0}
 .trivia-racer-name{position:absolute;left:8px;top:5px;font-size:.78rem;font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
 .trivia-racer{position:absolute;top:20px;transform:translateX(-50%);font-size:2rem;transition:left .55s ease}
@@ -415,6 +416,33 @@ button.story-option:hover{transform:translateY(-3px);background:#35556a}
 @keyframes tableDrift{from{transform:translateX(-3%) rotate(-3deg)}to{transform:translateX(9%) rotate(2deg)}}
 @keyframes mistRoll{from{background-position:0% 50%}to{background-position:100% 50%}}
 @keyframes nightRain{to{transform:translate(-5%,8%)}}
+.submit-flash{width:min(420px,calc(100vw - 28px));text-align:center;display:grid;gap:8px}
+.submit-flash strong{font-size:1.15rem}
+.submit-flash span{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.submit-flash-images{display:flex;justify-content:center;gap:8px}
+.submit-flash-images img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff}
+.top{min-height:58px;gap:8px;align-items:center}
+.phone-player,.phone-actions{display:flex;align-items:center;gap:8px}
+.phone-avatar{font-size:1.8rem}
+.phone-game-name{min-width:0;flex:1;font-size:1.05rem;font-weight:1000;overflow-wrap:anywhere}
+.phone-score{font-size:1.1rem;font-weight:900}
+.phone-leave{padding:7px 10px!important;margin:0!important;font-size:.95rem!important}
+.c.p{font-size:1.08rem}
+.c.p h2{font-size:1.65rem}.c.p h3{font-size:1.35rem}.c.p p{font-size:1.08rem;line-height:1.35}
+.c.p .btn,.c.p .chip,.c.p .story-option{font-size:1.08rem}.c.p .in{font-size:1.15rem}
+.game .em{font-size:4.2rem}.game h2{font-size:1.55rem}.game p{font-size:1.05rem}
+.game{min-height:190px}
+@media(max-width:560px){
+  .top{display:grid;grid-template-columns:1fr auto;min-height:74px}
+  .phone-game-name{grid-column:1/-1;grid-row:1;text-align:center;font-size:1.15rem}
+  .phone-player{grid-column:1;grid-row:2}.phone-actions{grid-column:2;grid-row:2}
+  .c.p{padding:10px 12px 18px}.c.p h2{font-size:1.5rem}.c.p h3{font-size:1.25rem}
+  .game{min-height:170px}.game .em{font-size:3.8rem}
+}
+body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
+.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia]){background-image:radial-gradient(ellipse at 15% 15%,#d8387255,transparent 38%),radial-gradient(ellipse at 85% 14%,#f7d34a35,transparent 34%),linear-gradient(145deg,#14525b,#202137 55%,#17121f)!important}
+.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::before{background-image:radial-gradient(#ffe36d 1px,transparent 1.5px)!important;background-size:30px 30px!important;opacity:.28!important}
+.host-screen[data-game]:is([data-game=quip],[data-game=tko],[data-game=job],[data-game=fake],[data-game=wits],[data-game=joke],[data-game=mafia],[data-game=trivia])::after{display:none!important}
 </style>
 </head>
 <body>
@@ -427,7 +455,7 @@ const GAMES=[
  {id:'job',e:'💼',n:'Job Jam',d:"Ace job interviews using only other players' words.",min:3},
  {id:'fake',e:'🎭',n:'Fake Out',d:"One player doesn't know the question. Spot the faker!",min:3},
  {id:'wits',e:'🎲',n:'Wits & Wagers',d:'Guess the answer, then wager on whose guess is closest.',min:3},
- {id:'joke',e:'🤣',n:'Joke-tastic',d:'Write joke questions and punchlines, build five original jokes, then vote head-to-head.',min:3},
+ {id:'joke',e:'🤣',n:'Joke-tastic',d:'Build question and punchline banks, then create three jokes one at a time and vote head-to-head.',min:3},
  {id:'trivia',e:'🧭',n:'Trivia Party',d:'Eight rounds of harder trivia, streak bonuses, and special speed rounds.',min:3},
  {id:'mafia',e:'🕵️',n:'Mafia',d:'Secret roles, nighttime choices, and daytime discussions. Find the Mafia!',min:5}
 ];
@@ -557,10 +585,10 @@ function confetti(){
 const GAME_EXPLANATIONS={
   quip:'Quip Clash is a head-to-head writing and voting game. Each player writes funny answers to prompts, then everyone votes for the answer they prefer in each matchup. The authors of winning answers score, and the final score screen shows the leaderboard.',
   tko:'Shirt Showdown asks players to create slogans and drawings, combine them into shirts, and vote through head-to-head shirt matchups. Follow the phone prompts for writing, drawing, designing, and voting. The host will reveal match winners and the final scores.',
-  job:'Job Jam is an interview-answer game built from players’ word banks. Follow the host prompt, combine the allowed words into convincing or funny answers, and submit before the timer ends. Players vote or the final scoring phase ranks the answers.',
+  job:'Job Jam is an interview-answer game built from players’ word banks. Follow the host prompt and combine allowed words into a convincing or funny answer. Submit, then players vote or the final scoring phase ranks the answers.',
   fake:'Fake Out gives most players the real question while one player is secretly the faker and cannot see it. Everyone gives a 1–5 response, then the group tries to identify the faker. Blend in if you are the faker; notice unusual answers if you are not.',
-  wits:'Wits & Wagers has two phases: estimate the host question, then wager chips on the guess you think is closest. Choose a target guess and a wager, lock in before time expires, and watch the reveal. Closest estimate and successful wagers earn points.',
-  joke:'Joke-tastic is a writing and voting game. Build joke questions and punchlines in the banks, compose joke pairs, then vote in the head-to-head rounds. Follow the prompts on the host and phone; unusual pairings are allowed unless the rules say otherwise.',
+  wits:'Wits & Wagers has two phases: estimate the host question, then wager chips on the guess you think is closest. Choose a target guess and wager, lock in, and watch the reveal. Closest estimates and successful wagers earn points.',
+  joke:'Joke-tastic is a writing and voting game. Each player contributes joke questions and punchlines to the banks, then creates three jokes one at a time by choosing a Q question and A punchline. Jokes are shown with Q and A labels during head-to-head voting.',
   trivia:'Trivia Party is eight rounds of mixed-category trivia. Answers earn points based on correctness and speed, consecutive correct answers add a streak bonus, and rounds 3, 6, and 8 are special speed rounds. The horizontal race board moves players right as they score.',
   mafia:'Mafia is a social-deduction game with secret roles. Mafia act at night, while detective and doctor roles have protective or investigative actions. During the day, discuss, accuse, and vote to eliminate one suspect. The win condition is explained on the final role/round screens.'
 };
@@ -640,15 +668,19 @@ function connect(){
   ws.onclose=()=>setTimeout(connect,1500);
 }
 setInterval(()=>send({t:'ping'}),20000);
-setInterval(()=>{const e=$('#cd');if(e&&S.view&&S.view.deadline){const t=Math.max(0,Math.ceil((S.view.deadline-Date.now())/1000));e.textContent=t;if(t<=5&&t>0){e.classList.add('hot');if(e.dataset.l!=t){e.dataset.l=t;if(S.role==='host')sfx('tick')}}}},400);
 
-function scheduleAutoSubmit(){
-  clearTimeout(S.autoTimer);
-  if(S.role==='player'&&S.view?.game!=='tko'&&S.view?.deadline){
-    S.autoTimer=setTimeout(()=>{
-      if(S.autoSubmit&&!S.sent){const submit=S.autoSubmit;S.autoSubmit=null;submit()}
-    },Math.max(0,S.view.deadline-Date.now()-150));
+function flashSubmit(){
+  const old=$('.submit-flash');if(old)old.remove();
+  const flash=h('div',{class:'submit-flash'});
+  flash.append(h('strong','✓ Sent'));
+  if(S.lastChoice?.images?.length){
+    const previews=h('div',{class:'submit-flash-images'});
+    S.lastChoice.images.slice(0,3).forEach(src=>previews.append(h('img',{src,alt:'Submitted drawing'})));
+    flash.append(previews);
   }
+  if(S.lastChoice?.text)flash.append(h('span',S.lastChoice.text));
+  document.body.append(flash);
+  setTimeout(()=>flash.remove(),900);
 }
 
 function onMsg(m){
@@ -666,12 +698,11 @@ function onMsg(m){
     if(m.kind!==S.view?.kind||m.stage!==S.view?.stage||m.title!==S.view?.title){
       S.lastChoice='';
       if(m.kind==='jokeBank')S.jokeDraft[m.stage]=[];
-      if(m.kind==='jokeCompose')S.jokeChoices=[];
+      if(m.kind==='jokeCompose'){S.jokeChoices=[];S.jokeChoiceIndex=0;}
     }
     S.view=m;S.sent=false;S.err=''
   }
   render();
-  scheduleAutoSubmit();
 }
 
 // ---------- shared pieces ----------
@@ -750,22 +781,22 @@ function quitDialog(){
 const TUTORIALS={
   quip:['Players write answers to prompts.','Everyone votes in each matchup.','Winning answers earn points; the final board decides the winner.'],
   tko:['Players write slogans and optionally draw.','Phone designs are combined into shirts.','Players vote through matchups and the final board decides the winner.'],
-  job:['Read the interview prompt and build an answer from the available words or prompt.','Submit before the timer ends.','Answers are voted on or scored in the final phase.'],
-  fake:['Most players see the real question; the faker does not.','Give a response that fits the round.','The room identifies the faker and scores the round.'],
+  job:['Read the interview prompt, then tap words from the bank to build a complete interview answer.','Use Undo to revise your sentence, then submit it. The host advances when ready.','Answers are voted or scored when the host reveals them; the highest-scoring answer wins the round.'],
+  fake:['Most players see the real question; the faker does not.','Give a believable answer on your phone and watch for clues that someone is guessing blindly.','After answers are revealed, discuss the room, then vote for who you think is the faker.'],
   wits:['Estimate the answer to the host question.','Wager chips on the guess you think is closest.','Closest guesses and successful wagers earn points.'],
-  joke:['Players fill joke question and punchline banks.','Combine prompts into original jokes.','Vote in the head-to-head rounds and follow the final board.'],
-  trivia:['Choose the correct answer A–D on your phone.','Faster answers earn more points, with extra credit in rounds 3, 6, and 8.','Consecutive correct answers build a streak bonus; the race board shows who is ahead.'],
+  joke:['Each player adds questions to the question bank and answers to the punchline bank.','Build three jokes one at a time: choose Q for a question and A for a punchline.','Jokes appear as “Q:” and “A:” in head-to-head votes; the funniest advances and the final board decides the winner.'],
+  trivia:['Read the question and choose A, B, C, or D on your phone.','Answers earn points for correctness; special rounds and streak bonuses can add extra points.','The answer and scoreboard appear on the host screen. The race board shows who is in the lead.'],
   mafia:['Keep your role secret and follow its night or day instruction.','Discuss and accuse during the day.','Vote to eliminate a suspect; role win conditions determine the winner.']
 };
 function tutorialDialog(){
-  const steps=TUTORIALS[S.tutorial.game]||[GAME_EXPLANATIONS[S.tutorial.game]||'Follow the host and phone prompts.','Complete each timed choice before the timer ends.','Check the host screen for results and the next round.'];
+  const steps=TUTORIALS[S.tutorial.game]||[GAME_EXPLANATIONS[S.tutorial.game]||'Follow the host and phone prompts.','Complete the current choice on your phone, then wait for the host to continue.','Check the host screen for results and the next round.'];
   const step=Math.max(0,Math.min(S.tutorial.step||0,steps.length-1));
   const text=typeof steps[step]==='string'?steps[step]:String(steps[step]||'');
   const paragraph=h('p');paragraph.textContent=text;
   const finish=()=>{const t=S.tutorial;S.tutorial=null;if(t)send({t:'start'});render()};
   return h('div',{class:'tutorial-overlay'},h('div',{class:'tutorial-dialog'},
     h('div',{class:'tutorial-step'},`Tutorial · ${step+1} of ${steps.length}`),
-    h('h2',GAMES.find(g=>g.id===S.tutorial.game)?.n||'Game tutorial'),
+    h('h2',(GAMES.find(g=>g.id===S.tutorial.game)?.e||'🎮')+' '+(GAMES.find(g=>g.id===S.tutorial.game)?.n||'Game tutorial')),
     paragraph,
     h('div',{class:'tutorial-actions'},
       h('button',{class:'btn alt',onclick:()=>{S.tutorial=null;render();send({t:'start'})}},'Skip tutorial'),
@@ -1208,26 +1239,44 @@ function triviaSafeMinigameUI(v,submit,wrap,cd){
 function player(v){
   if(!v)return h('div',{class:'c p'},h('h2','Connecting…'));
   const leave=()=>{if(confirm('Leave this game?')){send({t:'leave'});save(null);S.role=null;S.view=null;render()}};
-  const top=h('div',{class:'top'},h('b',h('span',{class:'avatar-emoji'},v.me.av||''),' ',v.me.name),
+  const game=GAMES.find(g=>g.id===v.game);
+  const top=h('div',{class:'top'},h('div',{class:'phone-player'},h('span',{class:'phone-avatar avatar-emoji'},v.me.av||'😀'),h('b',v.me.name)),
+    h('div',{class:'phone-game-name'},game?(game.e+' '+game.n):'PartyBox'),
     v.game==='trivia'&&h('span',{class:'story-phone-status'},`⚡ ${v.special?'Speed round':'Trivia'} · streak ${v.me.streak||0}`),
-    h('span','⭐ '+v.me.score),h('button',{class:'btn alt',style:'padding:6px 10px;margin:0;font-size:.85rem',onclick:leave},'Leave'));
+    h('div',{class:'phone-actions'},h('span',{class:'phone-score'},'⭐ '+v.me.score),h('button',{class:'btn alt phone-leave',onclick:leave},'Leave')));
   const wrap=(...c)=>h('div',{class:'c p'},top,S.err&&h('div',{class:'err'},S.err),...c);
+  const submissionSummary=(d)=>{
+    if(Array.isArray(d)){
+      if(d.every(x=>typeof x==='string'&&x.startsWith('data:image/')))return {text:d.length+' drawing'+(d.length===1?'':'s')+' submitted',images:d};
+      if(d.every(x=>typeof x==='number'))return {text:'Answer: '+d.join(', ')};
+      if(d.every(x=>typeof x==='object')){
+        if(v.kind==='jokeCompose')return {text:d.map((x,i)=>`Joke ${i+1}: ${v.questions?.[x.question]||''} — ${v.punchlines?.[x.punchline]||''}`).join(' · ')};
+        if(d.every(x=>x&&x.text!=null))return {text:d.map(x=>x.text).join(' · ')};
+      }
+      if(v.kind==='compose')return {text:d.map(i=>v.chips?.[i]).filter(Boolean).join(' ')};
+      if(d.every(x=>typeof x==='string'))return {text:d.join(' · ')};
+    }
+    if(d&&typeof d==='object'){
+      if(v.kind==='design'&&d.s!=null)return {text:v.slogans?.[d.s]||'Shirt submitted',images:v.imgs?.[d.d]?[v.imgs[d.d]]:[]};
+      if(d.text!=null)return {text:String(d.text)};
+      if(d.action!=null)return {text:String(d.action)};
+      if(d.value!=null)return {text:String(d.value)};
+      if(d.choice!=null||d.stake!=null)return {text:'Bet locked'};
+      if(d.target!=null)return {text:'Choice locked'};
+    }
+    return {text:String(d??'Submitted')};
+  };
   const submit=d=>{
     if(S.sent)return;
-    S.lastChoice=typeof d==='object'
-      ? (d.action!=null?String(d.action):d.text!=null?String(d.text):d.value!=null?String(d.value):JSON.stringify(d))
-      : String(d);
+    S.lastChoice=submissionSummary(d);
     if(!send({t:'submit',data:d})){
       S.err='Connection unavailable. Your answer was not sent—please try again when reconnected.';
       render();
       return;
     }
-    S.sent=true;S.autoSubmit=null;sfx('send');render()
+    S.sent=true;S.autoSubmit=null;sfx('send');flashSubmit();
   };
   const cd=h('div',{class:'cd',id:'cd',style:'font-size:1.6rem;min-height:2rem'});
-  if(S.sent||(v.submitted&&v.kind!=='wait'))return wrap(h('h2','✓ Sent!'),
-    S.lastChoice&&h('div',{class:'phone-choice-confirm'},h('strong','Your choice'),h('b',S.lastChoice)),
-    h('p','Waiting on the others…'));
   switch(v.kind){
     case 'wait':return wrap(h('h2',v.msg));
     case 'slogans':return sloganUI(v,submit,wrap,cd);
@@ -1303,13 +1352,13 @@ function player(v){
       return wrap(h('h2',v.title),h('p',v.msg));
     case 'design':return designUI(v,submit,wrap,cd);
     case 'compose':return composeUI(v,submit,wrap,cd);
-    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{send({t:'vote',i});S.sent=true;sfx('vote');render()}},item(x))),h('p','Tap your favorite'));
+    case 'choose':return wrap(h('h3',v.prompt),v.choices.map((x,i)=>h('div',{class:'pick',onclick:()=>{if(S.sent)return;S.lastChoice={text:x.text||'Choice sent'};send({t:'vote',i});S.sent=true;sfx('vote');flashSubmit()}},item(x))),h('p','Tap your favorite'));
     case 'rate':return wrap(
       v.faker?h('h2','🤫 You are the FAKER!'):h('h2',v.q),
       v.faker?h('p',"You can't see the question. Pick 1–5 and blend in!"):h('p','1 = '+v.lo+'  ·  5 = '+v.hi),
       h('div',{class:'row'},[1,2,3,4,5].map(n=>h('button',{class:'btn num',onclick:()=>submit(n)},n))),cd);
     case 'accuse':return wrap(h('h2','Who is the faker?'),v.players.map(p=>
-      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');render()}},p.name)));
+      h('button',{class:'btn',style:'display:block;width:100%',onclick:()=>{if(S.sent)return;S.lastChoice={text:'Accusation: '+p.name};send({t:'accuse',id:p.id});S.sent=true;sfx('buzz');flashSubmit()}},p.name)));
   }
   return wrap(h('h2','…'));
 }
@@ -1362,48 +1411,25 @@ function jokeBankUI(v,submit,wrap,cd){
 
 function jokeComposeUI(v,submit,wrap,cd){
   const picks=S.jokeChoices.map(x=>({...x}));
-  while(picks.length<5)picks.push({question:null,punchline:null});
-  const questionSelects=[];
-  const error=h('p',{class:'err'},S.err);
-  function incomplete(){return picks.some(x=>x.question==null||x.punchline==null)}
-  const sendJokes=()=>submit(picks.map(x=>({
-    question:x.question==null?0:x.question,
-    punchline:x.punchline==null?0:x.punchline
-  })));
-  const done=h('button',{class:'btn',disabled:incomplete(),onclick:sendJokes},'Submit five jokes');
-  const update=()=>{
-    questionSelects.forEach((select,i)=>{
-      [...select.options].forEach(option=>{
-        option.disabled=option.value!==''&&picks.some((pick,j)=>j!==i&&String(pick.question)===option.value);
-      });
-      select.value=picks[i].question==null?'':String(picks[i].question);
-    });
-    S.jokeChoices=picks.map(x=>({...x}));
-    done.disabled=incomplete();
-  };
-  const cards=picks.map((pick,i)=>{
-    const question=h('select',{class:'in',onchange:e=>{
-      picks[i].question=e.target.value===''?null:Number(e.target.value);
-      error.textContent='';
-      update();
-    }},h('option',{value:''},'Choose a question…'),
-      v.questions.map((text,index)=>h('option',{value:String(index)},text)));
-    const punchline=h('select',{class:'in',onchange:e=>{
-      picks[i].punchline=e.target.value===''?null:Number(e.target.value);
-      error.textContent='';
-      update();
-    }},h('option',{value:''},'Choose a punchline…'),
-      v.punchlines.map((text,index)=>h('option',{value:String(index)},text)));
-    questionSelects.push(question);
-    question.value=pick.question==null?'':String(pick.question);
-    punchline.value=pick.punchline==null?'':String(pick.punchline);
-    return h('div',{class:'card'},h('b','Joke '+(i+1)),question,punchline);
-  });
-  update();
-  S.autoSubmit=()=>submit(Array.from({length:5},(_,question)=>({question,punchline:0})));
-  return wrap(h('h3','Build five original jokes'),
-    h('p','Choose a different question and a punchline from your banks for each joke. No pair can be used twice.'),
-    cards,error,cd,done);
+  while(picks.length<3)picks.push({question:null,punchline:null});
+  let index=Math.max(0,Math.min(S.jokeChoiceIndex||0,2));
+  S.jokeChoiceIndex=index;
+  const pick=picks[index];
+  const qBank=h('div',{class:'strip'},v.questions.map((text,i)=>h('button',{class:'chip',disabled:picks.some((x,j)=>j!==index&&x.question===i),onclick:()=>{pick.question=i;S.jokeChoices=picks.map(x=>({...x}));render()}},'Q: '+text)));
+  const aBank=h('div',{class:'strip'},v.punchlines.map((text,i)=>h('button',{class:'chip',disabled:picks.some((x,j)=>j!==index&&x.punchline===i),onclick:()=>{pick.punchline=i;S.jokeChoices=picks.map(x=>({...x}));render()}},'A: '+text)));
+  const complete=pick.question!=null&&pick.punchline!=null;
+  const all=picks.every(x=>x.question!=null&&x.punchline!=null);
+  const next=()=>{S.jokeChoices=picks.map(x=>({...x}));S.jokeChoiceIndex=Math.min(2,index+1);render()};
+  const prev=()=>{S.jokeChoices=picks.map(x=>({...x}));S.jokeChoiceIndex=Math.max(0,index-1);render()};
+  S.jokeChoices=picks.map(x=>({...x}));
+  return wrap(h('h3','Build joke '+(index+1)+' of 3'),
+    h('p','Choose one question and one punchline from the banks.'),
+    h('div',{class:'card'},h('b','Q bank'),qBank,h('b','A bank'),aBank),
+    h('div',{class:'sent'},`Q: ${pick.question==null?'Choose a question':v.questions[pick.question]}\nA: ${pick.punchline==null?'Choose an answer':v.punchlines[pick.punchline]}`),
+    h('p',{class:'err'},S.err),cd,
+    index>0&&h('button',{class:'btn alt',onclick:prev},'Back'),
+    index<2&&h('button',{class:'btn',disabled:!complete,onclick:next},'Next joke'),
+    index===2&&h('button',{class:'btn',disabled:!all,onclick:()=>submit(picks.map(x=>({question:x.question,punchline:x.punchline})))} ,'Submit three jokes'));
 }
 
 function drawUI(v,submit,wrap,cd){

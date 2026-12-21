@@ -23,6 +23,8 @@ const rooms = {};
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clip = (s, n) => String(s ?? '').replace(/[<>]/g, '').trim().slice(0, n);
+const normalizeText = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const uniqueTexts = values => [...new Map(values.map(text => [normalizeText(text), String(text).trim()]).filter(([key]) => key)).values()];
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const take = (room, key, pool, count) => {
@@ -65,17 +67,13 @@ function setPhase(room, o) {
   room.accept = o.accept || null;
   room.need = o.need || new Set(room.players.map(p => p.id));
   room.cb = o.cb || null;
-  room.deadline = o.secs ? Date.now() + o.secs * 1000 : null;
-  if (o.secs) room.timer = setTimeout(() => { if (room.tok === tok) fire(room); }, o.secs * 1000);
+  room.deadline = null;
   push(room, true);
-  if (o.accept && room.need.size === 0) setTimeout(() => { if (room.tok === tok) fire(room); }, 600);
 }
 function mark(room, p) {
   room.done.add(p.id);
   if (room.game === 'trivia' && room.hv.screen === 'trivia-question') room.hv.players = G.trivia.roster(room);
   push(room, false);
-  if ([...room.need].every(id => room.done.has(id))) fire(room);
-  else pushP(room, p);
 }
 function removePlayer(room, p) {
   const i = room.players.indexOf(p);
@@ -86,8 +84,6 @@ function removePlayer(room, p) {
   room.done.delete(p.id);
   if (p.ws) p.ws.room = null;
   push(room, true);
-  if (room.accept && room.need.size === 0) fire(room);
-  else if (room.accept && [...room.need].every(id => room.done.has(id))) fire(room);
 }
 function menu(room) {
   room.game = null;
@@ -162,7 +158,12 @@ const QUIP = [
   "A terrible name for a kitten", "Something a ghost would complain about", "A bad reason to visit a castle",
   "The least romantic Valentine's message", "A terrible name for a space mission", "What a wizard uses as a to-do list",
   "A bad slogan for an airport", "The worst thing to say at a talent show", "A terrible use for a trampoline",
-  "A secret hobby of a bored king", "A bad title for a documentary about socks", "The worst welcome message at a haunted hotel"
+  "A secret hobby of a bored king", "A bad title for a documentary about socks", "The worst welcome message at a haunted hotel",
+  "What a submarine captain writes in the ship’s diary", "A terrible name for a breakfast-only restaurant", "The worst line on an airport announcement",
+  "Something an overly dramatic umbrella would say", "A suspicious warning on a museum label", "The least helpful thing to hear in a haunted elevator",
+  "A terrible catchphrase for a weather reporter", "What aliens put in their Earth souvenir shop", "A bad name for a delivery service",
+  "The first rule of a secret society for introverts", "A terrible theme for a baby shower", "Something you'd never want to see in a telescope",
+  "The worst instrument for an underwater orchestra", "A rejected slogan for a locksmith", "What a bored volcano writes in a complaint"
 ];
 
 const QUIP_SAFETY = [
@@ -217,7 +218,11 @@ const JQ = [
   "A terrible motto for a team", "A thing you'd keep in a secret drawer", "A strange answer to a simple question",
   "A bad idea for a vacation", "A food that deserves its own holiday", "A ridiculous way to introduce yourself",
   "A phrase you'd say to a ghost", "A strange thing to collect", "A talent you'd advertise on a billboard",
-  "A questionable use for a rubber duck"
+  "A questionable use for a rubber duck", "A strange noise from inside the wall", "A phrase you'd text a time traveler",
+  "An award you'd definitely lose", "A skill for surviving a boring meeting", "A terrible name for an energy drink",
+  "Something you'd find in a wizard's junk drawer", "A suspicious invitation to a party", "A hobby that needs a permit",
+  "A fake fact about your neighbor", "The worst item to bring on a first date", "A question you'd ask a talking mirror",
+  "A snack with a complicated backstory", "A rule for a very small kingdom", "A very bad use for bubble wrap"
 ];
 const JOBS = [
   { job: "Astronaut", q: "Why should we hire you for this mission?" }, { job: "Kindergarten Teacher", q: "How do you handle a classroom emergency?" },
@@ -231,7 +236,11 @@ const JOBS = [
   { job: "Submarine Baker", q: "How do you keep your dough from sinking?" }, { job: "Celebrity Bodyguard", q: "How do you handle a strange fan?" },
   { job: "Wizard HR Manager", q: "How do you resolve magical workplace conflicts?" }, { job: "Lighthouse Keeper", q: "How do you stay alert overnight?" },
   { job: "Emergency Clown", q: "How do you respond to a serious situation?" }, { job: "Space Pirate Captain", q: "What is your leadership style?" },
-  { job: "Museum Snack Seller", q: "How do you handle a difficult customer?" }, { job: "Dinosaur Veterinarian", q: "What is your most unusual skill?" }
+  { job: "Museum Snack Seller", q: "How do you handle a difficult customer?" }, { job: "Dinosaur Veterinarian", q: "What is your most unusual skill?" },
+  { job: "Cloud Weatherman", q: "How do you improve a disappointing forecast?" }, { job: "Underwater Librarian", q: "How do you organize books that keep floating away?" },
+  { job: "Knight’s Social Media Manager", q: "How would you handle a dragon PR crisis?" }, { job: "Moon Hotel Concierge", q: "How do you welcome guests with no luggage?" },
+  { job: "Mermaid Translator", q: "How do you communicate across oceans?" }, { job: "Professional Fortune Cookie Writer", q: "What makes a prediction memorable?" },
+  { job: "Zombie Park Ranger", q: "How do you keep hikers safe after dark?" }, { job: "Giant’s Personal Shopper", q: "How do you find something in human-sized stores?" }
 ];
 const FILL = ["I", "my", "and", "the", "with", "is", "a", "because", "you", "will", "but", "very", "to", "of"];
 const FAKEQ = [
@@ -250,7 +259,15 @@ const FAKEQ = [
   { q: "How well do you handle being late?", lo: "Panic", hi: "Totally chill" }, { q: "How much do you enjoy assembling furniture?", lo: "Hate it", hi: "Love it" },
   { q: "How good are you at parallel parking?", lo: "Impossible", hi: "Effortless" }, { q: "How likely are you to start a food fight?", lo: "Never", hi: "Already planning it" },
   { q: "How comfortable are you on a roller coaster?", lo: "Terrified", hi: "Ride again" }, { q: "How much do you enjoy doing chores?", lo: "Nope", hi: "My favorite" },
-  { q: "How good are you at telling stories?", lo: "Confusing", hi: "Mesmerizing" }, { q: "How likely are you to challenge a stranger to a duel?", lo: "Never", hi: "Right now" }
+  { q: "How good are you at telling stories?", lo: "Confusing", hi: "Mesmerizing" }, { q: "How likely are you to challenge a stranger to a duel?", lo: "Never", hi: "Right now" },
+  { q: "How likely are you to trust a vending machine?", lo: "Not at all", hi: "With my life" },
+  { q: "How comfortable are you giving a speech in costume?", lo: "Hide me", hi: "Spotlight ready" },
+  { q: "How often do you rewatch your favorite show?", lo: "Once", hi: "Every week" },
+  { q: "How good are you at returning carts?", lo: "Always leave them", hi: "Cart hero" },
+  { q: "How excited would you be to find a secret room?", lo: "Suspicious", hi: "Immediate exploration" },
+  { q: "How likely are you to name a household object?", lo: "Never", hi: "They all have names" },
+  { q: "How calm are you around a small flying insect?", lo: "Terrified", hi: "Let it land" },
+  { q: "How confident are you in assembling a tent?", lo: "Sleep indoors", hi: "Camp master" }
 ];
 const WITSQ = [
   { q: "How many hearts does an octopus have?", answer: 3 },
@@ -272,7 +289,14 @@ const WITSQ = [
   { q: "How many cards are in a standard deck, without jokers?", answer: 52 },
   { q: "How many people have walked on the Moon?", answer: 12 },
   { q: "How many provinces and territories does Canada have in total?", answer: 13 },
-  { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 }
+  { q: "How many dots are on a pair of standard six-sided dice, total?", answer: 42 },
+  { q: "How many time zones does Russia span?", answer: 11 },
+  { q: "How many planets in our solar system have rings, including faint rings?", answer: 4 },
+  { q: "How many symphonies did Mozart compose, commonly including the earliest scholarship numbering?", answer: 41 },
+  { q: "How many years are in a millennium?", answer: 1000 },
+  { q: "How many chambers does a typical human heart have?", answer: 4 },
+  { q: "How many players start on a baseball field for one team?", answer: 9 },
+  { q: "How many minutes are in a marathon's 26.2 miles at exactly 6 minutes per mile?", answer: 157 }
 ];
 const TRIVIA_QUESTIONS = [
   { category: 'Games & Cartoons', question: 'Which Resident Evil protagonist is the brother of Albert Wesker in the series’ lore?', choices: ['Alex Wesker', 'No canonical sibling', 'Jack Baker', 'Sergei Vladimir'], answer: 'No canonical sibling' },
@@ -675,7 +699,7 @@ G.job = {
   }
 };
 
-// Joke-tastic: build a bank, combine five jokes, then vote head-to-head
+// Joke-tastic: build banks, combine three jokes, then vote head-to-head
 G.joke = {
   min: 3,
   start(room) {
@@ -711,12 +735,12 @@ G.joke = {
     room.jokePunchlinesFor ||= {};
     room.players.forEach(p => {
       if (room.jokeQuestionsFor[p.id]) return;
-      room.jokeQuestionsFor[p.id] = shuffle(room.jokeQuestions.filter(x => x.by !== p.id).map(x => x.text));
-      room.jokePunchlinesFor[p.id] = [...new Set(shuffle(room.jokePunchlines.filter(x => x.by !== p.id).map(x => x.text)))];
+      room.jokeQuestionsFor[p.id] = shuffle(uniqueTexts(room.jokeQuestions.filter(x => x.by !== p.id).map(x => x.text))).slice(0, 30);
+      room.jokePunchlinesFor[p.id] = shuffle(uniqueTexts(room.jokePunchlines.filter(x => x.by !== p.id).map(x => x.text))).slice(0, 30);
     });
     setPhase(room, {
       accept: 'submit', secs: 100, need: pending,
-      hv: { screen: 'wait', title: 'Build five jokes!', sub: 'Pair each question with a punchline on your phone' },
+      hv: { screen: 'wait', title: 'Build three jokes!', sub: 'Pair one question and punchline at a time on your phone' },
       pv: p => pending.has(p.id)
         ? { kind: 'jokeCompose', questions: room.jokeQuestionsFor[p.id], punchlines: room.jokePunchlinesFor[p.id] }
         : waitPv('Your jokes are saved. Waiting for the others…')(),
@@ -733,27 +757,29 @@ G.joke = {
       if (!Array.isArray(data) || data.length > 20) return 'Submit between 4 and 20 entries.';
       const entries = data.map(text => clip(text, 120)).filter(Boolean);
       if (entries.length < 4) return 'Write at least four entries before submitting.';
-      if (questions) {
-        const keys = entries.map(text => text.toLowerCase());
-        if (new Set(keys).size !== keys.length) return 'Each joke question must be unique.';
-        const existing = new Set(room.jokeQuestions.map(x => x.text.toLowerCase()));
-        if (keys.some(key => existing.has(key))) return 'Joke questions must be different from everyone else’s.';
-        room.jokeQuestions.push(...entries.map(text => ({ text, by: p.id })));
-      } else {
-        room.jokePunchlines.push(...entries.map(text => ({ text, by: p.id })));
+      const keys = entries.map(normalizeText);
+      if (keys.some(key => !key) || new Set(keys).size !== keys.length) {
+        return questions ? 'Each joke question must be unique.' : 'Each punchline must be unique.';
       }
+      const bank = questions ? room.jokeQuestions : room.jokePunchlines;
+      const existing = new Set(bank.map(x => normalizeText(x.text)));
+      if (keys.some(key => existing.has(key))) return questions ? 'Joke questions must be different from everyone else’s.' : 'Punchlines must be different from everyone else’s.';
+      if (questions) room.jokeQuestions.push(...entries.map(text => ({ text, by: p.id })));
+      else room.jokePunchlines.push(...entries.map(text => ({ text, by: p.id })));
       return true;
     }
 
     const questions = room.jokeQuestionsFor[p.id] || [];
     const punchlines = room.jokePunchlinesFor[p.id] || [];
-    if (!Array.isArray(data) || data.length !== 5 || questions.length < 5 || !punchlines.length ||
+    if (!Array.isArray(data) || data.length !== 3 || questions.length < 3 || !punchlines.length ||
       data.some(x => !x || !Number.isInteger(x.question) || !questions[x.question] ||
         !Number.isInteger(x.punchline) || !punchlines[x.punchline])) {
-      return 'Choose a question and punchline for each of your five jokes.';
+      return 'Choose a question and punchline for each of your three jokes.';
     }
     const questionIndexes = data.map(x => x.question);
+    const punchlineIndexes = data.map(x => x.punchline);
     if (new Set(questionIndexes).size !== questionIndexes.length) return 'Use a different question for each joke.';
+    if (new Set(punchlineIndexes).size !== punchlineIndexes.length) return 'Use a different punchline for each joke.';
     const jokes = data.map(x => ({ question: questions[x.question], punchline: punchlines[x.punchline] }));
     const keys = jokes.map(x => JSON.stringify([x.question.toLowerCase(), x.punchline.toLowerCase()]));
     if (new Set(keys).size !== keys.length || keys.some(key => room.jokePairs.has(key))) {
@@ -761,13 +787,19 @@ G.joke = {
     }
     keys.forEach(key => room.jokePairs.add(key));
     room.jokeEntries[p.id] = jokes.map(x => ({
-      text: `Q: ${x.question}\n\n${x.punchline}`,
+      text: `Q: ${x.question}\nA: ${x.punchline}`,
       authors: [p.id]
     }));
     return true;
   },
   vote(room) {
-    const jokes = shuffle(room.players.flatMap(p => room.jokeEntries[p.id] || []));
+    const seen = new Set();
+    const jokes = shuffle(room.players.flatMap(p => room.jokeEntries[p.id] || []).filter(joke => {
+      const key = normalizeText(joke.text);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }));
     duels(room, pairUp(jokes, 'Which joke is funnier?'), 1, () => board(room, true));
   }
 };
