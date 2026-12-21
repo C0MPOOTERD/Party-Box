@@ -108,7 +108,7 @@ body[data-theme=fake]::after{content:'';position:fixed;inset:0;pointer-events:no
 .av{display:grid;place-items:center;min-height:42px;font-size:1.5rem;background:#ffffff22;border-radius:12px;padding:4px;cursor:pointer;border:3px solid transparent}
 .av.on{border-color:var(--ac);background:#ffffff44;transform:scale(1.1)}
 
-.host-screen{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;min-height:100vh;height:100vh;padding:clamp(12px,2.5vh,28px) clamp(16px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
+.host-screen{position:relative;isolation:isolate;overflow:visible;max-width:none;width:100%;min-height:100vh;height:auto;padding:clamp(12px,2.5vh,28px) clamp(16px,4vw,48px);background:#151525;background-size:200% 200%;animation:backgroundDrift 28s ease-in-out infinite alternate}
 .host-screen>*{position:relative;z-index:1}
 .host-screen>#fx{position:absolute;inset:0;z-index:0}
 .host-screen::before,.host-screen::after{content:none!important}
@@ -460,7 +460,7 @@ body[data-theme]{--g1:#ff6a3d;--g2:#c2185b;--g3:#7b1fa2;--ac:#fff176}
  .host-screen.comic-stage .game:nth-child(even){transform:rotate(.5deg)}
 .host-screen .c,.host-screen .card,.host-screen .story-options,.host-screen .duel-arena{min-width:0}
 .host-screen .duel-arena{gap:10px}.host-screen .duel-card{max-width:min(440px,92vw);max-height:62vh}.host-screen h1{margin:.15em 0}.host-screen h2{margin:.25em 0}.host-screen .match-prompt{margin:6px auto 10px}.host-screen .story-question{margin:8px auto}.host-screen .story-options{margin:8px auto}.host-screen .story-option{min-height:52px;padding:10px 14px}
-@media(max-width:560px){.host-screen{height:100dvh;padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:8px 112px 8px 12px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
+@media(max-width:560px){.host-screen{height:auto;min-height:100dvh;padding:64px 10px 24px}.host-quit,.host-skip{font-size:.82rem}.host-word-guide{margin-top:58px;padding:8px 112px 8px 12px}.host-guide-hidden{margin-top:58px}.host-screen .duel-card{width:100%}.tko-versus{height:260px;width:54px}}
 .</style>
 </head>
 <body>
